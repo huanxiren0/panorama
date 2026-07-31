@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>AI 录制业务详细操作时序图 · 表结构关联</title>
+<style>
+  :root{
+    --bg:#ffffff; --ink:#1f2937; --ink-soft:#64748b; --line:#cbd5e1;
+    --life:#94a3b8; --actor-bg:#e2e8f0; --actor-ink:#1e293b;
+    --msg:#2563eb; --msg-async:#0d9488; --note:#64748b;
+    --act:#bfdbfe; --accent:#0f766e; --head:#0f172a;
+    --pill:#f1f5f9; --border:#e2e8f0;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.6;font-size:14px;}
+  header{padding:28px 32px 8px;border-bottom:1px solid var(--border);}
+  header h1{margin:0 0 6px;font-size:22px;color:var(--head)}
+  header p{margin:4px 0;color:var(--ink-soft);max-width:980px}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;margin:14px 0 4px;font-size:12.5px;color:var(--ink-soft)}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .sw{width:26px;height:0;border-top:2px solid var(--msg);display:inline-block}
+  .sw.async{border-top:2px dashed var(--msg-async)}
+  .sw.ret{border-top:2px dashed var(--msg)}
+  .sw.life{border-top:2px solid var(--life)}
+  .sw.act{width:12px;height:18px;background:var(--act);border:0;border-radius:2px}
+  main{padding:8px 24px 48px}
+  .phase{margin:26px 0 8px}
+  .phase h2{font-size:16px;color:var(--accent);border-left:4px solid var(--accent);
+    padding-left:10px;margin:18px 0 6px}
+  .phase .sub{color:var(--ink-soft);font-size:12.5px;margin:0 0 8px}
+  svg{width:100%;height:auto;background:#fcfdfe;border:1px solid var(--border);border-radius:10px;display:block}
+  .life{stroke:var(--life);stroke-width:1.5}
+  .head-box{fill:var(--actor-bg);stroke:#cbd5e1}
+  .head-tx{fill:var(--actor-ink);font-size:12px;font-weight:600;text-anchor:middle}
+  .act{fill:var(--act);opacity:.7}
+  .msg{stroke:var(--msg);stroke-width:1.8;fill:none}
+  .msg.async{stroke:var(--msg-async);stroke-width:1.8}
+  .msg.ret{stroke:var(--msg);stroke-width:1.6;stroke-dasharray:5 4}
+  .self{stroke:var(--msg);stroke-width:1.6;fill:none}
+  .lbl{fill:var(--ink);font-size:12px;text-anchor:middle;font-weight:500}
+  .note{fill:var(--note);font-size:11px;text-anchor:middle}
+  .arrow{fill:var(--msg)}
+  section.map{margin-top:34px;border-top:2px solid var(--border);padding-top:14px}
+  section.map h2{font-size:17px;color:var(--head);margin:8px 0 12px}
+  table{border-collapse:collapse;width:100%;font-size:13px;background:#fff}
+  th,td{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:var(--pill);color:var(--head);font-weight:600}
+  td code{background:#f1f5f9;border-radius:4px;padding:1px 5px;font-size:12px;color:#0f766e}
+  .tag{display:inline-block;background:#ecfeff;color:#0e7490;border:1px solid #a5f3fc;
+    border-radius:999px;padding:1px 8px;margin:2px 3px 2px 0;font-size:11.5px}
+  footer{color:var(--ink-soft);font-size:12px;padding:10px 32px 30px;border-top:1px solid var(--border)}
+  a{color:#2563eb}
+</style>
+</head>
+<body>
+<header>
+  <h1>AI 录制业务详细操作时序图 · 与表结构关联</h1>
+  <p>本图描述「AI 模式录制 → 原始采集 → 归一化 → 用户确认原子落库 → 版本演进与变更传播」全链路，
+     每一步标注其读写的具体数据表（缩写见下方图例），并对应 <code>panorama-test-platform-schema-v2.md</code>（V2.3）。</p>
+  <div class="legend">
+    <span><i class="sw life"></i> 生命线</span>
+    <span><i class="sw act"></i> 激活条</span>
+    <span><i class="sw"></i> 同步消息</span>
+    <span><i class="sw async"></i> 异步/事件</span>
+    <span><i class="sw ret"></i> 返回/应答</span>
+    <span style="color:var(--note)">▸ 灰色小字 = 关联表</span>
+  </div>
+  <div class="legend" style="margin-top:6px">
+    <span style="color:var(--ink-soft)">表缩写：</span>
+    <span><b>RI</b>=recording_instances</span>
+    <span><b>RN</b>=recording_nodes</span>
+    <span><b>RM</b>=recording_media</span>
+    <span><b>A/AV</b>=actions/action_versions</span>
+    <span><b>P/PV</b>=pages/page_versions</span>
+    <span><b>AP/APV</b>=apis/api_versions</span>
+    <span><b>F/FV</b>=flows/flow_versions</span>
+    <span><b>AL</b>=audit_logs</span>
+  </div>
+</header>
+
+<main>
+  <div id="diagrams"></div>
+
+  <section class="map">
+    <h2>表结构 × 阶段 关联汇总</h2>
+    <table>
+      <thead>
+        <tr><th style="width:230px">数据表</th><th>写入 / 读取阶段与字段</th><th>阶段标签</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>recording_instances</code> (RI)</td>
+          <td>启动：插入实例元数据（<code>instance_key,biz_code,version,recording_mode='ai',entry_url,environment,operator,session_id</code>，<code>status='pending'</code>，<code>normalization_status='raw'</code>）；
+              执行结束：<code>UPDATE duration_ms, noise_count, status, normalization_status</code>；
+              归一化：<code>UPDATE normalization_status: raw→pending→completed</code>；
+              落库：<code>UPDATE status='baseline'</code></td>
+          <td><span class="tag">A启动</span><span class="tag">B采集</span><span class="tag">D归一化</span><span class="tag">E落库</span></td>
+        </tr>
+        <tr>
+          <td><code>recording_nodes</code> (RN)</td>
+          <td>采集：每个交互事件 <code>INSERT</code>（<code>node_order,node_type,http_method,path,request_body,response_body,element_*,trace_id,timestamp_ms</code>）；
+              归一化：<code>SELECT</code> 候选事件、<code>UPDATE is_excluded=1</code> 噪声剔除</td>
+          <td><span class="tag">B采集</span><span class="tag">D归一化</span></td>
+        </tr>
+        <tr>
+          <td><code>recording_media</code> (RM)</td>
+          <td>采集：每个截图 <code>INSERT</code>（<code>node_id,instance_id,media_type='screenshot',file_path,trigger_type,annotation,file_size</code>），通过 <code>node_id</code> 关联事件节点</td>
+          <td><span class="tag">B采集</span></td>
+        </tr>
+        <tr>
+          <td><code>actions</code> / <code>action_versions</code> (A/AV)</td>
+          <td>落库：按 <code>action_key</code> 去重（存在则复用、否则 <code>INSERT</code>），<code>INSERT</code> 首版 <code>action_versions</code>（<code>locator_strategy,locator_value,triggered_api_ids,example_media_ids,change_type</code>）；
+              反写 <code>source_instance_ids,ref_count</code>；演进：<code>INSERT</code> 新版本 + <code>UPDATE current_version_id</code></td>
+          <td><span class="tag">E落库</span><span class="tag">F演进</span></td>
+        </tr>
+        <tr>
+          <td><code>pages</code> / <code>page_versions</code> (P/PV)</td>
+          <td>落库：按 <code>page_key</code> 去重 + <code>INSERT page_versions</code>（<code>base_url,route_pattern,entry_rules,contains_action_ids,initiates_api_ids,example_media_ids</code>）；
+              反写 <code>triggered_by_action_id/triggered_by_api_id</code></td>
+          <td><span class="tag">E落库</span><span class="tag">F演进</span></td>
+        </tr>
+        <tr>
+          <td><code>apis</code> / <code>api_versions</code> (AP/APV)</td>
+          <td>落库：按 <code>api_key</code> 去重 + <code>INSERT api_versions</code>（<code>request_schema,response_schema,query_params,headers,example_media_ids</code>）；
+              反写 <code>related_biz_codes,triggered_by_action_id,initiated_by_page_id</code></td>
+          <td><span class="tag">E落库</span><span class="tag">F演进</span></td>
+        </tr>
+        <tr>
+          <td><code>flows</code> / <code>flow_versions</code> (F/FV)</td>
+          <td>落库：<code>INSERT flows</code>（<code>flow_key,biz_code,flow_type,source_instance_id,current_version_id,baseline_version_id</code>），
+              <code>INSERT flow_versions</code>（<code>steps</code> JSON：每步 <code>entity_type/entity_id/entity_key/entity_version/source_node_id</code>；<code>relations</code> V1 不填充）；
+              演进：<code>baseline_set</code> 更新 <code>baseline_version_id</code>，<code>needs_update</code> 由版本比对实时推导（不落库）</td>
+          <td><span class="tag">E落库</span><span class="tag">F演进</span></td>
+        </tr>
+        <tr>
+          <td><code>audit_logs</code> (AL)</td>
+          <td>落库/演进：<code>INSERT</code> 只追加审计（<code>operation=create/version_change/baseline_set/rollback,entity_type,entity_key,from_version,to_version,diff</code>），覆盖实体、版本、基线、录制实例变更</td>
+          <td><span class="tag">E落库</span><span class="tag">F演进</span></td>
+        </tr>
+      </tbody>
+    </table>
+    <p style="color:var(--ink-soft);font-size:12.5px;margin-top:10px">
+      说明：关系层（<code>page_api_relations</code> 等 6 张表）按 V2.3 决策在 V1 整体推迟，S4 关系推断不落库；
+      实体内嵌关联字段（<code>triggered_by_* / contains_action_ids / initiated_api_ids</code> 等）由归一化引擎在 E 阶段一并写入。
+    </p>
+  </section>
+</main>
+
+<footer>
+  数据来源：<code>D:\dfh\PanoTestPlatform\specs\2026-07-21-panorama-test-platform-schema-v2.md</code>（V2.3）＋ 项目 <code>AGENTS.md</code> WebSocket 协议。
+  本图为端到端时序视图，可直接浏览器打开 / 导出。
+</footer>
+
+<script>
+const PHASES = [
+  {
+    title:"A · 录制启动（挂载业务/版本，建立会话）",
+    sub:"用户经 WebSocket 下发 start，后端创建与连接同生命周期的 AgentSession，并生成 session_id 回写录制实例。",
+    actors:["用户 / 前端","WS 路由 (ws.py)","SessionManager","AgentRunner","BrowserAgent"],
+    messages:[
+      {from:"用户 / 前端",to:"WS 路由 (ws.py)",label:"建立 WebSocket /ws/agent 连接"},
+      {from:"用户 / 前端",to:"WS 路由 (ws.py)",label:"start(AgentConfig: biz_code, version, entry_url, environment, operator)",note:"准备 RI 元数据(挂载业务/版本/操作人)"},
+      {from:"WS 路由 (ws.py)",to:"SessionManager",label:"create_session(AgentConfig)",note:"创建 AgentSession(生命周期=WS连接)"},
+      {from:"SessionManager",to:"AgentRunner",label:"run_agent(session, config)"},
+      {from:"AgentRunner",to:"BrowserAgent",label:"launch(browser_path) → 生成 session_id",note:"回写 RI.session_id"},
+      {from:"BrowserAgent",to:"WS 路由 (ws.py)",label:"ready（连接就绪回推）"},
+      {from:"WS 路由 (ws.py)",to:"用户 / 前端",label:"连接就绪"}
+    ]
+  },
+  {
+    title:"B · AI 执行与原始采集（实时回推 + 落库）",
+    sub:"Browser Agent 自动操作，采集 Sink 将每个事件节点、API 调用与截图分别落入 RN / RM，并实时向用户推送 step；支持 human-in-the-loop。",
+    actors:["BrowserAgent","录制采集 Sink","recording_nodes (RN)","recording_media (RM)","WS 路由 (ws.py)","用户 / 前端"],
+    messages:[
+      {from:"BrowserAgent",to:"录制采集 Sink",label:"emit_event(节点: type / path / element / trace_id / ts)",note:"↻ 循环：每个交互事件"},
+      {from:"录制采集 Sink",to:"recording_nodes (RN)",label:"INSERT(instance_id,node_order,node_type,element_*,trace_id,timestamp_ms)",note:"RN 事件落库"},
+      {from:"录制采集 Sink",to:"recording_media (RM)",label:"INSERT(node_id,screenshot,trigger_type,file_size)",note:"RM 截图落库(路由变化/点击完成)"},
+      {from:"录制采集 Sink",to:"WS 路由 (ws.py)",label:"step(screenshot,url,action,state)",kind:"async"},
+      {from:"WS 路由 (ws.py)",to:"用户 / 前端",label:"step 实时回推",kind:"async"},
+      {from:"BrowserAgent",to:"录制采集 Sink",label:"api_event(request / response)",note:"RN: node_type=api, request_body/response_body"},
+      {from:"BrowserAgent",to:"录制采集 Sink",label:"asking_help?（可选）",note:"human-in-the-loop"},
+      {from:"录制采集 Sink",to:"WS 路由 (ws.py)",label:"asking_help",kind:"async"},
+      {from:"WS 路由 (ws.py)",to:"用户 / 前端",label:"asking_help → 等待人工应答",kind:"async"},
+      {from:"用户 / 前端",to:"WS 路由 (ws.py)",label:"help_response",kind:"return",note:"人工求助应答"},
+      {from:"BrowserAgent",to:"录制采集 Sink",label:"completed(噪声统计)",note:"累计 noise_count"},
+      {from:"录制采集 Sink",to:"recording_nodes (RN)",label:"UPDATE recording_instances: status, normalization_status='raw', noise_count, duration_ms",note:"RI 元数据定稿",to:"recording_nodes (RN)"}
+    ]
+  },
+  {
+    title:"C · 结束录制与资源释放",
+    sub:"用户 stop 或 Agent 自然完成后，资源统一在 cleanup_session 释放（防 double-close），并回传 done 统计。",
+    actors:["用户 / 前端","WS 路由 (ws.py)","SessionManager","AgentRunner","BrowserAgent"],
+    messages:[
+      {from:"用户 / 前端",to:"WS 路由 (ws.py)",label:"stop（或 Agent 自然完成）"},
+      {from:"WS 路由 (ws.py)",to:"SessionManager",label:"stop_session"},
+      {from:"SessionManager",to:"AgentRunner",label:"shutdown"},
+      {from:"AgentRunner",to:"BrowserAgent",label:"close browser_context"},
+      {from:"SessionManager",to:"WS 路由 (ws.py)",label:"cleanup_session(browser/context/MCP)",note:"统一资源释放,防 double-close"},
+      {from:"WS 路由 (ws.py)",to:"用户 / 前端",label:"done(duration, tokens, finalResult, history)"}
+    ]
+  },
+  {
+    title:"D · 归一化（S1 归并 → S2 噪声 → S3 实体 → S4 推迟）",
+    sub:"归一化引擎读取 RN 候选事件，过滤噪声，识别 action/page/api 实体并产出预览包；关系推断(S4)按 V2.3 整体推迟，不落库。",
+    actors:["归一化引擎","recording_instances (RI)","recording_nodes (RN)","预览包 (实体 + Flow 步骤)"],
+    messages:[
+      {from:"归一化引擎",to:"recording_instances (RI)",label:"UPDATE normalization_status='pending'",note:"RI"},
+      {from:"归一化引擎",to:"recording_nodes (RN)",label:"SELECT WHERE instance_id AND is_excluded=0",note:"RN · S1 事件归并"},
+      {from:"归一化引擎",to:"recording_nodes (RN)",label:"UPDATE is_excluded=1（噪声剔除）",note:"RN · S2 噪声过滤"},
+      {from:"归一化引擎",to:"recording_nodes (RN)",label:"SELECT 候选事件",note:"RN · S3 实体识别(action/page/api)"},
+      {from:"归一化引擎",to:"归一化引擎",label:"S4 关系推断（V1 推迟，不落库）",note:"关系层 §4 整体推迟"},
+      {from:"归一化引擎",to:"预览包 (实体 + Flow 步骤)",label:"生成 实体 + Flow 步骤 预览包(含 entity_version 草案)"},
+      {from:"归一化引擎",to:"recording_instances (RI)",label:"UPDATE normalization_status='completed'",note:"RI"}
+    ]
+  },
+  {
+    title:"E · 用户确认与原子落库（去重 + 首版 + 审计）",
+    sub:"用户在录制管理中心确认预览包后保存 Flow：实体、Flow 及首版快照按业务键去重后原子写入，再反写来源/引用，并写审计日志。",
+    actors:["用户","录制管理中心","实体库 (A/P/AP + versions)","Flow 库 (F/FV)","audit_logs (AL)","recording_instances (RI)"],
+    messages:[
+      {from:"用户",to:"录制管理中心",label:"查看预览包并确认保存"},
+      {from:"录制管理中心",to:"实体库 (A/P/AP + versions)",label:"按 action_key 去重 (SELECT / INSERT actions)",note:"A: ref_count / source_instance_ids"},
+      {from:"录制管理中心",to:"实体库 (A/P/AP + versions)",label:"INSERT action_versions(首版快照)",note:"AV: locator/triggered_api_ids/example_media_ids"},
+      {from:"录制管理中心",to:"实体库 (A/P/AP + versions)",label:"按 page_key 去重 + INSERT page_versions",note:"P/PV: base_url/route_pattern/entry_rules"},
+      {from:"录制管理中心",to:"实体库 (A/P/AP + versions)",label:"按 api_key 去重 + INSERT api_versions",note:"AP/APV: schema/example_media_ids"},
+      {from:"录制管理中心",to:"Flow 库 (F/FV)",label:"INSERT flows(flow_key,biz_code,flow_type,source_instance_id,current_version_id,baseline_version_id)",note:"F"},
+      {from:"录制管理中心",to:"Flow 库 (F/FV)",label:"INSERT flow_versions(steps JSON: type/id/key/version/source_node_id)",note:"FV: 基线+当前版本(relations V1 空)"},
+      {from:"录制管理中心",to:"实体库 (A/P/AP + versions)",label:"反写 source_instance_ids / related_biz_codes / ref_count",note:"A/P/AP"},
+      {from:"录制管理中心",to:"recording_instances (RI)",label:"UPDATE status='baseline'",note:"RI"},
+      {from:"录制管理中心",to:"audit_logs (AL)",label:"INSERT(create / version_change / baseline_set)",note:"AL 只追加审计"}
+    ]
+  },
+  {
+    title:"F · 版本演进与变更传播（后续阶段）",
+    sub:"实体提交新版本后，变更传播引擎比对基线版本 steps 中的 entity_version 与实体当前版本，实时推导 needs_update（不落库）；可回滚/指定新基线。",
+    actors:["实体库 (A/P/AP + versions)","Flow 库 (F/FV)","变更传播引擎","audit_logs (AL)"],
+    messages:[
+      {from:"实体库 (A/P/AP + versions)",to:"实体库 (A/P/AP + versions)",label:"提交新版本: INSERT *_versions + UPDATE 主表.current_version_id",note:"A/P/AP + AV/PV/APV"},
+      {from:"变更传播引擎",to:"Flow 库 (F/FV)",label:"比对 baseline_version_id → FV.steps[].entity_version vs 实体 current_version",note:"实时推导 needs_update(不落库)"},
+      {from:"变更传播引擎",to:"audit_logs (AL)",label:"INSERT version_change / 影响面记录",note:"AL"},
+      {from:"实体库 (A/P/AP + versions)",to:"Flow 库 (F/FV)",label:"baseline_set: UPDATE flows.baseline_version_id",note:"F 回滚/指定基线"}
+    ]
+  }
+];
+
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+
+function renderPhase(phase){
+  const actors = phase.actors;
+  const msgs = phase.messages;
+  const W = 1000, L = 80, R = 80, top = 64, mh = 58;
+  const n = actors.length;
+  const gap = (W - L - R) / Math.max(1,(n - 1));
+  const X = actors.map((_,i)=> L + i*gap);
+  const H = top + msgs.length*mh + 36;
+  let s = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMin meet" role="img" aria-label="${esc(phase.title)}">`;
+  s += `<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L7,3 L0,6 Z" class="arrow"/></marker></defs>`;
+  // lifelines
+  actors.forEach((a,i)=>{
+    s += `<line x1="${X[i]}" y1="${top-26}" x2="${X[i]}" y2="${H-14}" class="life"/>`;
+  });
+  // activation bars
+  const act = {};
+  msgs.forEach((m,i)=>{
+    const fi = actors.indexOf(m.from), ti = actors.indexOf(m.to);
+    [fi,ti].forEach(k=>{ if(k<0) return; if(act[k]===undefined){act[k]=[i,i];} else {act[k][0]=Math.min(act[k][0],i); act[k][1]=Math.max(act[k][1],i);} });
+  });
+  Object.keys(act).forEach(k=>{ const [a0,a1]=act[k]; const y1=top + a0*mh; const y2=top+(a1+1)*mh; s+=`<rect x="${X[k]-7}" y="${y1}" width="14" height="${y2-y1}" class="act"/>`; });
+  // actor heads
+  actors.forEach((a,i)=>{
+    const w = Math.min(150, gap-8);
+    const x = X[i]-w/2;
+    s += `<rect x="${x}" y="${top-50}" width="${w}" height="30" rx="6" class="head-box"/>`;
+    s += `<text x="${X[i]}" y="${top-30}" class="head-tx">${esc(a)}</text>`;
+  });
+  // messages
+  msgs.forEach((m,i)=>{
+    const y = top + i*mh + mh/2;
+    const fi = actors.indexOf(m.from), ti = actors.indexOf(m.to);
+    if(fi===ti){
+      const x = X[fi];
+      s += `<path d="M ${x+9} ${y} h 34 v 24 h -34" class="self"/>`;
+      s += `<path d="M ${x+9} ${y+24} l -5 -4 m 5 4 l 5 -4" class="arrow" fill="var(--msg)"/>`;
+      s += `<text x="${x+46}" y="${y+6}" class="lbl" text-anchor="start">${esc(m.label)}</text>`;
+      if(m.note) s += `<text x="${x+46}" y="${y+22}" class="note" text-anchor="start">▸ ${esc(m.note)}</text>`;
+    } else {
+      let x1=X[fi], x2=X[ti];
+      let cls="msg"; let dash="";
+      if(m.kind==="return"){ const t=x1; x1=x2; x2=t; cls="msg ret"; }
+      else if(m.kind==="async"){ cls="msg async"; }
+      s += `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" class="${cls}" ${dash} marker-end="url(#arrow)"/>`;
+      const cx=(X[fi]+X[ti])/2;
+      s += `<text x="${cx}" y="${y-9}" class="lbl">${esc(m.label)}</text>`;
+      if(m.note) s += `<text x="${cx}" y="${y+15}" class="note">▸ ${esc(m.note)}</text>`;
+    }
+  });
+  s += `</svg>`;
+  return s;
+}
+
+const root = document.getElementById("diagrams");
+PHASES.forEach(p=>{
+  const d = document.createElement("div");
+  d.className = "phase";
+  d.innerHTML = `<h2>${esc(p.title)}</h2><p class="sub">${esc(p.sub)}</p>` + renderPhase(p);
+  root.appendChild(d);
+});
+</script>
+</body>
+</html>

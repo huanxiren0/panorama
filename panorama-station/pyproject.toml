@@ -1,0 +1,82 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "panorama-station"
+version = "1.0.0"
+description = "Browser Use Recorder - FastAPI backend for browser automation agents"
+requires-python = ">=3.10"
+authors = [
+    { name = "Panorama Team" },
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+
+dependencies = [
+    # FastAPI runtime
+    "fastapi>=0.110.0",
+    "uvicorn[standard]>=0.27.0",
+    "websockets>=12.0",
+    "python-multipart>=0.0.9",
+
+    # Settings & data
+    "pydantic>=2.5.0",
+    "pydantic-settings>=2.1.0",
+    "python-dotenv>=1.0.0",
+
+    # Browser automation core
+    # Pinned to 0.1.48: the project's custom extensions (custom_browser /
+    # custom_controller) and the langchain-based model wiring target this API.
+    # Newer releases (>=0.5, e.g. 0.13.x) restructured the whole API and break imports.
+    "browser-use==0.1.48",
+    "playwright>=1.40.0",
+    "pyperclip>=1.8.0",
+
+    # LangChain / LLM providers
+    "langchain-core>=0.2.0",
+    "langchain>=0.2.0",
+    "langchain-community>=0.2.0",
+    "langchain-openai>=0.1.0",
+    "langchain-anthropic>=0.1.0",
+    "langchain-google-genai>=1.0.0",
+    "langchain-ollama>=0.1.0",
+    "langchain-aws>=0.1.0",
+
+    # Deep research / MCP
+    "langgraph>=0.0.50",
+    "langchain-mcp-adapters>=0.0.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.23.0",
+    "httpx>=0.27.0",
+    "ruff>=0.4.0",
+    "mypy>=1.10.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["app*"]
+exclude = ["tests*", "frontend*", "ui*"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.10"
+warn_return_any = true
+warn_unused_configs = true
+ignore_missing_imports = true
