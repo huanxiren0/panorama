@@ -1,7 +1,7 @@
 # 业务全景平台 — 数据库表结构设计
 
-> 版本 V2.5 | 最后更新 2026-07-31
-> V2.5：apis 主表移除 name；api_versions 移除 request_schema / response_schema / headers，新增 method / path / response，query_params 重命名为 request；版本比对按 (method, path, request, response) 四字段
+> 版本 V2.4 | 最后更新 2026-07-31
+> V2.4：action_versions 删除 business_target（保留 input_binding）；page_versions 新增 title 字段、移除 entry_rules
 
 ---
 
@@ -261,15 +261,14 @@ Flow 版本快照中的每个步骤必须携带 `entity_version`，确保基线�
 
 ### 3.5 `apis` — 标准 API
 
-用途：保存标准 API 身份与元数据，并指向当前版本。`method` + `path_pattern` 作为 API 身份指纹保留在主表，可变更属性（request / response 等）存入 `api_versions`。
+用途：保存标准 API 元数据，并指向当前版本。
 
 | 字段 | 类型 | 必填 | 说明 |
 |------|------|------|------|
 | `id` | BIGINT PK AUTO_INCREMENT | 是 | 内部主键 |
-| `api_key` | VARCHAR(128) UNIQUE | 是 | 稳定接口业务键 |
+| `name` | VARCHAR(255) | 是 | 接口名称 |
 | `method` | VARCHAR(16) | 是 | HTTP 请求方法 |
 | `path_pattern` | VARCHAR(512) | 是 | API 路径模式，支持路径参数占位符 `{param}` |
-| `current_version_id` | BIGINT | 否 | 当前版本 ID，引用 `api_versions.id` |
 | `biz_code` | VARCHAR(64) | 否 | 主属业务标识，用于实体库按业务筛选（治理域 PRD-F-091） |
 | `module` | VARCHAR(64) | 否 | 所属业务模块，用于实体库按模块归类 |
 | `tags` | JSON | 否 | 标签数组，用于实体库标签筛选与全局搜索 |
@@ -288,30 +287,27 @@ Flow 版本快照中的每个步骤必须携带 `entity_version`，确保基线�
 
 ### 3.6 `api_versions` — 标准 API 版本
 
-用途：保存标准 API 的每个版本，每行是一个不可变快照，包含 method、path、request、response 等可变更属性。版本比对按 `(method, path, request, response)` 四个字段判断是否发生实质性变更。
+用途：保存标准 API 的每个版本，每行是一个不可变快照，包含 schema、描述等可变更属性。
 
 | 字段 | 类型 | 必填 | 说明 |
 |------|------|------|------|
 | `id` | BIGINT PK AUTO_INCREMENT | 是 | 内部主键 |
 | `api_id` | BIGINT | 是 | 所属 API ID |
 | `version` | VARCHAR(32) | 是 | 版本号，格式 `V{major}.{minor}` |
-| `method` | VARCHAR(16) | 是 | HTTP 请求方法（GET / POST / PUT / DELETE 等） |
-| `path` | VARCHAR(512) | 是 | API 请求路径（原始观测路径，不支持路径参数占位符） |
 | `description` | TEXT | 否 | API 业务描述 |
-| `request` | JSON | 否 | 请求定义：含 query 参数、请求体结构等 |
-| `response` | JSON | 否 | 响应体结构描述 |
+| `request_schema` | JSON | 否 | 请求体结构描述 |
+| `response_schema` | JSON | 否 | 响应体结构描述 |
+| `query_params` | JSON | 否 | URL 查询参数定义 |
+| `headers` | JSON | 否 | 请求头定义 |
 | `example_media_ids` | JSON | 否 | 代表性截图 ID 列表，引用 `recording_media.id`，用于实体库展示 |
 | `change_description` | TEXT | 否 | 变更说明 |
 | `operator` | VARCHAR(128) | 是 | 操作人 |
 | `created_at` | DATETIME | 是 | 创建时间 |
 
-> **版本比对规则**：API 版本是否发生实质性变更，仅比较 `(method, path, request, response)` 四个字段。其他字段（`description`、`example_media_ids` 等）变化不视为版本变更。`path` 为原始观测路径，不做参数化/占位符处理。
-
 索引：
 
 - `KEY idx_api_id (api_id)`
 - `UNIQUE KEY uk_api_version (api_id, version)`
-- `KEY idx_method_path (method, path(255))`
 
 ### 3.7 `flows` — 业务 Flow
 
@@ -634,7 +630,7 @@ WHERE p.id = 101
   AND pr.object_entity_type = 'action';
 
 -- 查询某 Page 当前版本下自动发起的 Api（initiates）
-SELECT DISTINCT api.api_key, api.method, api.path_pattern, pv.version
+SELECT DISTINCT api.api_key, api.name AS api_name, api.method, api.path_pattern, pv.version
 FROM page_relations pr
 JOIN pages p ON p.id = pr.page_id
 JOIN page_versions pv ON pv.id = p.current_version_id
@@ -659,7 +655,7 @@ WHERE p.id = 101
 
 UNION ALL
 
-SELECT DISTINCT 'api' AS entity_type, api.api_key AS entity_key, api.api_key AS entity_name, pv.version, api.method AS extra
+SELECT DISTINCT 'api' AS entity_type, api.api_key AS entity_key, api.name AS entity_name, pv.version, api.method AS extra
 FROM page_relations pr
 JOIN pages p ON p.id = pr.page_id
 JOIN page_versions pv ON pv.id = p.current_version_id
@@ -728,7 +724,7 @@ SELECT DISTINCT p.page_key,
        'api' AS entity_type,
        pr.relation_type,
        api.api_key AS entity_key,
-       api.api_key AS entity_name,
+       api.name AS entity_name,
        av.version AS entity_version
 FROM pages p
 JOIN page_relations pr ON pr.page_id = p.id AND pr.subject_version_id = p.current_version_id
@@ -1505,7 +1501,7 @@ WHERE ar.object_entity_type = 'page'
 | pages | page_key | current_version_id, biz_code+module |
 | page_versions | page_id+version | page_id, base_url |
 | apis | api_key | current_version_id, method+path_pattern, biz_code+module |
-| api_versions | api_id+version | api_id, method+path |
+| api_versions | api_id+version | api_id |
 | page_relations | — | page_id+relation_type, object_entity_type+object_entity_id |
 | action_relations | — | action_id+relation_type, object_entity_type+object_entity_id |
 | api_relations | — | api_id+relation_type, object_entity_type+object_entity_id |
