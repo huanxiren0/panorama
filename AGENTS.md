@@ -12,39 +12,72 @@
 
 4 个核心对象，存储在关系型数据库中：
 
-| 对象 | 说明 |
-|------|------|
-| **Flow** | 业务流程。Atomic Flow（最小可复用业务意图） + Composite Flow（多个 Atomic 组合） |
-| **Page** | 用户可感知的页面节点。采用 entry-oriented 模型（先服务"怎么去"，不先做页面识别） |
-| **Action** | 标准动作模板（不是事件实例）。V1 只保留 `input / click / select` |
-| **Api** | 业务关键接口。不存实例 URL，以 `method + path_pattern` 为身份 |
+| 对象 | 版本化 | 说明 |
+|------|--------|------|
+| **Flow** | ✅ `flow_versions` | 业务流程。Atomic + Composite，基线版本用于执行与回归 |
+| **Page** | ✅ `page_versions` | 用户可感知的页面节点。**唯一有稳定变化信号的实体**，是影响面评估的锚点 |
+| **Action** | ❌ 无版本 | 标准动作模板（不是事件实例）。V1 仅 `input / click / select`，原地更新 |
+| **Api** | ❌ 无版本 | 业务关键接口。不存实例 URL，以 `method + path_pattern` 为身份，原地更新 |
 
-### 核心关系（V1 范围说明）
+### 版本化策略 —— 为什么只对 Flow 和 Page 做版本
 
-- **Flow → 实体（保留）**：`Flow -> contains -> Page` / `Flow -> orders -> Action` 通过 `flow_step_entities` 表达（步骤即 Flow 经过的页面、有序动作、调用的接口），V1 已实现。
-- **实体内嵌关联（V1 实现）**：`Page -> hosts -> Action`、`Action -> triggers -> Api`、`Action/API -> triggers -> Page` 等实体间关联不作为独立关系表，而是**作为实体/版本表的字段内嵌在实体定义中**：
-  - `page_versions`：`contains_action_ids`（承载 Action）、`initiates_api_ids`（发起 API）、`triggered_by_action_id` / `triggered_by_api_id`（触发来源）
-  - `action_versions`：`page_id`（所属 Page）、`triggered_api_ids`（触发 API）
-  - `apis` / `api_versions`：`triggered_by_action_id`（触发动作）、`initiated_by_page_id`（发起页面）
-  - 归一化引擎在生成候选实体时一并推断这些关联值，写入实体版本表，不写独立关系表。
-- **独立关系层（V1 推迟）**：`confidence` / `evidence_type` / `review_status` 等字段以及独立的关系表（`page_api_relations`、`action_api_relations` 等 6 张表）推迟至后续阶段，留待用户在图谱 UI 手动标注或后续阶段补充。
+- **Action 无法精准对比变化**：locator 变了，无法判断是"这个 Action 被修改了"还是"这是一个新增的 Action"。强行版本化是假精准。
+- **Api 无法精准对比变化**：浏览器侧只能观测请求/响应，无法感知后端内部逻辑变更。版本号变化不代表接口语义真的变了。
+- **Page 是唯一稳定锚点**：`route_pattern` 的变化是确定性信号，且 Page 承载的 Action 集合变化天然可观测。
+
+因此：**只有 Flow 和 Page 有版本表。Action 和 Api 是原地更新的简单记录，不追踪历史版本。影响面评估仅通过 Page 版本变化来驱动。**
+
+### 表简化对照
+
+```
+之前（版本中心模型）：                    现在（简化模型）：
+actions + action_versions              actions（单表，原地更新）
+apis    + api_versions                 apis（单表，原地更新）
+pages   + page_versions                pages + page_versions（保留）
+flows   + flow_versions                flows + flow_versions（保留）
+flow_step_entities                     flow_step_entities（保留，contains/next 权威源）
+                                       graph_edges（新增，hosts/triggers/initiates 权威源）
+                                       change_sets + change_set_items（新增，变更集）
+```
+
+### 核心关系
+
+- **Flow → 实体**：`Flow -> contains -> Page` / `Flow -> orders -> Action` / `Flow -> calls -> Api` 通过 `flow_step_entities` 表达。`entity_type` = `action | page | api | flow`。
+- **graph_edges 统一关系表**：hosts / triggers / initiates 为权威源；contains / next 从 `flow_step_entities` 派生。支持任意节点为中心的图谱查询，双向索引覆盖。
+- **实体归属**：
+  - `actions.page_id`（FK，Action 单归属 Page）
+  - Action→Api、Page→Api 的触发/发起关系由 `graph_edges` 承载，不在主表内存关系字段
+
+### 变更集
+
+用户编辑 Action/Api → 暂存到变更集 → 提交变更集 → 系统收集受影响 Page → 生成新 `page_versions` → 写入新 `graph_edges` 行 → `needs_update` 传导到引用该 Page 的 Flow。
+
+### 影响面评估（needs_update）
+
+**仅通过 Page 版本变化驱动**，不再通过 Action/Api：
+
+```
+Flow 基线版本中引用的 Page 版本 ≠ Page 当前版本 → Flow needs_update
+```
+
+Action 或 Api 的变更不直接触发 `needs_update`——因为它们没有版本号可以比对。用户修改 Action/Api 后，通过变更集提交触发受影响 Page 生成新版本，`needs_update` 自动传导到引用该 Page 的 Flow。
 
 ### 核心设计原则
 
 - **图谱 = 清洗后可复用的业务流程对象网络**，不是录制事实的堆砌
 - **Action = event template**，不是 event instance。录制时的具体值（如 `alice`、`A001`、`第 3 行`）不作为 Action 身份
 - **Page 先服务"去"，再服务"认"** — route_pattern 比 view_signature 优先
+- **Page 是变化检测的唯一锚点** — Action/Api 不追踪版本，影响面评估走 Page
 - **原始录制数据独立存放**，不直接混入图谱主表
-- V1 不做独立关系表（`confidence` / `evidence_type` 等随关系层推迟，见 schema V2.3 §4）；实体间关联作为字段内嵌在实体版本表中，图谱由标准实体 + Flow 步骤（`flow_step_entities`）构成
-- **实体内嵌关联**：实体间关联关系（Page→Action→Api 的归属与触发）直接作为实体字段记录，不设立独立关系表，避免 V1 阶段过度设计。
+- **graph_edges 统一承载实体间关系** — 不用 JSON 数组存关系，双向索引覆盖任意节点图谱查询
 
-## Action 命名规则
+## Action 命名约定
 
-```text
-action_key = <action_type>-<business_target>
-```
-示例：`input-username`, `click-login`, `click-asset-row`, `select-asset-status`
+Action 的 `name` 推荐格式：`<action_type>-<business_target>`。示例：
 
+- `input-username` / `click-login` / `click-asset-row` / `select-asset-status`
+
+约定：
 - 语义稳定，避免技术细节
 - 不携带具体输入值
 - 同一 Page 下尽量唯一
@@ -144,10 +177,12 @@ PanoTestPlatform/
 | 边界 | 属于录制/图谱侧 | 属于 Robot Framework 侧 |
 |------|---------------|----------------------|
 | 原始事件 (含 HTML、selector、请求体) | ✅ 存于 records 表 | ❌ 不直接消费 |
-| 标准 Action (action_key, locator_strategy, business_target) | ✅ 图谱 actions 表 | ✅ 作为 UI 操作步骤 |
+| 标准 Action (name, action_type, target_locator, input_binding) | ✅ 图谱 actions 表 | ✅ 作为 UI 操作步骤 |
 | 标准 Page (route_pattern, title) | ✅ 图谱 pages 表 | ✅ "去某个页面"的目标 |
 | 标准 Flow (step 序列) | ✅ 图谱 flows 表 | ✅ 测试用例编排模板 |
 | 标准 Api (method, path_pattern) | ✅ 图谱 apis 表 | ✅ API 自动化调用目标 |
+| 实体间关系 (hosts/triggers/initiates) | ✅ graph_edges 表 | ❌ 不直接消费 |
+| 变更集 (change_sets) | ✅ 变更层 | ❌ 不直接消费 |
 | 具体输入值（"A001"、"alice"） | ✅ 仅存于运行上下文 | ❌ 不硬编码到用例 |
 | 测试数据管理 | ❌ V1 不做 | ✅ 由 Robot Framework 或上层管理 |
 | 断言规则 | ❌ V1 不做 | ✅ 由 Robot Framework 用例定义 |
@@ -162,8 +197,9 @@ PanoTestPlatform/
 - `data/*.json` — Chrome 插件录制的原始样本，理解输入格式
 - `specs/*-action-normalization-v1.md` — Action 归并规则、命名规则、locator 策略
 - `specs/*-graph-v1-design.md` — 整体架构、对象定义、关系模型、边界原则
-- `specs/*-graph-v1-schema.md` — 表结构、主键策略、枚举值、外键关系
-- `specs/*-route-recorder-sample-flow-candidates.md` — 从原始数据→图谱候选对象的完整推导示例
+- `specs/*-graph-v1-schema.md` — 旧版表结构设计（V2.x，含版本中心模型，已废弃）
+- `specs/*-schema-simplified-v1.md` — **当前最新**简化表结构（仅 Flow/Page 有版本）
+- `specs/*-normalization-engine-design-v1.md` — 归一化引擎流水线设计
 
 ## V1 不做的事项
 
@@ -174,7 +210,8 @@ PanoTestPlatform/
 - `navigate/system` 主动作类型
 - 页面识别模型与 `view_signature`
 - 断言模型
-- 实体间关系表与因果推断（置信度评分、`api_call_chains` 等；见 schema V2.3 §4）
+- 实体间关系表与因果推断
+- Action 和 Api 的版本追踪（原因见上方「版本化策略」）
 
 ## Chrome 插件采集边界
 
