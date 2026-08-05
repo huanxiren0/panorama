@@ -1,0 +1,2134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>需求变更集 - Panorama</title>
+    <style>
+        :root {
+            --bg: #f5f5f6;
+            --surface: #ffffff;
+            --fg: #1a1d26;
+            --muted: #6b7280;
+            --border: #e2e4e9;
+            --accent: #16a34a;
+            --accent-soft: #dcfce7;
+            --success: #16a34a;
+            --success-soft: #dcfce7;
+            --warn: #d97706;
+            --warn-soft: #fef3c7;
+            --danger: #dc2626;
+            --danger-soft: #fee2e2;
+            --font-display: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', system-ui, sans-serif;
+            --font-body: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', system-ui, sans-serif;
+            --font-mono: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+            --blue: #2563eb;
+            --blue-soft: #dbeafe;
+            --purple: #7c3aed;
+            --purple-soft: #ede9fe;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--bg);
+            color: var(--fg);
+            line-height: 1.5;
+            font-size: 14px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 240px;
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+        }
+
+        .sidebar-brand {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar-brand svg {
+            width: 28px;
+            height: 28px;
+            color: var(--accent);
+        }
+
+        .sidebar-brand span {
+            font-family: var(--font-display);
+            font-weight: 600;
+            font-size: 16px;
+            color: var(--fg);
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 12px 0;
+            overflow-y: auto;
+        }
+
+        .nav-section {
+            margin-bottom: 8px;
+        }
+
+        .nav-section-title {
+            padding: 8px 20px 4px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 20px;
+            color: var(--fg);
+            text-decoration: none;
+            font-size: 14px;
+            transition: background 0.15s;
+            cursor: pointer;
+        }
+
+        .nav-item:hover {
+            background: var(--bg);
+        }
+
+        .nav-item.active {
+            background: var(--accent-soft);
+            color: var(--accent);
+            font-weight: 500;
+        }
+
+        .nav-item-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-item svg {
+            width: 18px;
+            height: 18px;
+            opacity: 0.7;
+        }
+
+        .nav-item.active svg {
+            opacity: 1;
+        }
+
+        .nav-badge {
+            background: var(--border);
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 500;
+            padding: 2px 8px;
+            border-radius: 10px;
+            min-width: 24px;
+            text-align: center;
+        }
+
+        .nav-item.active .nav-badge {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        .sidebar-footer {
+            padding: 16px 20px;
+            border-top: 1px solid var(--border);
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        /* Header */
+        .header {
+            position: sticky;
+            top: 0;
+            height: 56px;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 32px;
+            margin-left: 240px;
+            z-index: 90;
+        }
+
+        .header-title {
+            font-family: var(--font-display);
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--fg);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* Main Content */
+        .main {
+            margin-left: 240px;
+            padding: 28px 32px;
+        }
+
+        /* Toolbar */
+        .toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+        }
+
+        .toolbar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            font-size: 14px;
+            font-weight: 500;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--surface);
+            color: var(--fg);
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .btn:hover {
+            background: var(--bg);
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+        }
+
+        .btn-primary:hover {
+            background: #15803d;
+        }
+
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 13px;
+        }
+
+        .filter-select {
+            padding: 8px 12px;
+            font-size: 14px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--surface);
+            color: var(--fg);
+            cursor: pointer;
+        }
+
+        /* Table */
+        .table-container {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 12px 16px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            background: var(--bg);
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover {
+            background: var(--bg);
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            font-size: 12px;
+            font-weight: 500;
+            border-radius: 4px;
+        }
+
+        .status-pending {
+            background: var(--warn-soft);
+            color: var(--warn);
+        }
+
+        .status-published {
+            background: var(--success-soft);
+            color: var(--success);
+        }
+
+        .action-link {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .action-link:hover {
+            text-decoration: underline;
+        }
+
+        .action-divider {
+            color: var(--border);
+            margin: 0 8px;
+        }
+
+        /* Panel */
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 24px;
+        }
+
+        .panel-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .panel-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--fg);
+        }
+
+        .panel-body {
+            padding: 20px;
+        }
+
+        /* Form */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--fg);
+            margin-bottom: 6px;
+        }
+
+        .form-input,
+        .form-textarea,
+        .form-select {
+            width: 100%;
+            padding: 8px 12px;
+            font-size: 14px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--surface);
+            color: var(--fg);
+            font-family: var(--font-body);
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-input:focus,
+        .form-textarea:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-soft);
+        }
+
+        /* Change Table */
+        .change-table {
+            margin-top: 12px;
+        }
+
+        .change-table th {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .change-table td {
+            padding: 10px 12px;
+        }
+
+        .change-table .form-select {
+            width: 120px;
+            padding: 6px 8px;
+            font-size: 13px;
+        }
+
+        .change-table .form-input {
+            padding: 6px 8px;
+            font-size: 13px;
+        }
+
+        .btn-remove {
+            background: none;
+            border: none;
+            color: var(--danger);
+            cursor: pointer;
+            padding: 4px;
+            font-size: 18px;
+            line-height: 1;
+        }
+
+        .btn-remove:hover {
+            color: #b91c1c;
+        }
+
+        /* Flow Binding */
+        .flow-list {
+            margin-top: 12px;
+        }
+
+        .flow-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+
+        .flow-checkbox {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+        .flow-info {
+            flex: 1;
+        }
+
+        .flow-name {
+            font-weight: 500;
+            color: var(--fg);
+        }
+
+        .flow-meta {
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .flow-version {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .flow-version-input {
+            width: 60px;
+            padding: 4px 8px;
+            font-size: 13px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        /* Publish Preview */
+        .preview-summary {
+            display: flex;
+            gap: 24px;
+            padding: 16px 20px;
+            background: var(--accent-soft);
+            border-radius: 6px;
+            margin-bottom: 16px;
+        }
+
+        .preview-stat {
+            font-size: 14px;
+            color: var(--fg);
+        }
+
+        .preview-stat strong {
+            color: var(--accent);
+        }
+
+        .preview-table {
+            margin-top: 12px;
+        }
+
+        .preview-table th {
+            font-size: 12px;
+        }
+
+        .preview-table td {
+            font-size: 13px;
+        }
+
+        .change-type {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 8px;
+            font-size: 11px;
+            font-weight: 500;
+            border-radius: 3px;
+        }
+
+        .change-add {
+            background: var(--success-soft);
+            color: var(--success);
+        }
+
+        .change-modify {
+            background: var(--warn-soft);
+            color: var(--warn);
+        }
+
+        .change-delete {
+            background: var(--danger-soft);
+            color: var(--danger);
+        }
+
+        /* Action Bar */
+        .action-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px 20px;
+            background: var(--bg);
+            border-top: 1px solid var(--border);
+            border-radius: 0 0 8px 8px;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: var(--muted);
+            cursor: pointer;
+        }
+
+        .checkbox-label input {
+            width: 14px;
+            height: 14px;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+        /* Hidden */
+        .hidden {
+            display: none;
+        }
+
+        /* Modal Overlay */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.35);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-overlay.visible {
+            display: flex;
+        }
+        .modal {
+            background: var(--surface);
+            border-radius: 8px;
+            width: 680px;
+            max-height: 85vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+        }
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+        }
+        .modal-header h3 {
+            font-size: 15px;
+            font-weight: 600;
+        }
+        .modal-body {
+            padding: 20px;
+            overflow-y: auto;
+            flex: 1;
+        }
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            padding: 12px 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        /* Unified detail modal sections */
+        .modal-section { border-top: 1px solid var(--border); margin-top: 18px; padding-top: 16px; }
+        .modal-section:first-child { border-top: none; margin-top: 0; padding-top: 0; }
+        .modal-section-title {
+            display: flex; align-items: center; justify-content: space-between;
+            font-size: 13px; font-weight: 600; color: var(--fg); margin-bottom: 10px;
+        }
+
+        /* Conflict resolution (乐观锁 + rebase) */
+        .conflict-card {
+            border: 1px solid #fecaca;
+            background: #fff7f7;
+            border-radius: 8px;
+            padding: 14px 16px;
+            margin-bottom: 12px;
+        }
+        .conflict-card.resolved {
+            border-color: var(--success-soft);
+            background: var(--success-soft);
+        }
+        .conflict-ver-row { display: flex; gap: 10px; margin: 10px 0; flex-wrap: wrap; }
+        .conflict-ver {
+            flex: 1; min-width: 130px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 6px; padding: 8px 10px;
+        }
+        .conflict-ver .lbl { font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+        .conflict-ver .val { font-family: var(--font-mono); font-size: 13px; font-weight: 500; }
+        .conflict-ver.mine .val { color: var(--accent); }
+        .conflict-ver.theirs .val { color: #7c3aed; }
+        .conflict-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+        .ver-pill {
+            display: inline-block; padding: 1px 8px; border-radius: 10px;
+            font-size: 11px; font-weight: 500; background: var(--danger-soft); color: var(--danger);
+        }
+        .ver-pill.ok { background: var(--success-soft); color: var(--success); }
+        .ver-pill.ignored { background: #f1f5f9; color: var(--muted); }
+        .flow-row-ignored td { color: var(--muted); }
+        .flow-row-ignored td:first-child { text-decoration: line-through; }
+        .rebase-steps { list-style: none; padding: 0; margin: 0; }
+        .rebase-steps li {
+            display: flex; align-items: center; gap: 8px; padding: 7px 10px;
+            border: 1px solid var(--border); border-radius: 6px; margin-bottom: 6px; font-size: 13px;
+        }
+        .rebase-changes {
+            background: var(--warn-soft); border: 1px solid #fde68a;
+            border-radius: 6px; padding: 10px 12px; margin-top: 12px; font-size: 13px;
+        }
+        .toast {
+            position: fixed; left: 50%; bottom: 32px; transform: translateX(-50%);
+            background: #1a1d26; color: #fff; padding: 10px 18px; border-radius: 8px;
+            font-size: 13px; z-index: 300; box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+            opacity: 0; transition: opacity 0.2s; pointer-events: none; max-width: 80vw;
+        }
+        .toast.show { opacity: 1; }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar" data-od-id="sidebar">
+        <div class="sidebar-brand">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+            </svg>
+            <span>Panorama</span>
+        </div>
+<nav class="sidebar-nav">
+
+	            <div class="nav-section">
+	                <div class="nav-section-title">管理</div>
+	                <a href="business-system.html" class="nav-item" data-od-id="nav-business-system">
+	                    <div class="nav-item-left">
+	                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+	                        业务系统管理
+	                    </div>
+	                </a>
+	            </div>
+
+	            <div class="nav-section">
+	                <div class="nav-section-title">采集</div>
+
+                <a href="manual-recording.html" class="nav-item" data-od-id="nav-manual-recording">
+                    <div class="nav-item-left">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                        手动录制
+                    </div>
+                </a>
+                <a href="recording-management.html" class="nav-item" data-od-id="nav-recording-management">
+                    <div class="nav-item-left">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                        录制管理
+                    </div>
+                    <span class="nav-badge">3</span>
+                </a>
+            </div>
+            <div class="nav-section">
+                <div class="nav-section-title">实体</div>
+                <a href="entity-library.html" class="nav-item" data-od-id="nav-entity-library">
+                    <div class="nav-item-left">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                        实体库
+                    </div>
+                    <span class="nav-badge">128</span>
+                </a>
+                <a href="change-set.html" class="nav-item active" data-od-id="nav-change-set">
+                    <div class="nav-item-left">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                        需求变更集
+                    </div>
+                </a>
+            </div>
+            <div class="nav-section">
+                <div class="nav-section-title">分析</div>
+                <a href="relationship-graph.html" class="nav-item" data-od-id="nav-relationship-graph">
+                    <div class="nav-item-left">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><line x1="6" y1="9" x2="6" y2="15"/><line x1="18" y1="9" x2="18" y2="15"/><line x1="9" y1="6" x2="15" y2="6"/><line x1="9" y1="18" x2="15" y2="18"/></svg>
+                        关系图谱
+                    </div>
+                </a>
+                <a href="impact-analysis.html" class="nav-item" data-od-id="nav-impact-analysis">
+                    <div class="nav-item-left">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                        影响面分析
+                    </div>
+                </a>
+            </div>
+            <div class="nav-section">
+                <div class="nav-section-title">治理</div>
+                <a href="audit-log.html" class="nav-item" data-od-id="nav-audit-log">
+                    <div class="nav-item-left">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                        审计日志
+                    </div>
+                </a>
+            </div>
+        </nav>
+        <div class="sidebar-footer">Panorama v1.3</div>
+    </aside>
+
+    <!-- Header -->
+    <header class="header" data-od-id="header">
+        <h1 class="header-title">需求变更集</h1>
+        <div class="header-actions">
+            <button class="btn btn-primary" id="btn-new-changeset" data-od-id="btn-new-changeset">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                新建变更集
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main" data-od-id="main-content">
+        <!-- Toolbar -->
+        <div class="toolbar" data-od-id="toolbar">
+            <div class="toolbar-left">
+                <select class="filter-select" id="filter-status" data-od-id="filter-status">
+                    <option value="">全部状态</option>
+                    <option value="pending">待发布</option>
+                    <option value="published">已发布</option>
+                </select>
+                <select class="filter-select" id="filter-business" data-od-id="filter-business">
+                    <option value="">业务系统</option>
+                    <option value="基金交易系统">基金交易系统</option>
+                    <option value="电商订单系统">电商订单系统</option>
+                    <option value="客户关系管理系统">客户关系管理系统</option>
+                    <option value="支付网关系统">支付网关系统</option>
+                    <option value="用户权限中心">用户权限中心</option>
+                    <option value="风控系统">风控系统</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Changeset List Table -->
+        <div class="table-container" data-od-id="changeset-list">
+            <table>
+                <thead>
+                    <tr>
+                        <th>变更集ID</th>
+                        <th>备注</th>
+                        <th>绑定Flow数</th>
+                        <th>状态</th>
+                        <th>创建人</th>
+                        <th>创建时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Rendered by renderTable() -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- New Changeset Form (shown when creating) -->
+        <div class="panel hidden" id="panel-create" data-od-id="panel-create">
+            <div class="panel-header">
+                <h2 class="panel-title">新建变更集</h2>
+                <button class="btn btn-sm" id="btn-cancel-create">取消</button>
+            </div>
+            <div class="panel-body">
+                <div class="form-group">
+                    <label class="form-label">备注</label>
+                    <textarea class="form-textarea" id="changeset-remark" data-od-id="changeset-remark" placeholder="请输入变更集描述..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">录入实体级变更</label>
+                    <div class="table-container change-table" data-od-id="change-entries">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th style="width: 140px;">实体类型</th>
+                                    <th style="width: 120px;">变更类型</th>
+                                    <th>摘要</th>
+                                    <th style="width: 80px;">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="change-entries-body">
+                                <tr data-od-id="change-entry-1">
+                                    <td>
+                                        <select class="form-select">
+                                            <option value="page">Page</option>
+                                            <option value="action">Action</option>
+                                            <option value="api">Api</option>
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <select class="form-select">
+                                            <option value="add">新增</option>
+                                            <option value="modify">修改</option>
+                                            <option value="delete">删除</option>
+                                        </select>
+                                    </td>
+                                    <td><input type="text" class="form-input" placeholder="变更摘要"></td>
+                                    <td><button class="btn-remove" title="删除">×</button></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <button class="btn btn-sm" id="btn-add-change" data-od-id="btn-add-change" style="margin-top: 8px;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        添加变更
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bind Flow Panel -->
+        <div class="panel hidden" id="panel-bind-flow" data-od-id="panel-bind-flow">
+            <div class="panel-header">
+                <h2 class="panel-title">绑定 Flow</h2>
+                <button class="btn btn-primary btn-sm" id="btn-auto-bind" data-od-id="btn-auto-bind">一键绑定受影响 Flow</button>
+            </div>
+            <div class="panel-body">
+                <div class="flow-list" data-od-id="flow-list">
+                    <div class="flow-item" data-od-id="flow-001">
+                        <input type="checkbox" class="flow-checkbox" checked>
+                        <div class="flow-info">
+                            <div class="flow-name">用户登录流程</div>
+                            <div class="flow-meta">业务: 认证中心</div>
+                        </div>
+                        <div class="flow-version">
+                            <span>当前版本:</span>
+                            <span style="font-family: var(--font-mono);">v2.1.0</span>
+                            <span style="margin: 0 4px;">→</span>
+                            <span>目标版本:</span>
+                            <input type="text" class="flow-version-input" value="v2.2.0" data-od-id="flow-001-target">
+                        </div>
+                    </div>
+                    <div class="flow-item" data-od-id="flow-002">
+                        <input type="checkbox" class="flow-checkbox" checked>
+                        <div class="flow-info">
+                            <div class="flow-name">注册验证流程</div>
+                            <div class="flow-meta">业务: 认证中心</div>
+                        </div>
+                        <div class="flow-version">
+                            <span>当前版本:</span>
+                            <span style="font-family: var(--font-mono);">v1.3.0</span>
+                            <span style="margin: 0 4px;">→</span>
+                            <span>目标版本:</span>
+                            <input type="text" class="flow-version-input" value="v1.4.0" data-od-id="flow-002-target">
+                        </div>
+                    </div>
+                    <div class="flow-item" data-od-id="flow-003">
+                        <input type="checkbox" class="flow-checkbox" checked>
+                        <div class="flow-info">
+                            <div class="flow-name">密码重置流程</div>
+                            <div class="flow-meta">业务: 认证中心</div>
+                        </div>
+                        <div class="flow-version">
+                            <span>当前版本:</span>
+                            <span style="font-family: var(--font-mono);">v1.0.0</span>
+                            <span style="margin: 0 4px;">→</span>
+                            <span>目标版本:</span>
+                            <input type="text" class="flow-version-input" value="v1.1.0" data-od-id="flow-003-target">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Publish Preview Section -->
+        <div class="panel hidden" id="panel-preview" data-od-id="panel-preview">
+            <div class="panel-header">
+                <h2 class="panel-title">发布预览</h2>
+            </div>
+            <div class="panel-body">
+                <div class="preview-summary" data-od-id="preview-summary">
+                    <div class="preview-stat"><strong>3</strong> 个 Flow 将更新</div>
+                    <div class="preview-stat">涉及 <strong>12</strong> 个实体变更</div>
+                </div>
+
+                <div class="table-container preview-table" data-od-id="preview-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Flow</th>
+                                <th>变更类型</th>
+                                <th>实体</th>
+                                <th>变更说明</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr data-od-id="preview-row-1">
+                                <td>用户登录流程</td>
+                                <td><span class="change-type change-modify">修改</span></td>
+                                <td style="font-family: var(--font-mono); font-size: 13px;">LoginPage</td>
+                                <td>新增手机号验证码登录入口</td>
+                            </tr>
+                            <tr data-od-id="preview-row-2">
+                                <td>用户登录流程</td>
+                                <td><span class="change-type change-modify">修改</span></td>
+                                <td style="font-family: var(--font-mono); font-size: 13px;">SubmitLoginAction</td>
+                                <td>增加登录失败重试逻辑</td>
+                            </tr>
+                            <tr data-od-id="preview-row-3">
+                                <td>用户登录流程</td>
+                                <td><span class="change-type change-add">新增</span></td>
+                                <td style="font-family: var(--font-mono); font-size: 13px;">SendVerifyCodeApi</td>
+                                <td>新增短信验证码发送接口</td>
+                            </tr>
+                            <tr data-od-id="preview-row-4">
+                                <td>注册验证流程</td>
+                                <td><span class="change-type change-modify">修改</span></td>
+                                <td style="font-family: var(--font-mono); font-size: 13px;">RegisterPage</td>
+                                <td>调整表单字段布局</td>
+                            </tr>
+                            <tr data-od-id="preview-row-5">
+                                <td>注册验证流程</td>
+                                <td><span class="change-type change-add">新增</span></td>
+                                <td style="font-family: var(--font-mono); font-size: 13px;">CheckUsernameApi</td>
+                                <td>新增用户名重复检测接口</td>
+                            </tr>
+                            <tr data-od-id="preview-row-6">
+                                <td>密码重置流程</td>
+                                <td><span class="change-type change-modify">修改</span></td>
+                                <td style="font-family: var(--font-mono); font-size: 13px;">ResetPasswordPage</td>
+                                <td>增加密码强度校验提示</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="action-bar" data-od-id="publish-action-bar">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="set-baseline" data-od-id="set-baseline">
+                    设为基线
+                </label>
+                <div style="flex: 1;"></div>
+                <button class="btn" id="btn-publish-preview" data-od-id="btn-publish-preview">发布预览</button>
+                <button class="btn btn-primary" id="btn-confirm-publish" data-od-id="btn-confirm-publish">确认发布</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal: 变更集详情（查看/编辑统一） -->
+    <div class="modal-overlay" id="modal-cs-detail">
+        <div class="modal" style="width:880px;">
+            <div class="modal-header">
+                <h3 id="cs-detail-title">查看/编辑变更集</h3>
+                <span style="font-size:13px;color:var(--muted);margin-left:12px;" id="cs-detail-meta"></span>
+                <button class="btn-close" onclick="closeModal('modal-cs-detail')" style="background:none;border:none;cursor:pointer;color:var(--muted);font-size:18px;line-height:1;">&times;</button>
+            </div>
+            <div class="modal-body">
+                <!-- 备注 -->
+                <div class="modal-section">
+                    <div class="modal-section-title">备注</div>
+                    <textarea class="form-textarea" id="cs-detail-remark" placeholder="请输入变更集描述..."></textarea>
+                </div>
+                <!-- 录入实体级变更 -->
+                <div class="modal-section">
+                    <div class="modal-section-title">
+                        <span>录入实体级变更</span>
+                        <button class="btn btn-sm" onclick="addDetailChangeEntry()">+ 添加一项</button>
+                    </div>
+                    <div class="table-container change-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th style="width: 140px;">实体类型</th>
+                                    <th style="width: 120px;">变更类型</th>
+                                    <th>摘要</th>
+                                    <th style="width: 80px;">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="detail-change-entries-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <!-- 已绑定 Flow -->
+                <div class="modal-section">
+                    <div class="modal-section-title">
+                        <span>已绑定 Flow（<span id="detail-flow-count">0</span>）</span>
+                        <button class="btn btn-sm" onclick="openAffectedFlowsFromDetail()">识别受影响 Flow</button>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Flow 名称</th>
+                                    <th>业务</th>
+                                    <th>当前版本</th>
+                                    <th style="width:40px;"></th>
+                                    <th>目标版本</th>
+                                    <th>变化状态</th>
+                                    <th style="width:200px;">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="detail-flows-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeModal('modal-cs-detail')">取消</button>
+                <button class="btn btn-primary" onclick="submitCsDetail()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 2: 受影响 Flow -->
+    <div class="modal-overlay" id="modal-affected-flows">
+        <div class="modal" style="width: 640px;">
+            <div class="modal-header">
+                <h3>受影响 Flow</h3>
+                <button class="btn-close" onclick="closeModal('modal-affected-flows')" style="background:none;border:none;cursor:pointer;color:var(--muted);font-size:18px;line-height:1;">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">根据实体级变更，系统自动识别以下受影响的 Flow，请确认绑定：</p>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width:40px;"><input type="checkbox" id="af-check-all" checked></th>
+                                <th>Flow 名称</th>
+                                <th>业务</th>
+                                <th>当前版本</th>
+                                <th>目标版本</th>
+                            </tr>
+                        </thead>
+                        <tbody id="af-tbody">
+                            <tr>
+                                <td><input type="checkbox" class="af-check" checked></td>
+                                <td>用户登录流程</td>
+                                <td>认证中心</td>
+                                <td style="font-family:var(--font-mono);font-size:13px;">v2.1.0</td>
+                                <td><input type="text" class="form-input" value="v2.2.0" style="width:90px;padding:4px 8px;font-size:13px;font-family:var(--font-mono);"></td>
+                            </tr>
+                            <tr>
+                                <td><input type="checkbox" class="af-check" checked></td>
+                                <td>注册验证流程</td>
+                                <td>认证中心</td>
+                                <td style="font-family:var(--font-mono);font-size:13px;">v1.3.0</td>
+                                <td><input type="text" class="form-input" value="v1.4.0" style="width:90px;padding:4px 8px;font-size:13px;font-family:var(--font-mono);"></td>
+                            </tr>
+                            <tr>
+                                <td><input type="checkbox" class="af-check" checked></td>
+                                <td>密码重置流程</td>
+                                <td>认证中心</td>
+                                <td style="font-family:var(--font-mono);font-size:13px;">v1.0.0</td>
+                                <td><input type="text" class="form-input" value="v1.1.0" style="width:90px;padding:4px 8px;font-size:13px;font-family:var(--font-mono);"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeModal('modal-affected-flows')">取消</button>
+                <button class="btn btn-primary" onclick="confirmBindFlows()">确定绑定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 3: 发布确认 -->
+    <div class="modal-overlay" id="modal-publish">
+        <div class="modal" style="width:740px;">
+            <div class="modal-header">
+                <h3>发布变更集</h3>
+                <button class="btn-close" onclick="closeModal('modal-publish')" style="background:none;border:none;cursor:pointer;color:var(--muted);font-size:18px;line-height:1;">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div style="display:flex;gap:16px;margin-bottom:16px;">
+                    <div style="flex:1;padding:12px 16px;background:var(--bg);border-radius:6px;">
+                        <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">绑定 Flow 数</div>
+                        <div style="font-size:20px;font-weight:600;" id="pub-flow-count">3</div>
+                    </div>
+                    <div style="flex:1;padding:12px 16px;background:var(--bg);border-radius:6px;">
+                        <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">实体变更数</div>
+                        <div style="font-size:20px;font-weight:600;" id="pub-entity-count">6</div>
+                    </div>
+                </div>
+                <div id="pub-conflict-banner" style="display:none;align-items:center;gap:10px;padding:10px 14px;background:var(--danger-soft);border:1px solid #fecaca;color:var(--danger);border-radius:6px;margin-bottom:14px;font-size:13px;">
+                    <span style="font-size:16px;">⚠️</span>
+                    <span>检测到 <b id="pub-conflict-count">0</b> 个 Flow 的基线已被他人改动，请在对应行点击「解决冲突」处理。</span>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Flow 名称</th>
+                                <th>业务</th>
+                                <th>当前版本</th>
+                                <th style="width:40px;"></th>
+                                <th>目标版本</th>
+                                <th>版本差异</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pub-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <label class="checkbox-label" style="margin-right:auto;">
+                    <input type="checkbox" id="pub-set-baseline"> 设为基线
+                </label>
+                <button class="btn" onclick="closeModal('modal-publish')">取消</button>
+                <button class="btn btn-primary" onclick="confirmPublish()">确认发布</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Save Biz Modal (for 修改 flow) -->
+    <div class="modal-overlay" id="modal-save-biz">
+        <div class="modal" style="width:560px;">
+            <div class="modal-header">
+                <h3>保存业务</h3>
+                <button class="btn-close" onclick="closeModal('modal-save-biz')" style="background:none;border:none;cursor:pointer;color:var(--muted);font-size:18px;line-height:1;">&times;</button>
+            </div>
+            <div class="modal-body">
+                <!-- Step 1: Select Nodes -->
+                <div id="save-step-select">
+                    <p style="font-size:13px;color:var(--muted);margin-bottom:8px;">选择需要保留的事件节点</p>
+                    <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">勾选后点击「预览已选节点」查看保存结果</p>
+                    <ul id="save-select-list" style="list-style:none;max-height:280px;overflow-y:auto;"></ul>
+                    <div style="display:flex;justify-content:flex-end;margin-top:16px;">
+                        <button class="btn btn-primary" onclick="showSaveBizPreview()" style="display:inline-flex;align-items:center;gap:6px;">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                            预览已选节点
+                        </button>
+                    </div>
+                </div>
+                <!-- Step 2: Preview -->
+                <div id="save-step-preview" style="display:none;">
+                    <p style="font-size:13px;color:var(--muted);margin-bottom:8px;">已选节点预览</p>
+                    <p style="font-size:12px;color:var(--muted);margin-bottom:12px;" id="save-preview-count"></p>
+                    <table style="width:100%;border-collapse:collapse;font-size:13px;">
+                        <thead><tr>
+                            <th style="text-align:left;padding:6px 8px;font-size:11px;font-weight:600;color:var(--muted);border-bottom:1px solid var(--border);">序号</th>
+                            <th style="text-align:left;padding:6px 8px;font-size:11px;font-weight:600;color:var(--muted);border-bottom:1px solid var(--border);">类型</th>
+                            <th style="text-align:left;padding:6px 8px;font-size:11px;font-weight:600;color:var(--muted);border-bottom:1px solid var(--border);">节点名称</th>
+                        </tr></thead>
+                        <tbody id="save-preview-tbody"></tbody>
+                    </table>
+                    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;">
+                        <button class="btn" onclick="backToSaveSelect()">返回修改</button>
+                        <button class="btn" onclick="openNewBizFromSave()" style="border:1px solid var(--border);">新增业务</button>
+                        <button class="btn btn-primary" onclick="openOverrideFromSave()">覆盖已有业务</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Flow Diff Modal -->
+    <div class="modal-overlay" id="modal-flow-diff">
+        <div class="modal" style="width:700px;">
+            <div class="modal-header">
+                <h3>版本对比</h3>
+                <span style="font-size:13px;color:var(--muted);margin-left:12px;" id="diff-flow-name"></span>
+                <button class="btn-close" onclick="closeModal('modal-flow-diff')" style="background:none;border:none;cursor:pointer;color:var(--muted);font-size:18px;line-height:1;">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+                    <div style="flex:1;">
+                        <label style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;display:block;margin-bottom:4px;">当前版本</label>
+                        <select id="diff-ver-from" class="form-select" style="width:100%;padding:6px 10px;font-size:13px;font-family:var(--font-mono);" onchange="renderFlowDiff()"></select>
+                    </div>
+                    <span style="color:var(--muted);margin-top:16px;">vs</span>
+                    <div style="flex:1;">
+                        <label style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;display:block;margin-bottom:4px;">目标版本</label>
+                        <select id="diff-ver-to" class="form-select" style="width:100%;padding:6px 10px;font-size:13px;font-family:var(--font-mono);" onchange="renderFlowDiff()"></select>
+                    </div>
+                </div>
+                <div id="diff-content" style="border:1px solid var(--border);border-radius:6px;overflow:hidden;"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeModal('modal-flow-diff')">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Biz Modal (from save biz) -->
+    <div class="modal-overlay" id="modal-new-biz">
+        <div class="modal" style="width:400px;">
+            <div class="modal-header">
+                <h3>新增业务</h3>
+                <button class="btn-close" onclick="closeModal('modal-new-biz')" style="background:none;border:none;cursor:pointer;color:var(--muted);font-size:18px;line-height:1;">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div style="margin-bottom:12px;">
+                    <label style="font-size:13px;font-weight:500;display:block;margin-bottom:6px;">业务名称</label>
+                    <input type="text" id="new-biz-name-input" class="form-input" placeholder="请输入业务名称" style="width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:6px;font-size:13px;">
+                </div>
+                <div style="display:flex;gap:8px;justify-content:flex-end;">
+                    <button class="btn" onclick="closeModal('modal-new-biz')">取消</button>
+                    <button class="btn btn-primary" onclick="confirmNewBiz()">确认</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Override Biz Modal -->
+    <div class="modal-overlay" id="modal-override-biz">
+        <div class="modal" style="width:400px;">
+            <div class="modal-header">
+                <h3>覆盖已有业务</h3>
+                <button class="btn-close" onclick="closeModal('modal-override-biz')" style="background:none;border:none;cursor:pointer;color:var(--muted);font-size:18px;line-height:1;">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div style="margin-bottom:12px;">
+                    <label style="font-size:13px;font-weight:500;display:block;margin-bottom:6px;">选择业务</label>
+                    <select id="override-biz-select" style="width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:6px;font-size:13px;">
+                        <option value="">请选择</option>
+                        <option value="用户登录">用户登录</option>
+                        <option value="订单创建">订单创建</option>
+                        <option value="商品搜索">商品搜索</option>
+                    </select>
+                </div>
+                <div style="display:flex;gap:8px;justify-content:flex-end;">
+                    <button class="btn" onclick="closeModal('modal-override-biz')">取消</button>
+                    <button class="btn btn-primary" onclick="confirmOverrideBiz()">确认覆盖</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirm Modal -->
+    <div class="modal-overlay" id="modal-confirm-dialog">
+        <div class="modal" style="width:400px;">
+            <div class="modal-header">
+                <h3>确认操作</h3>
+                <button class="btn-close" onclick="closeModal('modal-confirm-dialog')" style="background:none;border:none;cursor:pointer;color:var(--muted);font-size:18px;line-height:1;">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="confirm-dialog-msg" style="font-size:14px;line-height:1.6;margin-bottom:20px;"></p>
+                <div style="display:flex;gap:8px;justify-content:flex-end;">
+                    <button class="btn" onclick="closeModal('modal-confirm-dialog')">取消</button>
+                    <button class="btn btn-primary" onclick="doConfirmAction()">确认</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: 发布冲突（并发基线漂移 / 乐观锁） -->
+    <div class="modal-overlay" id="modal-publish-conflict">
+        <div class="modal" style="width:760px;">
+            <div class="modal-header">
+                <h3>发布受阻：基线已被他人改动</h3>
+                <button class="btn-close" onclick="closeModal('modal-publish-conflict')" style="background:none;border:none;cursor:pointer;color:var(--muted);font-size:18px;line-height:1;">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p style="font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.6;">
+                    你选定的版本基于旧基线 <b id="conflict-old-base">--</b>，但 <b id="conflict-by">其他用户</b> 已抢先发布，当前基线变为 <b id="conflict-new-base">--</b>。
+                    基于旧基线的版本无法直接发布（避免静默覆盖他人成果），请为每个 Flow 重新选择基于当前基线的版本，或基于最新基线重建（仅 Flow 步骤版本需处理，<b>实体内部改动始终保留</b>）。
+                </p>
+                <div id="conflict-flows"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeModal('modal-publish-conflict')">取消</button>
+                <button class="btn btn-primary" onclick="publishAfterResolve()">完成冲突处理并发布</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: 选择其他版本（based_on 标注，仅基于当前基线的版本可选） -->
+    <div class="modal-overlay" id="modal-pick-version">
+        <div class="modal" style="width:640px;">
+            <div class="modal-header">
+                <h3>选择其他版本 — <span id="pick-flow-name"></span></h3>
+                <button class="btn-close" onclick="closeModal('modal-pick-version')" style="background:none;border:none;cursor:pointer;color:var(--muted);font-size:18px;line-height:1;">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div style="font-size:13px;color:var(--muted);margin-bottom:12px;line-height:1.6;">
+                    仅可选用 <b>基于当前基线（<span id="pick-current-baseline"></span>）</b> 创建的版本；基于旧基线的版本不可直接发布，置灰显示。
+                </div>
+                <div id="pick-version-list"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeModal('modal-pick-version')">取消</button>
+                <button class="btn btn-primary" id="pick-version-confirm" onclick="confirmPickVersion()">采用所选版本</button>
+            </div>
+        </div>
+    </div>
+
+<script src="shared/flow-step-editor.js"></script>
+<script src="shared/arrange-editor.js"></script>
+    <script>
+        // ── State ──
+        var csMode = 'create';
+        var boundFlows = [];
+        var editingCsIdx = -1;
+        var viewingCsIdx = -1;
+        var detailCsIdx = -1;
+
+        // ── Mock data ──
+        var changesets = [
+            { id:'CS-20260729-001', remark:'登录模块重构', flows:3, status:'pending', creator:'张明', time:'2026-07-29 10:32',
+              changeEntries:[
+                { etype:'page', ctype:'modify', summary:'LoginPage 新增验证码登录' },
+                { etype:'api', ctype:'add', summary:'新增 SendCodeApi 发送验证码接口' }
+              ],
+              boundFlows:[
+                { name:'用户登录流程', biz:'认证中心', curVer:'v2.1.0', targetVer:'v2.2.0',
+                  entities:[{type:'修改',entity:'LoginPage',desc:'新增验证码登录'},{type:'新增',entity:'SendCodeApi',desc:'发送验证码接口'}],
+                  expectedBaseline:'v2.1.0', newBaseline:'v2.3.0', conflictBy:'李华', conflict:true },
+                { name:'注册验证流程', biz:'认证中心', curVer:'v1.3.0', targetVer:'v1.4.0' },
+                { name:'密码重置流程', biz:'认证中心', curVer:'v1.0.0', targetVer:'v1.0.0', ignored:true }
+            ]},
+            { id:'CS-20260728-002', remark:'支付流程优化', flows:2, status:'published', creator:'李华', time:'2026-07-28 14:18',
+              changeEntries:[
+                { etype:'api', ctype:'modify', summary:'PaymentCallback 增加重试机制' },
+                { etype:'api', ctype:'add', summary:'新增 RefundApi 退款接口' }
+              ],
+              boundFlows:[
+                { name:'支付回调流程', biz:'支付', curVer:'v1.2.0', targetVer:'v1.3.0' },
+                { name:'退款处理流程', biz:'支付', curVer:'v1.1.0', targetVer:'v1.2.0' }
+            ]},
+            { id:'CS-20260727-003', remark:'用户权限调整', flows:5, status:'published', creator:'王芳', time:'2026-07-27 09:45',
+              changeEntries:[
+                { etype:'action', ctype:'modify', summary:'PermCheck 权限缓存优化' },
+                { etype:'action', ctype:'modify', summary:'RoleAssign 角色继承' }
+              ],
+              boundFlows:[
+                { name:'权限校验流程', biz:'权限', curVer:'v1.1.0', targetVer:'v1.2.0' },
+                { name:'角色分配流程', biz:'权限', curVer:'v1.0.0', targetVer:'v1.1.0' },
+                { name:'用户登录流程', biz:'认证中心', curVer:'v2.1.0', targetVer:'v2.1.0' },
+                { name:'数据导出流程', biz:'数据', curVer:'v1.0.0', targetVer:'v1.1.0' },
+                { name:'订单创建流程', biz:'订单', curVer:'v1.2.0', targetVer:'v1.2.0' }
+            ]},
+            { id:'CS-20260726-004', remark:'订单状态机更新', flows:1, status:'pending', creator:'赵强', time:'2026-07-26 16:20', changeEntries:[], boundFlows:[] }
+        ];
+
+        var flowsData = [
+            { name:'用户登录流程', biz:'认证中心', curVer:'v2.1.0', targetVer:'v2.2.0', entities:[{type:'修改',entity:'LoginPage',desc:'新增验证码登录'},{type:'新增',entity:'SendCodeApi',desc:'发送验证码接口'}] },
+            { name:'注册验证流程', biz:'认证中心', curVer:'v1.3.0', targetVer:'v1.4.0', entities:[{type:'修改',entity:'RegisterPage',desc:'调整表单布局'}] },
+            { name:'密码重置流程', biz:'认证中心', curVer:'v1.0.0', targetVer:'v1.1.0', entities:[{type:'修改',entity:'ResetPage',desc:'增加密码强度提示'}] },
+            { name:'支付回调流程', biz:'支付', curVer:'v1.2.0', targetVer:'v1.3.0', entities:[{type:'修改',entity:'PaymentCallback',desc:'增加重试机制'}] },
+            { name:'退款处理流程', biz:'支付', curVer:'v1.1.0', targetVer:'v1.2.0', entities:[{type:'新增',entity:'RefundApi',desc:'退款接口'}] },
+            { name:'权限校验流程', biz:'权限', curVer:'v1.1.0', targetVer:'v1.2.0', entities:[{type:'修改',entity:'PermCheck',desc:'权限缓存优化'}] },
+            { name:'角色分配流程', biz:'权限', curVer:'v1.0.0', targetVer:'v1.1.0', entities:[{type:'修改',entity:'RoleAssign',desc:'角色继承'}] },
+            { name:'数据导出流程', biz:'数据', curVer:'v1.0.0', targetVer:'v1.1.0', entities:[{type:'修改',entity:'ExportJob',desc:'异步导出'}] },
+            { name:'订单创建流程', biz:'订单', curVer:'v1.2.0', targetVer:'v1.3.0', entities:[{type:'修改',entity:'CreateOrder',desc:'库存校验'}] }
+        ];
+
+        // ── Modal helpers ──
+        function openModal(id) { document.getElementById(id).classList.add('visible'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('visible'); }
+
+        // ── Render table from changesets array ──
+        function renderTable() {
+            var filterStatus = document.getElementById('filter-status').value;
+            var filterBiz = document.getElementById('filter-business').value;
+            var tbody = document.querySelector('[data-od-id="changeset-list"] tbody');
+            var html = '';
+            changesets.forEach(function(cs, i) {
+                if (filterStatus && cs.status !== filterStatus) return;
+                if (filterBiz) {
+                    var hasBiz = cs.boundFlows.some(function(f) { return f.biz === filterBiz; });
+                    if (!hasBiz) return;
+                }
+                var statusMap = { pending:'status-pending', published:'status-published' };
+                var statusLabel = { pending:'待发布', published:'已发布' };
+                var actions = '';
+                if (cs.status === 'pending') {
+                    actions = '<span class="action-link" onclick="openCsDetail('+i+')">查看</span><span class="action-divider">|</span><span class="action-link" onclick="openCsDetail('+i+')">编辑</span><span class="action-divider">|</span><span class="action-link" onclick="openPublishModal('+i+')">发布</span>';
+                } else {
+                    actions = '<span class="action-link" onclick="openCsDetail('+i+')">查看</span><span class="action-divider">|</span><span class="action-link" onclick="rollbackCs('+i+')">回滚</span>';
+                }
+                html += '<tr data-cs-idx="'+i+'">';
+                html += '<td style="font-family:var(--font-mono);font-size:13px;">'+cs.id+'</td>';
+                html += '<td>'+cs.remark+'</td>';
+                html += '<td>'+cs.boundFlows.filter(function(f){ return !f.ignored; }).length+'个Flow</td>';
+                html += '<td><span class="status-badge '+statusMap[cs.status]+'">'+statusLabel[cs.status]+'</span></td>';
+                html += '<td>'+cs.creator+'</td>';
+                html += '<td>'+cs.time+'</td>';
+                html += '<td>'+actions+'</td>';
+                html += '</tr>';
+            });
+            tbody.innerHTML = html;
+        }
+
+        // ── New changeset ──
+        document.getElementById('btn-new-changeset').addEventListener('click', function() {
+            openCsDetail(-1);
+        });
+
+        // ── Unified detail modal (view + edit) ──
+        function openCsDetail(idx) {
+            detailCsIdx = idx;
+            var isCreate = idx < 0;
+            var cs = isCreate ? null : changesets[idx];
+            document.getElementById('cs-detail-title').textContent = isCreate ? '新建变更集' : '查看 / 编辑变更集';
+            document.getElementById('cs-detail-meta').textContent = isCreate ? '' : (cs.id + ' · ' + cs.creator + ' · ' + cs.time);
+            document.getElementById('cs-detail-remark').value = isCreate ? '' : cs.remark;
+            renderDetailChangeEntries(isCreate ? [] : (cs.changeEntries || []));
+            renderDetailFlows(isCreate ? [] : cs.boundFlows);
+            openModal('modal-cs-detail');
+        }
+
+        function buildChangeEntryRow(e, isEmpty) {
+            var tr = document.createElement('tr');
+            tr.innerHTML = '<td><select class="form-select ce-etype"><option value="page">Page</option><option value="action">Action</option><option value="api">Api</option></select></td>'+
+                '<td><select class="form-select ce-ctype"><option value="add">新增</option><option value="modify">修改</option><option value="delete">删除</option></select></td>'+
+                '<td><input type="text" class="form-input ce-summary" placeholder="变更摘要"></td>'+
+                '<td><button class="btn-remove" title="删除">&times;</button></td>';
+            if (!isEmpty) {
+                tr.querySelector('.ce-etype').value = e.etype || 'page';
+                tr.querySelector('.ce-ctype').value = e.ctype || 'modify';
+                tr.querySelector('.ce-summary').value = e.summary || '';
+            }
+            tr.querySelector('.btn-remove').addEventListener('click', function() { tr.remove(); });
+            return tr;
+        }
+
+        function renderDetailChangeEntries(entries) {
+            var tbody = document.getElementById('detail-change-entries-body');
+            tbody.innerHTML = '';
+            if (!entries || entries.length === 0) {
+                tbody.appendChild(buildChangeEntryRow({}, true));
+                return;
+            }
+            entries.forEach(function(e) { tbody.appendChild(buildChangeEntryRow(e, false)); });
+        }
+
+        function addDetailChangeEntry() {
+            document.getElementById('detail-change-entries-body').appendChild(buildChangeEntryRow({}, false));
+        }
+
+        function renderDetailFlows(flows) {
+            var tbody = document.getElementById('detail-flows-tbody');
+            document.getElementById('detail-flow-count').textContent = flows.filter(function(f){ return !f.ignored; }).length;
+            if (flows.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--muted);">暂无绑定 Flow，可点击右上「识别受影响 Flow」</td></tr>';
+                return;
+            }
+            var idx = detailCsIdx;
+            var html = '';
+            flows.forEach(function(f, fi) {
+                var hasChanges = f.curVer !== f.targetVer;
+                var statusCls = hasChanges ? 'color:var(--accent);font-weight:500;' : 'color:var(--muted);';
+                var statusText = hasChanges ? '有变化' : '无变化';
+                var badge = '';
+                if (f.ignored) {
+                    badge = ' <span class="ver-pill ignored">已忽略</span>';
+                } else if (f.resolvedBy) {
+                    badge = ' <span class="ver-pill ok">冲突已解决 · ' + f.resolvedBy + '</span>';
+                } else if (f.conflict) {
+                    badge = ' <span class="ver-pill">基线冲突</span>';
+                }
+                var selStyle = 'width:100px;padding:4px 8px;font-size:13px;font-family:var(--font-mono);';
+                if (f.ignored) selStyle += 'opacity:.5;';
+                var selAttrs = 'class="form-select" style="'+selStyle+'"' + (f.ignored ? ' disabled' : '');
+                var rowCls = f.ignored ? ' class="flow-row-ignored"' : '';
+                html += '<tr'+rowCls+'>';
+                html += '<td style="font-weight:500;">'+f.name+badge+'</td>';
+                html += '<td style="color:var(--muted);">'+f.biz+'</td>';
+                html += '<td style="font-family:var(--font-mono);font-size:13px;">'+f.curVer+'</td>';
+                html += '<td style="text-align:center;color:var(--muted);">→</td>';
+                html += '<td><select '+selAttrs+' onchange="updateDetailFlowVer('+idx+','+fi+',this.value)">';
+                var versions = ['v1.0.0','v1.1.0','v1.2.0','v1.3.0','v1.4.0','v2.0.0','v2.1.0','v2.2.0'];
+                versions.forEach(function(v) { html += '<option value="'+v+'"'+(v===f.targetVer?' selected':'')+'>'+v+'</option>'; });
+                html += '</select></td>';
+                html += '<td style="'+statusCls+'" id="dfs-'+idx+'-'+fi+'">'+statusText+'</td>';
+                html += '<td><div style="display:flex;gap:4px;flex-wrap:wrap;">';
+                if (f.ignored) {
+                    html += '<button class="btn btn-sm" onclick="toggleIgnoreFlow('+idx+','+fi+')">恢复</button>';
+                } else {
+                    html += '<button class="btn btn-sm" onclick="openSaveBizForFlow('+idx+','+fi+')">修改</button>';
+                    if (f.conflict && !f.resolvedBy) {
+                        html += '<button class="btn btn-sm" style="color:var(--danger);border-color:var(--danger);" onclick="openConflictModal('+idx+','+fi+')">解决冲突</button>';
+                    }
+                    html += '<button class="btn btn-sm" onclick="openFlowDiff('+idx+','+fi+')">查看对比</button>';
+                    html += '<button class="btn btn-sm" onclick="openIgnoreConfirm('+idx+','+fi+')" style="color:var(--muted);">忽略</button>';
+                }
+                html += '</div></td>';
+                html += '</tr>';
+            });
+            tbody.innerHTML = html;
+        }
+
+        function updateDetailFlowVer(csIdx, fi, newVer) {
+            changesets[csIdx].boundFlows[fi].targetVer = newVer;
+            var f = changesets[csIdx].boundFlows[fi];
+            var hasChanges = f.curVer !== f.targetVer;
+            var cell = document.getElementById('dfs-'+csIdx+'-'+fi);
+            cell.textContent = hasChanges ? '有变化' : '无变化';
+            cell.style.color = hasChanges ? 'var(--accent)' : 'var(--muted)';
+            cell.style.fontWeight = hasChanges ? '500' : 'normal';
+        }
+
+        // 忽略 Flow：先弹确认，提示忽略后不会参与提交/发布（可恢复）
+        function openIgnoreConfirm(csIdx, fi) {
+            var f = changesets[csIdx].boundFlows[fi];
+            showConfirm('确定要忽略「' + f.name + '」吗？\n忽略后该 Flow 将移出本变更集，不会被提交与发布（可随时恢复）。', function () {
+                toggleIgnoreFlow(csIdx, fi);
+            });
+        }
+
+        function toggleIgnoreFlow(csIdx, fi) {
+            var f = changesets[csIdx].boundFlows[fi];
+            f.ignored = !f.ignored;
+            if (f.ignored) {
+                showToast('已忽略「' + f.name + '」，将从本变更集移出（可恢复）', 'info');
+            } else {
+                showToast('已恢复「' + f.name + '」', 'success');
+            }
+            renderDetailFlows(changesets[csIdx].boundFlows);
+        }
+
+        function openAffectedFlowsFromDetail() {
+            if (detailCsIdx < 0) { showToast('请先保存变更集再绑定 Flow', 'warn'); return; }
+            openModal('modal-affected-flows');
+        }
+
+        function submitCsDetail() {
+            var remark = document.getElementById('cs-detail-remark').value.trim();
+            if (!remark) { alert('请输入变更集备注'); return; }
+            var entries = [];
+            document.querySelectorAll('#detail-change-entries-body tr').forEach(function(tr) {
+                var etype = tr.querySelector('select.ce-etype').value;
+                var ctype = tr.querySelector('select.ce-ctype').value;
+                var summary = tr.querySelector('input.ce-summary').value.trim();
+                if (summary) entries.push({ etype: etype, ctype: ctype, summary: summary });
+            });
+            if (detailCsIdx >= 0) {
+                var cs = changesets[detailCsIdx];
+                cs.remark = remark;
+                cs.changeEntries = entries;
+                closeModal('modal-cs-detail');
+                renderTable();
+                showToast('变更集已保存');
+            } else {
+                var newId = 'CS-' + new Date().toISOString().slice(0,10).replace(/-/g,'') + '-' + String(changesets.length+1).padStart(3,'0');
+                changesets.unshift({
+                    id: newId, remark: remark, flows: 0, status: 'pending',
+                    creator: '当前用户', time: new Date().toISOString().slice(0,16).replace('T',' '),
+                    changeEntries: entries, boundFlows: []
+                });
+                detailCsIdx = 0;
+                openCsDetail(0);
+                showToast('变更集已创建，可继续绑定 Flow');
+            }
+        }
+
+        // ── Rollback ──
+        function rollbackCs(idx) {
+            if (confirm('确认回滚变更集 ' + changesets[idx].id + '？')) {
+                changesets[idx].status = 'pending';
+                renderTable();
+            }
+        }
+
+        // ── Publish modal ──
+        function openPublishModal(idx) {
+            var cs = changesets[idx];
+            var flows = cs.boundFlows.filter(function(f){ return !f.ignored; });
+            document.getElementById('pub-flow-count').textContent = flows.length;
+            var total = 0;
+            flows.forEach(function(f) { total += (f.entities ? f.entities.length : 1); });
+            document.getElementById('pub-entity-count').textContent = total;
+            var cf = flows.filter(function(f){ return f.conflict; }).length;
+            var banner = document.getElementById('pub-conflict-banner');
+            if (banner) {
+                banner.style.display = cf > 0 ? 'flex' : 'none';
+                document.getElementById('pub-conflict-count').textContent = cf;
+            }
+            var tbody = document.getElementById('pub-tbody');
+            tbody.innerHTML = '';
+            if (flows.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--muted);">暂无绑定 Flow</td></tr>';
+            } else {
+                cs.boundFlows.forEach(function(f, fi) {
+                    if (f.ignored) return;
+                    var conflictPill = f.conflict ? ' <span class="ver-pill">基线冲突</span>' : '';
+                    var lastCell;
+                    var row = document.createElement('tr');
+                    if (f.conflict) {
+                        row.setAttribute('style', 'background:#fff5f5;');
+                        lastCell = '<div style="font-size:12px;color:var(--danger);margin-bottom:6px;">期望基线 <b style="font-family:var(--font-mono);">'+f.expectedBaseline+'</b> → 当前基线 <b style="font-family:var(--font-mono);">'+f.newBaseline+'</b>（'+f.conflictBy+' 已发布）</div>'
+                            + '<div style="display:flex;gap:10px;">'
+                            + '<span class="action-link" onclick="openBaselineDiff('+idx+','+fi+')">查看两基线对比</span>'
+                            + '<span class="action-divider">|</span>'
+                            + '<span class="action-link" style="color:var(--danger);" onclick="openConflictModal('+idx+','+fi+')">解决冲突</span>'
+                            + '</div>';
+                    } else {
+                        var ents = f.entities || [{ type:'修改', entity:f.name, desc:'' }];
+                        var entHtml = '';
+                        ents.forEach(function(e) {
+                            var cls = e.type==='新增'?'change-add':e.type==='删除'?'change-delete':'change-modify';
+                            entHtml += '<div style="display:flex;align-items:center;gap:6px;padding:2px 0;"><span class="change-type '+cls+'" style="font-size:11px;">'+e.type+'</span><span style="font-family:var(--font-mono);font-size:12px;">'+e.entity+'</span><span style="color:var(--muted);font-size:12px;">'+e.desc+'</span></div>';
+                        });
+                        lastCell = entHtml;
+                    }
+                    row.innerHTML = '<td style="font-weight:500;">'+f.name+conflictPill+'</td><td>'+f.biz+'</td><td style="font-family:var(--font-mono);font-size:13px;">'+f.curVer+'</td><td style="text-align:center;color:var(--muted);">→</td><td style="font-family:var(--font-mono);font-size:13px;color:var(--accent);font-weight:500;">'+f.targetVer+'</td><td>'+lastCell+'</td>';
+                    tbody.appendChild(row);
+                });
+            }
+            editingCsIdx = idx;
+            openModal('modal-publish');
+        }
+
+        function confirmPublish() {
+            if (editingCsIdx >= 0 && csHasConflict(editingCsIdx)) {
+                showToast('请先在对应 Flow 行内点击「解决冲突」后再发布');
+                return;
+            }
+            if (editingCsIdx >= 0) {
+                changesets[editingCsIdx].status = 'published';
+            }
+            closeModal('modal-publish');
+            renderTable();
+            showToast('变更集已成功发布');
+        }
+
+        // ── Affected flows ──
+        document.getElementById('af-check-all').addEventListener('change', function() {
+            var c = this.checked;
+            document.querySelectorAll('.af-check').forEach(function(cb) { cb.checked = c; });
+        });
+
+        function confirmBindFlows() {
+            var target = detailCsIdx >= 0 ? changesets[detailCsIdx] : null;
+            if (!target) { closeModal('modal-affected-flows'); return; }
+            var selected = [];
+            document.querySelectorAll('#af-tbody tr').forEach(function(tr) {
+                if (tr.querySelector('.af-check').checked) {
+                    selected.push({
+                        name: tr.cells[1].textContent, biz: tr.cells[2].textContent,
+                        curVer: tr.cells[3].textContent, targetVer: tr.querySelector('input[type=text]').value
+                    });
+                }
+            });
+            var existing = target.boundFlows.map(function(f){ return f.name; });
+            selected.forEach(function(s) { if (existing.indexOf(s.name) < 0) target.boundFlows.push(s); });
+            target.flows = target.boundFlows.filter(function(f){ return !f.ignored; }).length;
+            closeModal('modal-affected-flows');
+            renderDetailFlows(target.boundFlows);
+            showToast('已绑定 ' + selected.length + ' 个 Flow');
+        }
+
+        // ── Filter ──
+        document.getElementById('filter-status').addEventListener('change', function() { renderTable(); });
+        document.getElementById('filter-business').addEventListener('change', function() { renderTable(); });
+
+        // ── Close modals on overlay click ──
+        document.querySelectorAll('.modal-overlay').forEach(function(overlay) {
+            overlay.addEventListener('click', function(e) {
+                if (e.target === this) this.classList.remove('visible');
+            });
+        });
+
+        // ── Cancel legacy panels ──
+        document.getElementById('btn-cancel-create').addEventListener('click', function() {
+            document.getElementById('panel-create').classList.add('hidden');
+            document.getElementById('panel-bind-flow').classList.add('hidden');
+            document.getElementById('panel-preview').classList.add('hidden');
+        });
+
+        // ── Flow action: 修改 (save business) ──
+        var currentSaveFlow = null;
+
+        function openSaveBizForFlow(csIdx, fi) {
+            var cs = changesets[csIdx];
+            currentSaveFlow = { csIdx: csIdx, fi: fi, flow: cs.boundFlows[fi] };
+            var f = cs.boundFlows[fi];
+            openArrangeEditor({
+                title: '修改 Flow',
+                flowName: f.name,
+                changeSetName: cs.remark,
+                steps: [
+                    { type:'Page', name:'/login' },
+                    { type:'Action', name:'input #username' },
+                    { type:'Action', name:'input #password' },
+                    { type:'Action', name:'click #login-btn' },
+                    { type:'Api', name:'POST /api/auth/login' },
+                    { type:'Api', name:'GET /api/user/info' }
+                ],
+                onSave: function(steps) {
+                    var name = currentSaveFlow ? currentSaveFlow.flow.name : '';
+                    showToast('「' + name + '」步骤已保存（共 ' + steps.length + ' 步）', 'success');
+                    if (detailCsIdx >= 0 && changesets[detailCsIdx]) {
+                        renderDetailFlows(changesets[detailCsIdx].boundFlows);
+                    }
+                }
+            });
+        }
+
+        function showSaveBizPreview() {
+            var checked = document.querySelectorAll('#save-select-list input[type=checkbox]:checked');
+            var nodes = [];
+            checked.forEach(function(cb) {
+                nodes.push({ type: cb.getAttribute('data-type'), name: cb.getAttribute('data-name') });
+            });
+            document.getElementById('save-step-select').style.display = 'none';
+            document.getElementById('save-step-preview').style.display = '';
+            document.getElementById('save-preview-count').textContent = '共 ' + nodes.length + ' 个节点';
+            var tbody = document.getElementById('save-preview-tbody');
+            var html = '';
+            nodes.forEach(function(n, i) {
+                var iconCls = n.type==='Api'?'api':n.type==='Action'?'action':'page';
+                var letter = n.type==='Api'?'R':n.type==='Action'?'A':'P';
+                html += '<tr>';
+                html += '<td style="padding:8px;border-bottom:1px solid var(--border);color:var(--muted);font-size:12px;width:32px;">'+(i+1)+'</td>';
+                html += '<td style="padding:8px;border-bottom:1px solid var(--border);"><span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:18px;height:18px;border-radius:3px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;background:'+(n.type==='Page'?'var(--blue-soft)':n.type==='Api'?'var(--purple-soft)':'var(--accent-soft)')+';color:'+(n.type==='Page'?'var(--blue)':n.type==='Api'?'var(--purple)':'var(--accent)')+';">'+letter+'</span> '+n.type+'</span></td>';
+                html += '<td style="padding:8px;border-bottom:1px solid var(--border);font-family:var(--font-mono);font-size:13px;">'+n.name+'</td>';
+                html += '</tr>';
+            });
+            tbody.innerHTML = html;
+        }
+
+        function backToSaveSelect() {
+            document.getElementById('save-step-select').style.display = '';
+            document.getElementById('save-step-preview').style.display = 'none';
+        }
+
+        function openNewBizFromSave() {
+            var flowName = currentSaveFlow ? currentSaveFlow.flow.name : '';
+            document.getElementById('new-biz-name-input').value = flowName;
+            openModal('modal-new-biz');
+        }
+
+        function confirmNewBiz() {
+            var name = document.getElementById('new-biz-name-input').value.trim();
+            if (!name) { alert('请输入业务名称'); return; }
+            closeModal('modal-new-biz');
+            showConfirm('确认将当前节点保存为新业务「' + name + '」？', function() {
+                closeModal('modal-save-biz');
+                showFlowFeedback('修改已保存为新业务「' + name + '」');
+            });
+        }
+
+        function openOverrideFromSave() {
+            openModal('modal-override-biz');
+        }
+
+        function confirmOverrideBiz() {
+            var sel = document.getElementById('override-biz-select');
+            if (!sel.value) { alert('请选择业务'); return; }
+            var name = sel.options[sel.selectedIndex].text;
+            closeModal('modal-override-biz');
+            showConfirm('确认覆盖业务「' + name + '」？此操作不可撤销。', function() {
+                closeModal('modal-save-biz');
+                showFlowFeedback('业务「' + name + '」已覆盖');
+            });
+        }
+
+        function showFlowFeedback(msg) {
+            var csIdx = currentSaveFlow ? currentSaveFlow.csIdx : viewingCsIdx;
+            var fi = currentSaveFlow ? currentSaveFlow.fi : 0;
+            var cell = document.getElementById('vfs-'+csIdx+'-'+fi);
+            if (cell) {
+                var orig = cell.textContent;
+                cell.textContent = msg.length > 8 ? '已保存' : msg;
+                cell.style.color = 'var(--success)';
+                cell.style.fontWeight = '500';
+                setTimeout(function() {
+                    var f = changesets[csIdx].boundFlows[fi];
+                    var hasChanges = f.curVer !== f.targetVer;
+                    cell.textContent = hasChanges ? '有变化' : '无变化';
+                    cell.style.color = hasChanges ? 'var(--accent)' : 'var(--muted)';
+                    cell.style.fontWeight = hasChanges ? '500' : 'normal';
+                }, 1500);
+            }
+        }
+
+        // 原型辅助：基于最新基线重建生成的新版本号——基线次版本 +1（重建视为全新录制，而非小补丁）
+        function nextVersion(ver) {
+            var m = String(ver || 'v1.0.0').match(/^v(\d+)\.(\d+)\.(\d+)$/);
+            if (!m) return 'v2.0.0';
+            var maj = parseInt(m[1], 10), min = parseInt(m[2], 10);
+            return 'v' + maj + '.' + (min + 1) + '.0';
+        }
+
+        // ── Flow action: 查看对比 ──
+        var diffFlowData = {
+            'v1.0.0': [
+                { type:'Page', name:'/login', status:'' },
+                { type:'Action', name:'input #username', status:'' },
+                { type:'Action', name:'input #password', status:'' },
+                { type:'Action', name:'click #login-btn', status:'' },
+                { type:'Api', name:'POST /api/auth/login', status:'' }
+            ],
+            'v1.1.0': [
+                { type:'Page', name:'/login', status:'' },
+                { type:'Action', name:'input #username', status:'' },
+                { type:'Action', name:'input #password', status:'' },
+                { type:'Action', name:'click #login-btn', status:'' },
+                { type:'Api', name:'POST /api/auth/login', status:'' },
+                { type:'Api', name:'GET /api/user/info', status:'add' }
+            ],
+            'v1.2.0': [
+                { type:'Page', name:'/login', status:'modify' },
+                { type:'Action', name:'input #username', status:'' },
+                { type:'Action', name:'input #password', status:'' },
+                { type:'Action', name:'click #login-btn', status:'modify' },
+                { type:'Api', name:'POST /api/auth/login', status:'' },
+                { type:'Api', name:'GET /api/user/info', status:'' }
+            ],
+            'v2.3.0': [
+                { type:'Page', name:'/login', status:'modify' },
+                { type:'Action', name:'input #username', status:'' },
+                { type:'Action', name:'input #password', status:'' },
+                { type:'Action', name:'input #sms-code', status:'add' },
+                { type:'Action', name:'click #login-btn', status:'' },
+                { type:'Api', name:'POST /api/auth/login', status:'' },
+                { type:'Api', name:'POST /api/auth/sms-code', status:'add' },
+                { type:'Api', name:'GET /api/user/info', status:'' }
+            ]
+        };
+
+        function openFlowDiff(csIdx, fi) {
+            var cs = changesets[csIdx];
+            var f = cs.boundFlows[fi];
+            document.getElementById('diff-flow-name').textContent = f.name;
+            var verFrom = document.getElementById('diff-ver-from');
+            var verTo = document.getElementById('diff-ver-to');
+            var allVers = ['v1.0.0','v1.1.0','v1.2.0','v1.3.0','v1.4.0','v2.0.0','v2.1.0','v2.2.0'];
+            var fromHtml = '', toHtml = '';
+            allVers.forEach(function(v) {
+                fromHtml += '<option value="'+v+'"'+(v===f.curVer?' selected':'')+'>'+v+'</option>';
+                toHtml += '<option value="'+v+'"'+(v===f.targetVer?' selected':'')+'>'+v+'</option>';
+            });
+            verFrom.innerHTML = fromHtml;
+            verTo.innerHTML = toHtml;
+            renderFlowDiff();
+            openModal('modal-flow-diff');
+        }
+
+        function renderFlowDiff() {
+            var fromVer = document.getElementById('diff-ver-from').value;
+            var toVer = document.getElementById('diff-ver-to').value;
+            var fromNodes = diffFlowData[fromVer] || diffFlowData['v1.0.0'];
+            var toNodes = diffFlowData[toVer] || diffFlowData['v1.0.0'];
+            var maxLen = Math.max(fromNodes.length, toNodes.length);
+            var html = '<table style="width:100%;border-collapse:collapse;font-size:13px;">';
+            html += '<thead><tr>';
+            html += '<th style="text-align:left;padding:8px 12px;font-size:11px;font-weight:600;color:var(--muted);background:var(--bg);border-bottom:1px solid var(--border);width:50%;">当前版本 ('+fromVer+')</th>';
+            html += '<th style="text-align:left;padding:8px 12px;font-size:11px;font-weight:600;color:var(--muted);background:var(--bg);border-bottom:1px solid var(--border);width:50%;">目标版本 ('+toVer+')</th>';
+            html += '</tr></thead><tbody>';
+            for (var i = 0; i < maxLen; i++) {
+                var left = fromNodes[i];
+                var right = toNodes[i];
+                var leftBg = '', rightBg = '', leftStyle = '', rightStyle = '';
+                if (left && left.status === 'modify') { leftBg = '#fef3c7'; leftStyle = 'font-weight:500;'; }
+                if (right && right.status === 'add') { rightBg = '#dcfce7'; rightStyle = 'font-weight:500;'; }
+                if (right && right.status === 'modify') { rightBg = '#fef3c7'; rightStyle = 'font-weight:500;'; }
+                html += '<tr>';
+                if (left) {
+                    var lIcon = left.type==='Api'?'R':left.type==='Action'?'A':'P';
+                    var lBg = left.type==='Page'?'var(--blue-soft)':left.type==='Api'?'var(--purple-soft)':'var(--accent-soft)';
+                    var lClr = left.type==='Page'?'var(--blue)':left.type==='Api'?'var(--purple)':'var(--accent)';
+                    html += '<td style="padding:8px 12px;border-bottom:1px solid var(--border);'+leftStyle+'" '+(leftBg?'style="background:'+leftBg+';padding:8px 12px;border-bottom:1px solid var(--border);'+leftStyle+'"':'')+'>';
+                    html += '<span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:18px;height:18px;border-radius:3px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;background:'+lBg+';color:'+lClr+';">'+lIcon+'</span>';
+                    html += '<span style="font-family:var(--font-mono);font-size:12px;">'+left.name+'</span>';
+                    if (left.status === 'modify') html += ' <span style="font-size:10px;color:var(--warn);">修改</span>';
+                    html += '</span></td>';
+                } else {
+                    html += '<td style="padding:8px 12px;border-bottom:1px solid var(--border);"></td>';
+                }
+                if (right) {
+                    var rIcon = right.type==='Api'?'R':right.type==='Action'?'A':'P';
+                    var rBg = right.type==='Page'?'var(--blue-soft)':right.type==='Api'?'var(--purple-soft)':'var(--accent-soft)';
+                    var rClr = right.type==='Page'?'var(--blue)':right.type==='Api'?'var(--purple)':'var(--accent)';
+                    html += '<td style="padding:8px 12px;border-bottom:1px solid var(--border);'+rightStyle+'" '+(rightBg?'style="background:'+rightBg+';padding:8px 12px;border-bottom:1px solid var(--border);'+rightStyle+'"':'')+'>';
+                    html += '<span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:18px;height:18px;border-radius:3px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;background:'+rBg+';color:'+rClr+';">'+rIcon+'</span>';
+                    html += '<span style="font-family:var(--font-mono);font-size:12px;">'+right.name+'</span>';
+                    if (right.status === 'add') html += ' <span style="font-size:10px;color:var(--success);">新增</span>';
+                    if (right.status === 'modify') html += ' <span style="font-size:10px;color:var(--warn);">修改</span>';
+                    html += '</span></td>';
+                } else {
+                    html += '<td style="padding:8px 12px;border-bottom:1px solid var(--border);"></td>';
+                }
+                html += '</tr>';
+            }
+            html += '</tbody></table>';
+            document.getElementById('diff-content').innerHTML = html;
+        }
+
+        // ── Confirm dialog ──
+        var confirmCallback = null;
+        function showConfirm(msg, cb) {
+            document.getElementById('confirm-dialog-msg').textContent = msg;
+            confirmCallback = cb;
+            openModal('modal-confirm-dialog');
+        }
+        function doConfirmAction() {
+            closeModal('modal-confirm-dialog');
+            if (confirmCallback) confirmCallback();
+            confirmCallback = null;
+        }
+
+        // ── Concurrent publish conflict（乐观锁 + rebase） ──
+        var conflictCsIdx = -1;
+
+        function csHasConflict(csIdx) {
+            return changesets[csIdx].boundFlows.some(function(f){ return f.conflict && !f.ignored; });
+        }
+
+        function openConflictModal(csIdx, fi) {
+            conflictCsIdx = csIdx;
+            var cs = changesets[csIdx];
+            var first = cs.boundFlows.filter(function(f){ return f.conflict; })[0];
+            document.getElementById('conflict-by').textContent = first ? first.conflictBy : '其他用户';
+            document.getElementById('conflict-old-base').textContent = first ? (first.expectedBaseline || '-') : '-';
+            document.getElementById('conflict-new-base').textContent = first ? (first.newBaseline || '-') : '-';
+            renderConflictFlows();
+            openModal('modal-publish-conflict');
+        }
+
+        // 复用 Flow 对比弹框，展示期望基线 X 与当前基线 Y 的差异
+        function openBaselineDiff(csIdx, fi) {
+            var cs = changesets[csIdx];
+            var f = cs.boundFlows[fi];
+            document.getElementById('diff-flow-name').textContent = f.name + ' · 两基线对比';
+            var verFrom = document.getElementById('diff-ver-from');
+            var verTo = document.getElementById('diff-ver-to');
+            var allVers = ['v1.0.0','v1.1.0','v1.2.0','v1.3.0','v1.4.0','v2.0.0','v2.1.0','v2.2.0','v2.3.0'];
+            var fromHtml = '', toHtml = '';
+            allVers.forEach(function(v) {
+                fromHtml += '<option value="'+v+'"'+(v===f.expectedBaseline?' selected':'')+'>'+v+'</option>';
+                toHtml += '<option value="'+v+'"'+(v===f.newBaseline?' selected':'')+'>'+v+'</option>';
+            });
+            verFrom.innerHTML = fromHtml;
+            verTo.innerHTML = toHtml;
+            renderFlowDiff();
+            openModal('modal-flow-diff');
+        }
+
+        function renderConflictFlows() {
+            var cs = changesets[conflictCsIdx];
+            var html = '';
+            cs.boundFlows.forEach(function(f, fi) {
+                if (!f.conflict) return;
+                var resolved = f.resolvedBy ? true : false;
+                html += '<div class="conflict-card'+(resolved?' resolved':'')+'" id="cc-'+conflictCsIdx+'-'+fi+'">';
+                html += '<div style="display:flex;align-items:center;justify-content:space-between;">';
+                html += '<div style="font-weight:600;">'+f.name+' <span style="font-size:12px;color:var(--muted);font-weight:400;">'+f.biz+'</span></div>';
+                html += '<span class="ver-pill'+(resolved?' ok':'')+'" id="cc-pill-'+conflictCsIdx+'-'+fi+'">'+(resolved?('已解决 · '+f.resolvedBy):'待处理')+'</span>';
+                html += '</div>';
+                html += '<div class="conflict-ver-row">';
+                html += '<div class="conflict-ver"><div class="lbl">你的版本基于（旧基线）</div><div class="val">'+f.expectedBaseline+'</div></div>';
+                html += '<div class="conflict-ver theirs"><div class="lbl">当前基线（'+f.conflictBy+' 已发布）</div><div class="val">'+f.newBaseline+'</div></div>';
+                html += '<div class="conflict-ver mine"><div class="lbl">目标版本</div><div class="val">'+f.targetVer+'</div></div>';
+                html += '</div>';
+                html += '<div class="conflict-actions" id="cc-actions-'+conflictCsIdx+'-'+fi+'">';
+                html += '<button class="btn btn-sm" onclick="openPickVersion('+conflictCsIdx+','+fi+')">① 选择其他版本</button>';
+                html += '<button class="btn btn-sm" onclick="rebuildFromLatest('+conflictCsIdx+','+fi+')">② 基于最新基线重建</button>';
+                html += '</div>';
+                html += '</div>';
+            });
+            document.getElementById('conflict-flows').innerHTML = html;
+        }
+
+        function markResolved(csIdx, fi, label) {
+            var f = changesets[csIdx].boundFlows[fi];
+            f.conflict = false;
+            f.resolvedBy = label;
+            var card = document.getElementById('cc-'+csIdx+'-'+fi);
+            if (card) {
+                card.classList.add('resolved');
+                var pill = document.getElementById('cc-pill-'+csIdx+'-'+fi);
+                pill.textContent = '已解决 · ' + label;
+                pill.classList.add('ok');
+                var acts = document.getElementById('cc-actions-'+csIdx+'-'+fi);
+                if (acts) acts.innerHTML = '<span style="font-size:12px;color:var(--success);">✓ '+label+'</span>';
+            }
+            // 若编辑弹框打开中，同步刷新已绑定 Flow 表格（冲突解决状态与发布一致）
+            var detailOverlay = document.getElementById('modal-cs-detail');
+            if (detailOverlay && detailOverlay.classList.contains('visible') && detailCsIdx >= 0 && changesets[detailCsIdx]) {
+                renderDetailFlows(changesets[detailCsIdx].boundFlows);
+            }
+        }
+
+        function openRebaseModal(csIdx, fi) { openPickVersion(csIdx, fi); }
+
+        function completeRebase(csIdx, fi) { /* 简化模型不再有 3-way merge，此路径废弃 */ }
+
+        function resolveRerecord(csIdx, fi) { rebuildFromLatest(csIdx, fi); }
+
+        function resolveAdopt(csIdx, fi) {
+            var f = changesets[csIdx].boundFlows[fi];
+            f.curVer = f.newBaseline;       // 采用他人已发布基线 Y
+            f.targetVer = f.newBaseline;     // 仅保留实体内部改动，Flow 步骤不动
+            markResolved(csIdx, fi, '采用基线 Y');
+            showToast('已采用基线 Y，仅保留实体内部改动');
+        }
+
+        // ── ① 选择其他版本：仅展示 based_on == 当前基线的版本 ──
+        var pickCtx = null;   // { csIdx, fi }
+
+        function openPickVersion(csIdx, fi) {
+            var f = changesets[csIdx].boundFlows[fi];
+            pickCtx = { csIdx: csIdx, fi: fi };
+            document.getElementById('pick-flow-name').textContent = f.name;
+            document.getElementById('pick-current-baseline').textContent = f.newBaseline || f.curVer || '-';
+            // 模拟该 Flow 的版本列表：每个版本标注 based_on（分叉基线）
+            var versions = [
+                { ver: f.newBaseline || 'v2.3.0', basedOn: f.newBaseline || 'v2.3.0', note: '当前基线 · 可用' },
+                { ver: f.expectedBaseline || 'v2.1.0', basedOn: f.expectedBaseline || 'v2.1.0', note: '基于旧基线 · 不可直接发布' },
+                { ver: 'v2.0.0', basedOn: 'v1.2.0', note: '基于旧基线 · 不可直接发布' }
+            ];
+            var html = '';
+            versions.forEach(function(v, i) {
+                var usable = v.basedOn === (f.newBaseline || f.curVer);
+                html += '<label style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid '+(usable?'var(--border)':'var(--border)')+';border-radius:8px;margin-bottom:8px;background:'+(usable?'var(--surface)':'#f6f8fa')+';'+(usable?'':'opacity:.6;cursor:not-allowed;')+'cursor:'+(usable?'pointer':'not-allowed')+';">';
+                html += '<input type="radio" name="pick-ver" value="'+v.ver+'"'+(i===0?' checked':'')+(usable?'':' disabled')+' style="width:14px;height:14px;accent-color:var(--accent);">';
+                html += '<span style="font-family:var(--font-mono);font-size:13px;font-weight:500;'+(usable?'color:var(--accent);':'color:var(--muted);')+'">'+v.ver+'</span>';
+                html += '<span style="font-size:11px;color:var(--muted);">based_on '+(v.basedOn || '-')+'</span>';
+                html += '<span style="margin-left:auto;font-size:11px;'+(usable?'color:var(--success);':'color:var(--muted);')+'">'+(usable?'可用':'不可直接发布')+'</span>';
+                html += '</label>';
+            });
+            document.getElementById('pick-version-list').innerHTML = html;
+            openModal('modal-pick-version');
+        }
+
+        function confirmPickVersion() {
+            if (!pickCtx) return;
+            var sel = document.querySelector('input[name="pick-ver"]:checked');
+            if (!sel) { showToast('请选择一个可用版本'); return; }
+            var cs = changesets[pickCtx.csIdx];
+            var f = cs.boundFlows[pickCtx.fi];
+            f.targetVer = sel.value;
+            closeModal('modal-pick-version');
+            markResolved(pickCtx.csIdx, pickCtx.fi, '选择版本 ' + sel.value);
+            showToast('已改用基于当前基线的版本 ' + sel.value);
+            pickCtx = null;
+        }
+
+        // ── ② 基于最新基线重建：复用共享步骤编辑器（编辑基于当前基线的新版本） ──
+        var rebuildCtx = null;   // { csIdx, fi }
+
+        function rebuildFromLatest(csIdx, fi) {
+            var f = changesets[csIdx].boundFlows[fi];
+            rebuildCtx = { csIdx: csIdx, fi: fi };
+            var baseline = f.newBaseline || f.curVer || 'v1.0.0';
+            var baseSteps = (diffFlowData[baseline] || diffFlowData['v1.0.0']).map(function(n){
+                return { type: n.type, name: n.name };
+            });
+            openArrangeEditor({
+                title: '基于最新基线重建',
+                flowName: f.name,
+                changeSetName: changesets[csIdx].remark,
+                steps: baseSteps,
+                onSave: function(steps) {
+                    var z = nextVersion(baseline);
+                    changesets[rebuildCtx.csIdx].boundFlows[rebuildCtx.fi].targetVer = z;
+                    changesets[rebuildCtx.csIdx].boundFlows[rebuildCtx.fi].rebuiltVersion = z;
+                    markResolved(rebuildCtx.csIdx, rebuildCtx.fi, '基于 ' + baseline + ' 重建');
+                    showToast('已基于最新基线重建，生成新版本 ' + z);
+                    rebuildCtx = null;
+                }
+            });
+        }
+
+        function publishAfterResolve() {
+            var cs = changesets[conflictCsIdx];
+            var remaining = cs.boundFlows.filter(function(f){ return f.conflict; }).length;
+            if (remaining > 0) {
+                showToast('仍有 ' + remaining + ' 个 Flow 冲突未解决');
+                return;
+            }
+            cs.status = 'published';
+            closeModal('modal-publish-conflict');
+            renderTable();
+            showToast('变更集已成功发布（冲突已解决）');
+        }
+
+        // ── Toast ──
+        function showToast(msg) {
+            var t = document.getElementById('app-toast');
+            if (!t) {
+                t = document.createElement('div');
+                t.id = 'app-toast';
+                t.className = 'toast';
+                document.body.appendChild(t);
+            }
+            t.textContent = msg;
+            t.classList.add('show');
+            clearTimeout(t._timer);
+            t._timer = setTimeout(function(){ t.classList.remove('show'); }, 2800);
+        }
+
+        // ── Init ──
+        renderTable();
+    </script>
+</body>
+</html>

@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>手动录制 · Panorama</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+  :root {
+    --bg: #f5f5f6;
+    --surface: #ffffff;
+    --fg: #1a1d26;
+    --muted: #6b7280;
+    --border: #e2e4e9;
+    --accent: #16a34a;
+    --accent-soft: #dcfce7;
+    --success: #16a34a;
+    --success-soft: #dcfce7;
+    --warn: #d97706;
+    --warn-soft: #fef3c7;
+    --danger: #dc2626;
+    --danger-soft: #fee2e2;
+
+    --font-body: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+
+    --sidebar-w: 240px;
+    --header-h: 56px;
+    --radius: 6px;
+    --radius-lg: 10px;
+  }
+
+  html{font-size:14px;-webkit-font-smoothing:antialiased}
+  body{font-family:var(--font-body);color:var(--fg);background:var(--bg);display:flex;min-height:100vh;line-height:1.5}
+
+  /* Sidebar */
+  .sidebar{width:var(--sidebar-w);background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:10}
+  .sidebar-brand{height:var(--header-h);display:flex;align-items:center;gap:10px;padding:0 20px;border-bottom:1px solid var(--border);font-weight:600;font-size:15px;letter-spacing:-0.01em;color:var(--fg)}
+  .sidebar-brand svg{flex-shrink:0;color:var(--accent)}
+  .sidebar-nav{flex:1;overflow-y:auto;padding:12px 0}
+  .nav-section{padding:0 16px;margin-bottom:4px}
+  .nav-section-label{font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted);padding:8px 0 4px}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:7px 12px;border-radius:var(--radius);color:var(--muted);text-decoration:none;font-size:13px;font-weight:500;transition:background .12s,color .12s;cursor:pointer}
+  .nav-item:hover{background:#f0f0f2;color:var(--fg)}
+  .nav-item.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+  .nav-item svg{width:16px;height:16px;flex-shrink:0;opacity:.7}
+  .nav-item.active svg{opacity:1}
+  .nav-badge{margin-left:auto;font-size:11px;font-weight:600;background:var(--accent-soft);color:var(--accent);padding:1px 7px;border-radius:99px}
+  .sidebar-footer{border-top:1px solid var(--border);padding:12px 16px;font-size:12px;color:var(--muted)}
+
+  /* Main */
+  .main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;min-height:100vh}
+
+  /* Header */
+  .header{height:var(--header-h);background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 28px;gap:16px;position:sticky;top:0;z-index:5}
+  .header-title{font-size:15px;font-weight:600;letter-spacing:-0.01em}
+  .header-search{margin-left:auto;display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:6px 12px;width:280px;font-size:13px;color:var(--muted)}
+  .header-search svg{width:14px;height:14px;opacity:.5}
+  .header-search kbd{margin-left:auto;font-family:var(--font-mono);font-size:11px;background:var(--surface);border:1px solid var(--border);border-radius:3px;padding:1px 5px;color:var(--muted)}
+  .header-actions{display:flex;align-items:center;gap:8px}
+  .header-btn{width:32px;height:32px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);transition:background .12s}
+  .header-btn:hover{background:var(--bg)}
+  .header-avatar{width:32px;height:32px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
+
+  /* Content */
+  .content{flex:1;padding:28px 32px 48px;max-width:800px}
+
+  /* Form Card */
+  .form-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px 28px;margin-bottom:20px}
+  .form-card-title{font-size:15px;font-weight:600;letter-spacing:-0.01em;margin-bottom:18px;display:flex;align-items:center;gap:8px}
+  .form-card-title svg{width:18px;height:18px;color:var(--accent)}
+  .form-group{margin-bottom:16px}
+  .form-group:last-child{margin-bottom:0}
+  .form-label{display:block;font-size:12px;font-weight:600;letter-spacing:0.02em;color:var(--muted);margin-bottom:6px}
+  .form-input{width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:var(--radius);font-size:13px;font-family:var(--font-body);color:var(--fg);background:var(--surface);transition:border-color .12s}
+  .form-input:focus{outline:none;border-color:var(--accent)}
+  .form-input::placeholder{color:#9ca3af}
+  textarea.form-input{resize:vertical;min-height:72px;line-height:1.5}
+  .form-hint{font-size:11px;color:var(--muted);margin-top:4px}
+
+  /* Action Buttons */
+  .action-bar{display:flex;gap:12px;margin-bottom:20px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:9px 20px;border-radius:var(--radius);font-size:13px;font-weight:600;cursor:pointer;border:1px solid transparent;transition:background .12s,border-color .12s,opacity .12s}
+  .btn svg{width:15px;height:15px}
+  .btn-primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .btn-primary:hover{background:#15803d}
+  .btn-primary:disabled{opacity:.5;cursor:not-allowed}
+  .btn-danger{background:var(--danger);color:#fff;border-color:var(--danger)}
+  .btn-danger:hover{background:#b91c1c}
+  .btn-danger:disabled{opacity:.5;cursor:not-allowed}
+  .btn-outline{background:var(--surface);color:var(--muted);border-color:var(--border)}
+  .btn-outline:hover{background:var(--bg);color:var(--fg)}
+  .btn-outline:disabled{opacity:.5;cursor:not-allowed}
+
+  /* Status Panel */
+  .status-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px 28px;margin-bottom:20px}
+  .status-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+  .status-title{font-size:15px;font-weight:600;letter-spacing:-0.01em}
+  .status-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:99px;font-size:12px;font-weight:600}
+  .status-badge .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+  .status-badge.idle{background:var(--bg);color:var(--muted);border:1px solid var(--border)}
+  .status-badge.idle .dot{background:var(--muted)}
+  .status-badge.recording{background:var(--danger-soft);color:var(--danger)}
+  .status-badge.recording .dot{background:var(--danger);animation:pulse 1.5s ease-in-out infinite}
+  .status-badge.stopped{background:var(--success-soft);color:var(--success)}
+  .status-badge.stopped .dot{background:var(--success)}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+  .status-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .status-item{display:flex;flex-direction:column;gap:2px}
+  .status-item-label{font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted)}
+  .status-item-value{font-size:24px;font-weight:700;letter-spacing:-0.02em;font-family:var(--font-mono);color:var(--fg)}
+  .status-item-value.danger{color:var(--danger)}
+
+  /* Event Stream */
+  .event-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:20px}
+  .event-panel-header{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+  .event-panel-title{font-size:14px;font-weight:600}
+  .event-panel-count{font-size:12px;color:var(--muted);font-family:var(--font-mono)}
+  .event-list{max-height:360px;overflow-y:auto}
+  .event-item{display:flex;align-items:center;gap:12px;padding:10px 20px;border-bottom:1px solid var(--border);font-size:13px;transition:background .1s}
+  .event-item:last-child{border-bottom:none}
+  .event-item:hover{background:#f9f9fb}
+  .event-type{display:inline-flex;align-items:center;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600;letter-spacing:0.02em;flex-shrink:0;min-width:72px;justify-content:center}
+  .event-type.route{background:#dbeafe;color:#2563eb}
+  .event-type.click{background:var(--accent-soft);color:var(--accent)}
+  .event-type.input{background:#e0e7ff;color:#4f46e5}
+  .event-type.api{background:var(--warn-soft);color:var(--warn)}
+  .event-target{font-family:var(--font-mono);font-size:12px;color:var(--fg);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .event-time{font-family:var(--font-mono);font-size:11px;color:var(--muted);flex-shrink:0}
+  .event-empty{padding:40px 20px;text-align:center;color:var(--muted);font-size:13px}
+
+  /* Tip */
+  .tip-bar{display:flex;align-items:flex-start;gap:10px;padding:14px 18px;background:var(--warn-soft);border:1px solid #fde68a;border-radius:var(--radius);font-size:12px;color:#92400e;line-height:1.5}
+  .tip-bar svg{width:16px;height:16px;flex-shrink:0;margin-top:1px;color:var(--warn)}
+
+  @media(max-width:768px){.sidebar{display:none}.main{margin-left:0}.content{padding:20px 16px}.status-grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+
+<aside class="sidebar" data-od-id="sidebar">
+  <div class="sidebar-brand">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+    Panorama
+  </div>
+  <nav class="sidebar-nav">
+
+    <div class="nav-section">
+      <div class="nav-section-label">管理</div>
+      <a class="nav-item" href="business-system.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        业务系统管理
+      </a>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-label">采集</div>
+
+      <a class="nav-item active" href="manual-recording.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        手动录制
+      </a>
+      <a class="nav-item" href="recording-management.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        录制管理
+        <span class="nav-badge">3</span>
+      </a>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-label">实体</div>
+      <a class="nav-item" href="entity-library.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+        实体库
+        <span class="nav-badge">128</span>
+      </a>
+      <a class="nav-item" href="change-set.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        需求变更集
+      </a>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-label">分析</div>
+      <a class="nav-item" href="relationship-graph.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        关系图谱
+      </a>
+      <a class="nav-item" href="impact-analysis.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        影响面分析
+      </a>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-label">治理</div>
+      <a class="nav-item" href="audit-log.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        审计日志
+      </a>
+    </div>
+  </nav>
+  <div class="sidebar-footer">Panorama v1.3</div>
+</aside>
+
+<div class="main">
+  <header class="header" data-od-id="header">
+    <div class="header-title">手动录制</div>
+    <div class="header-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      搜索实体、Flow、录制…
+      <kbd>Ctrl+K</kbd>
+    </div>
+    <div class="header-actions">
+      <button class="header-btn" title="通知">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      </button>
+      <div class="header-avatar">Z</div>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- Recording Form -->
+    <div class="form-card" data-od-id="recording-form">
+      <div class="form-card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        录制配置
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="rec-business">业务系统</label>
+        <select class="form-input" id="rec-business">
+          <option value="">请选择业务系统…</option>
+          <option value="1">基金交易系统 (prod)</option>
+          <option value="2">基金交易系统 (test)</option>
+          <option value="3">电商订单系统 (prod)</option>
+          <option value="4">电商订单系统 (test)</option>
+          <option value="5">客户关系管理系统 (staging)</option>
+          <option value="6">支付网关系统 (prod)</option>
+          <option value="8">用户权限中心 (dev)</option>
+          <option value="10">风控系统 (prod)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="rec-name">录制名称</label>
+        <input class="form-input" type="text" id="rec-name" placeholder="例：用户登录流程 - 完整回归">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="rec-note">备注</label>
+        <textarea class="form-input" id="rec-note" placeholder="描述本次录制的目的或关注的业务流程（选填）"></textarea>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-bar" data-od-id="action-bar">
+      <button class="btn btn-primary" id="btn-start">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+        开始录制
+      </button>
+      <button class="btn btn-danger" id="btn-stop" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+        终止录制
+      </button>
+    </div>
+
+    <!-- Status Panel -->
+    <div class="status-panel" data-od-id="status-panel">
+      <div class="status-header">
+        <div class="status-title">录制状态</div>
+        <span class="status-badge idle" id="status-badge">
+          <span class="dot"></span>
+          <span id="status-text">未开始</span>
+        </span>
+      </div>
+      <div class="status-grid">
+        <div class="status-item">
+          <div class="status-item-label">已录制时长</div>
+          <div class="status-item-value" id="stat-duration">00:00:00</div>
+        </div>
+        <div class="status-item">
+          <div class="status-item-label">采集事件数</div>
+          <div class="status-item-value" id="stat-events">0</div>
+        </div>
+        <div class="status-item">
+          <div class="status-item-label">截图数</div>
+          <div class="status-item-value" id="stat-screenshots">0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Event Stream -->
+    <div class="event-panel" data-od-id="event-stream">
+      <div class="event-panel-header">
+        <div class="event-panel-title">采集事件流</div>
+        <div class="event-panel-count" id="event-count-label">共 0 条事件</div>
+      </div>
+      <div class="event-list" id="event-list">
+        <div class="event-empty">开始录制后，采集到的事件将在此实时展示</div>
+      </div>
+    </div>
+
+    <!-- Tip -->
+    <div class="tip-bar" data-od-id="auto-terminate-tip">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <div>
+        <strong>自动终止提示：</strong>如果一段时间内没有新的录制事件产生，系统将自动终止本次录制。录制一旦终止，<strong>不支持恢复和继续录制</strong>，请确保操作完成后及时保存。
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>

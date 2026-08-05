@@ -1,0 +1,1575 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>关系图谱 - Panorama</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+  :root {
+    --bg: #f5f5f6;
+    --surface: #ffffff;
+    --fg: #1a1d26;
+    --muted: #6b7280;
+    --border: #e2e4e9;
+    --accent: #16a34a;
+    --accent-soft: #dcfce7;
+    --success: #16a34a;
+    --success-soft: #dcfce7;
+    --warn: #d97706;
+    --warn-soft: #fef3c7;
+    --danger: #dc2626;
+    --danger-soft: #fee2e2;
+    --info: #2563eb;
+    --info-soft: #dbeafe;
+    --flow: #0f6e56;
+    --flow-soft: #e3f6ec;
+
+    --font-display: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', system-ui, sans-serif;
+    --font-body: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+
+    --sidebar-w: 240px;
+    --header-h: 56px;
+    --radius: 6px;
+    --radius-lg: 10px;
+  }
+
+  html{font-size:14px;-webkit-font-smoothing:antialiased}
+  body{font-family:var(--font-body);color:var(--fg);background:var(--bg);display:flex;min-height:100vh;line-height:1.5}
+
+  /* Sidebar */
+  .sidebar{width:var(--sidebar-w);background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:10}
+  .sidebar-brand{height:var(--header-h);display:flex;align-items:center;gap:10px;padding:0 20px;border-bottom:1px solid var(--border);font-weight:600;font-size:15px;letter-spacing:-0.01em;color:var(--fg)}
+  .sidebar-brand svg{flex-shrink:0;color:var(--accent)}
+  .sidebar-nav{flex:1;overflow-y:auto;padding:12px 0}
+  .nav-section{padding:0 16px;margin-bottom:4px}
+  .nav-section-label{font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted);padding:8px 0 4px}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:7px 12px;border-radius:var(--radius);color:var(--muted);text-decoration:none;font-size:13px;font-weight:500;transition:background .12s,color .12s;cursor:pointer}
+  .nav-item:hover{background:#f0f0f2;color:var(--fg)}
+  .nav-item.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+  .nav-item svg{width:16px;height:16px;flex-shrink:0;opacity:.7}
+  .nav-item.active svg{opacity:1}
+  .nav-badge{margin-left:auto;font-size:11px;font-weight:600;background:var(--accent-soft);color:var(--accent);padding:1px 7px;border-radius:99px}
+  .sidebar-footer{border-top:1px solid var(--border);padding:12px 16px;font-size:12px;color:var(--muted)}
+
+  /* Main */
+  .main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;min-height:100vh}
+
+  /* Header */
+  .header{height:var(--header-h);background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 28px;gap:16px;position:sticky;top:0;z-index:5}
+  .header-title{font-size:15px;font-weight:600;letter-spacing:-0.01em}
+  .header-search{margin-left:auto;display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:6px 12px;width:280px;font-size:13px;color:var(--muted)}
+  .header-search svg{width:14px;height:14px;opacity:.5}
+  .header-search kbd{margin-left:auto;font-family:var(--font-mono);font-size:11px;background:var(--surface);border:1px solid var(--border);border-radius:3px;padding:1px 5px;color:var(--muted)}
+  .header-actions{display:flex;align-items:center;gap:8px}
+  .header-btn{width:32px;height:32px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);transition:background .12s}
+  .header-btn:hover{background:var(--bg)}
+  .header-avatar{width:32px;height:32px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
+
+  /* Content */
+  .content{flex:1;padding:28px 32px 48px}
+
+  /* Tabs */
+  .tab-bar{display:flex;gap:2px;border-bottom:1px solid var(--border);margin-bottom:24px}
+  .tab-btn{padding:10px 20px;font-size:13px;font-weight:500;color:var(--muted);background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;transition:color .12s,border-color .12s}
+  .tab-btn:hover{color:var(--fg)}
+  .tab-btn.active{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+
+  /* Flow Selector */
+  .flow-selector{display:flex;align-items:center;gap:12px;margin-bottom:20px;padding:14px 18px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);flex-wrap:wrap}
+  .flow-selector-label{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;white-space:nowrap}
+  .flow-checkbox{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500;color:var(--fg);cursor:pointer;user-select:none}
+  .flow-checkbox input{accent-color:var(--accent);width:15px;height:15px;cursor:pointer}
+  .biz-select{border:1px solid var(--border);border-radius:var(--radius);padding:6px 10px;font-size:13px;background:var(--surface);color:var(--fg);outline:none;cursor:pointer}
+  .biz-select:focus{border-color:var(--accent)}
+
+  /* Stats Bar */
+  .stats-bar{display:flex;align-items:center;gap:20px;padding:12px 18px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);margin-bottom:20px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+  .stats-bar strong{color:var(--fg);font-weight:600}
+  .stats-bar .spacer{flex:1}
+  .egoview-btn{display:none;align-items:center;gap:6px;border:1px solid var(--accent);background:var(--accent-soft);color:var(--accent);border-radius:99px;padding:4px 12px;font-size:12px;font-weight:600;cursor:pointer}
+  .egoview-btn:hover{background:var(--success-soft)}
+  .egoview-btn.show{display:inline-flex}
+
+  /* Timeline */
+  .timeline-area{position:relative;display:flex;gap:32px;padding:28px 24px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);min-height:480px;overflow-x:auto}
+
+  .flow-column{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:0;position:relative}
+  .flow-column-label{font-size:12px;font-weight:600;color:var(--fg);padding:8px 14px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:16px;white-space:nowrap}
+
+  .timeline-track{position:relative;display:flex;flex-direction:column;align-items:center;gap:0}
+  .timeline-track::before{content:'';position:absolute;top:0;bottom:0;left:50%;width:2px;background:var(--border);transform:translateX(-50%);z-index:0}
+
+  .step-node{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 0;cursor:pointer;transition:transform .12s}
+  .step-node:hover{transform:scale(1.03)}
+
+  .step-badge{width:12px;height:12px;border-radius:50%;border:2px solid var(--border);background:var(--surface);position:relative;z-index:2}
+  .step-node.shared .step-badge{border-color:var(--warn);background:var(--warn-soft)}
+  .step-node.shared .step-badge::after{content:'';position:absolute;inset:2px;border-radius:50%;background:var(--warn)}
+
+  .step-card{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);min-width:220px;position:relative;transition:border-color .12s,box-shadow .12s}
+  .step-node:hover .step-card{border-color:var(--accent);box-shadow:0 2px 8px rgba(22,163,74,0.08)}
+  .step-node.shared .step-card{border-color:var(--warn);background:#fffdf5}
+  .step-node.selected .step-card{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+
+  .step-number{width:22px;height:22px;border-radius:50%;background:var(--bg);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;font-family:var(--font-mono);color:var(--muted);flex-shrink:0}
+  .step-node.shared .step-number{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}
+
+  .step-icon{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .step-icon.page{background:var(--info-soft);color:var(--info)}
+  .step-icon.action{background:var(--accent-soft);color:var(--accent)}
+  .step-icon.api{background:#f3e8ff;color:#9333ea}
+  .step-icon.flow{background:var(--flow-soft);color:var(--flow)}
+
+  .step-info{display:flex;flex-direction:column;gap:1px;min-width:0}
+  .step-type{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted)}
+  .step-name{font-size:13px;font-weight:600;font-family:var(--font-mono);color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  .step-ref-count{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;border-radius:99px;background:var(--warn);color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 5px;box-shadow:0 1px 3px rgba(0,0,0,0.15)}
+
+  .step-connector{height:24px;display:flex;align-items:center;justify-content:center}
+  .step-connector svg{width:14px;height:14px;color:var(--muted);opacity:.4}
+
+  /* Detail Panel */
+  .detail-panel{position:fixed;top:var(--header-h);right:0;width:340px;bottom:0;background:var(--surface);border-left:1px solid var(--border);z-index:6;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .2s ease}
+  .detail-panel.open{transform:translateX(0)}
+  .detail-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border)}
+  .detail-header h3{font-size:14px;font-weight:600}
+  .detail-close{width:28px;height:28px;border:none;background:none;border-radius:var(--radius);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--muted);transition:background .12s}
+  .detail-close:hover{background:var(--bg)}
+  .detail-body{flex:1;overflow-y:auto;padding:20px}
+  .detail-row{margin-bottom:16px}
+  .detail-label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:4px}
+  .detail-value{font-size:13px;color:var(--fg)}
+  .detail-value.mono{font-family:var(--font-mono);font-size:12px}
+  .detail-tag{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:4px;font-size:12px;font-weight:500;margin-right:4px;margin-bottom:4px}
+  .detail-tag.page{background:var(--info-soft);color:var(--info)}
+  .detail-tag.action{background:var(--accent-soft);color:var(--accent)}
+  .detail-tag.api{background:#f3e8ff;color:#9333ea}
+  .detail-tag.flow{background:var(--flow-soft);color:var(--flow)}
+  .detail-link{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:500;color:var(--accent);cursor:pointer;text-decoration:none}
+  .detail-link:hover{text-decoration:underline}
+
+  /* ====== Relationship Network Tab (data-driven) ====== */
+  .network-area{display:flex;gap:20px}
+  .graph-container{flex:1;position:relative;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);min-height:560px;overflow:hidden}
+  .graph-svg{position:absolute;inset:0;width:100%;height:100%}
+  .graph-edge{fill:none;stroke-width:1.5;stroke-linecap:round;opacity:.85}
+  .graph-edge.dim{opacity:.18}
+  .graph-edge-label{font-size:9px;fill:var(--muted);font-family:var(--font-mono);pointer-events:none}
+  .graph-edge-label.dim{opacity:0}
+
+  .graph-node{cursor:pointer}
+  .graph-node:hover .shape-bg{filter:brightness(1.06)}
+  .graph-node.selected .shape-bg{stroke-width:3}
+  .graph-node.dim{opacity:.15}
+
+  .node-shape{display:flex;align-items:center;justify-content:center;position:relative}
+  .node-shape .shape-svg{position:absolute;top:0;left:0}
+  .node-shape .shape-icon{position:relative;z-index:1}
+
+  /* Node type colors */
+  .n-flow .shape-bg{fill:var(--flow-soft);stroke:var(--flow)}
+  .n-page .shape-bg{fill:var(--info-soft);stroke:var(--info)}
+  .n-action .shape-bg{fill:var(--accent-soft);stroke:var(--accent)}
+  .n-api .shape-bg{fill:var(--warn-soft);stroke:var(--warn)}
+  .n-flow .shape-icon{color:var(--flow)}
+  .n-page .shape-icon{color:var(--info)}
+  .n-action .shape-icon{color:var(--accent)}
+  .n-api .shape-icon{color:var(--warn)}
+
+  .node-label{font-size:11px;font-weight:600;fill:var(--fg);text-anchor:middle;white-space:nowrap;pointer-events:none}
+  .node-ver{font-size:9px;fill:var(--muted);font-family:var(--font-mono);pointer-events:none}
+
+  .graph-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;pointer-events:none}
+  .graph-canvas{display:block;width:100%;height:100%;cursor:grab;background:#fafafb}
+  .graph-canvas:active{cursor:grabbing}
+  .graph-controls{position:absolute;top:12px;right:12px;display:flex;gap:6px;z-index:3}
+  .graph-control-btn{width:28px;height:28px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);color:var(--fg);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;line-height:1;box-shadow:0 1px 3px rgba(0,0,0,0.06)}
+  .graph-control-btn:hover{background:var(--bg)}
+  .graph-hint{position:absolute;bottom:12px;left:12px;font-size:11px;color:var(--muted);background:rgba(255,255,255,0.85);padding:3px 8px;border-radius:99px;pointer-events:none}
+
+  /* Network Sidebar */
+  .network-sidebar{width:264px;flex-shrink:0;display:flex;flex-direction:column;gap:16px}
+  .filter-group{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px 18px}
+  .filter-group-title{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:12px}
+  .filter-item{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:13px;color:var(--fg);cursor:pointer;user-select:none}
+  .filter-item input{accent-color:var(--accent);width:14px;height:14px;cursor:pointer}
+  .filter-swatch{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+  .filter-count{margin-left:auto;font-size:11px;color:var(--muted);font-family:var(--font-mono)}
+
+  .legend-group{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px 18px}
+  .legend-title{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:12px}
+  .legend-item{display:flex;align-items:center;gap:10px;padding:4px 0;font-size:12px;color:var(--fg)}
+  .legend-line{width:24px;height:2px;border-radius:1px;flex-shrink:0}
+
+  /* Node types legend */
+  .node-legend{display:flex;gap:16px;margin-bottom:16px;padding:12px 18px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);flex-wrap:wrap}
+  .node-legend-item{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--fg)}
+
+  @media(max-width:1100px){.network-area{flex-direction:column}.network-sidebar{width:100%}}
+  @media(max-width:768px){.sidebar{display:none}.main{margin-left:0}.content{padding:20px 16px}.detail-panel{width:100%}.timeline-area{flex-direction:column;align-items:stretch}}
+</style>
+</head>
+<body>
+
+<aside class="sidebar" data-od-id="sidebar">
+  <div class="sidebar-brand">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+    Panorama
+  </div>
+  <nav class="sidebar-nav">
+
+    <div class="nav-section">
+      <div class="nav-section-label">管理</div>
+      <a class="nav-item" href="business-system.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        业务系统管理
+      </a>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-label">采集</div>
+
+      <a class="nav-item" href="manual-recording.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        手动录制
+      </a>
+      <a class="nav-item" href="recording-management.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        录制管理
+        <span class="nav-badge">3</span>
+      </a>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-label">实体</div>
+      <a class="nav-item" href="entity-library.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+        实体库
+        <span class="nav-badge">128</span>
+      </a>
+      <a class="nav-item" href="change-set.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        需求变更集
+      </a>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-label">分析</div>
+      <a class="nav-item active" href="relationship-graph.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        关系图谱
+      </a>
+      <a class="nav-item" href="impact-analysis.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        影响面分析
+      </a>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-label">治理</div>
+      <a class="nav-item" href="audit-log.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        审计日志
+      </a>
+    </div>
+  </nav>
+  <div class="sidebar-footer">Panorama v1.3</div>
+</aside>
+
+<div class="main">
+  <header class="header" data-od-id="header">
+    <div class="header-title">关系图谱</div>
+    <div class="header-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      搜索实体、Flow、录制…
+      <kbd>Ctrl+K</kbd>
+    </div>
+    <div class="header-actions">
+      <button class="header-btn" title="通知">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      </button>
+      <div class="header-avatar">Z</div>
+    </div>
+  </header>
+
+  <div class="content" data-od-id="content">
+    <!-- Tabs -->
+    <div class="tab-bar" data-od-id="tab-bar">
+      <button class="tab-btn active" onclick="switchTab('network')" data-od-id="tab-network">关系网络</button>
+    </div>
+
+    <!-- ====== 关系网络 Tab（业务系统全景 / 实体中心化） ====== -->
+    <div id="tab-network" data-od-id="panel-network">
+      <div class="flow-selector" data-od-id="net-selector">
+        <span class="flow-selector-label">业务系统</span>
+        <select class="biz-select" id="biz-select" onchange="selectBiz(this.value)" data-od-id="biz-select">
+          <option value="auth">认证中心</option>
+          <option value="order">订单中心</option>
+          <option value="pay">支付中心</option>
+        </select>
+        <span class="flow-selector-label" style="margin-left:16px;">视图</span>
+        <label class="flow-checkbox" title="当前展示范围内全部节点与关系">
+          <input type="radio" name="net-view" value="panorama" checked onchange="setViewMode('panorama')" data-od-id="view-panorama">
+          业务全景
+        </label>
+        <label class="flow-checkbox" title="仅展示与所选节点直接相连的一跳关系">
+          <input type="radio" name="net-view" value="ego" onchange="setViewMode('ego')" data-od-id="view-ego">
+          实体中心（点击图谱节点进入）
+        </label>
+      </div>
+
+      <div class="stats-bar" data-od-id="net-stats">
+        <span><strong id="stat-flow">0</strong> Flow</span>
+        <span><strong id="stat-page">0</strong> Page</span>
+        <span><strong id="stat-action">0</strong> Action</span>
+        <span><strong id="stat-api">0</strong> Api</span>
+        <span><strong id="stat-edge">0</strong> 条关系</span>
+        <span class="spacer"></span>
+        <span id="net-mode-label" style="color:var(--muted);font-size:12px;">业务系统全景</span>
+      </div>
+
+      <div class="network-area">
+        <div class="graph-container" id="graph-container" data-od-id="graph-container">
+          <canvas class="graph-canvas" id="graph-canvas"></canvas>
+          <div class="graph-controls" data-od-id="graph-controls">
+            <button class="graph-control-btn" onclick="graphView.zoomBy(1.2)" title="放大">+</button>
+            <button class="graph-control-btn" onclick="graphView.zoomBy(0.8)" title="缩小">-</button>
+            <button class="graph-control-btn" onclick="graphView.fitView()" title="适应画布">⟲</button>
+          </div>
+          <div class="graph-hint">滚轮缩放 · 拖拽移动 · 点击节点查看详情 · 点击 Flow 进入流程步骤视图</div>
+          <div class="graph-empty" id="graph-empty" style="display:none;">当前筛选下无节点，请调整左侧筛选条件</div>
+        </div>
+
+        <div class="network-sidebar" data-od-id="network-sidebar">
+          <div class="filter-group" data-od-id="filter-entities">
+            <div class="filter-group-title">实体类型</div>
+            <label class="filter-item">
+              <input type="checkbox" checked onchange="renderGraph()" data-type="flow" data-od-id="f-entity-flow">
+              <span class="filter-swatch" style="background:var(--flow)"></span>
+              Flow
+              <span class="filter-count" data-count="flow">0</span>
+            </label>
+            <label class="filter-item">
+              <input type="checkbox" checked onchange="renderGraph()" data-type="page" data-od-id="f-entity-page">
+              <span class="filter-swatch" style="background:var(--info)"></span>
+              Page
+              <span class="filter-count" data-count="page">0</span>
+            </label>
+            <label class="filter-item">
+              <input type="checkbox" checked onchange="renderGraph()" data-type="action" data-od-id="f-entity-action">
+              <span class="filter-swatch" style="background:var(--accent)"></span>
+              Action
+              <span class="filter-count" data-count="action">0</span>
+            </label>
+            <label class="filter-item">
+              <input type="checkbox" checked onchange="renderGraph()" data-type="api" data-od-id="f-entity-api">
+              <span class="filter-swatch" style="background:var(--warn)"></span>
+              Api
+              <span class="filter-count" data-count="api">0</span>
+            </label>
+          </div>
+
+          <div class="filter-group" data-od-id="filter-relationships">
+            <div class="filter-group-title">关系类型</div>
+            <label class="filter-item">
+              <input type="checkbox" checked onchange="renderGraph()" data-rel="contains" data-od-id="f-rel-contains">
+              <span class="filter-swatch" style="background:#16a34a"></span>
+              contains（Flow 包含）
+            </label>
+            <label class="filter-item">
+              <input type="checkbox" checked onchange="renderGraph()" data-rel="next" data-od-id="f-rel-next">
+              <span class="filter-swatch" style="background:#9ca3af"></span>
+              next（步骤顺序）
+            </label>
+            <label class="filter-item">
+              <input type="checkbox" checked onchange="renderGraph()" data-rel="triggers" data-od-id="f-rel-triggers">
+              <span class="filter-swatch" style="background:#d97706"></span>
+              triggers（Action 触发 Api）
+            </label>
+            <label class="filter-item">
+              <input type="checkbox" checked onchange="renderGraph()" data-rel="hosts" data-od-id="f-rel-hosts">
+              <span class="filter-swatch" style="background:#2563eb"></span>
+              hosts（Page 承载 Action）
+            </label>
+            <label class="filter-item">
+              <input type="checkbox" checked onchange="renderGraph()" data-rel="initiates" data-od-id="f-rel-initiates">
+              <span class="filter-swatch" style="background:#9333ea"></span>
+              initiates（Page 初始化 Api）
+            </label>
+          </div>
+
+          <div class="legend-group" data-od-id="legend-nodes">
+            <div class="legend-title">节点类型</div>
+            <div class="legend-item">
+              <svg width="22" height="14" viewBox="0 0 22 14"><rect x="1" y="1" width="20" height="12" rx="4" fill="var(--flow-soft)" stroke="var(--flow)" stroke-width="1.5"/></svg>
+              Flow（圆角矩形）
+            </div>
+            <div class="legend-item">
+              <svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="var(--info-soft)" stroke="var(--info)" stroke-width="1.5"/></svg>
+              Page（圆形）
+            </div>
+            <div class="legend-item">
+              <svg width="24" height="16" viewBox="0 0 24 16"><rect x="1" y="1" width="22" height="14" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/></svg>
+              Action（方形）
+            </div>
+            <div class="legend-item">
+              <svg width="24" height="22" viewBox="0 0 24 22"><polygon points="12,1 22,6 22,16 12,21 2,16 2,6" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="1.5"/></svg>
+              Api（六边形）
+            </div>
+          </div>
+
+          <div class="legend-group" data-od-id="legend-edges">
+            <div class="legend-title">关系类型</div>
+            <div class="legend-item">
+              <span class="legend-line" style="background:#16a34a"></span>
+              contains · Flow 包含实体/子 Flow
+            </div>
+            <div class="legend-item">
+              <span class="legend-line" style="background:#9ca3af"></span>
+              next · 步骤执行顺序
+            </div>
+            <div class="legend-item">
+              <span class="legend-line" style="background:#d97706"></span>
+              triggers · Action → Api
+            </div>
+            <div class="legend-item">
+              <span class="legend-line" style="background:#2563eb"></span>
+              hosts · Page → Action
+            </div>
+            <div class="legend-item">
+              <span class="legend-line" style="background:#9333ea"></span>
+              initiates · Page → Api
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Detail Panel -->
+    <div class="detail-panel" id="detail-panel" data-od-id="detail-panel">
+      <div class="detail-header">
+        <h3 id="detail-title">节点详情</h3>
+        <button class="detail-close" onclick="closeDetail()" data-od-id="btn-close-detail">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="detail-body" id="detail-body" data-od-id="detail-body">
+        <div class="detail-row">
+          <div class="detail-label">实体名</div>
+          <div class="detail-value mono" id="detail-name">--</div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">类型</div>
+          <div id="detail-type-tags">--</div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">版本</div>
+          <div class="detail-value" id="detail-version">--</div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">关联 Flow</div>
+          <div id="detail-flows">--</div>
+        </div>
+        <div class="detail-row" id="detail-rels-row">
+          <div class="detail-label">关系（当前视图）</div>
+          <div id="detail-rels">--</div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">以该实体为中心</div>
+          <a class="detail-link" id="detail-focus-link" onclick="focusEntity(detailCurrentId)">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            在图谱中以它为中心
+          </a>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">版本 Diff</div>
+          <a class="detail-link" id="detail-diff-link" href="entity-library.html">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5"/><path d="M8 3H3v5"/><path d="M21 3l-7 7"/><path d="M3 3l7 7"/><path d="M16 21h5v-5"/><path d="M8 21H3v-5"/><path d="M21 21l-7-7"/><path d="M3 21l7-7"/></svg>
+            查看版本对比
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* ============================================================
+   * 关系图谱（数据驱动）：按业务系统渲染全景，支持实体中心化视图
+   * 关系类型与 schema graph_edges 对齐：
+   *   contains(flow→entity/flow) / next(entity→entity) /
+   *   triggers(action→api) / hosts(page→action) / initiates(page→api)
+   * ============================================================ */
+
+  window.__errors = [];
+  window.onerror = function (msg, url, line, col, err) {
+    window.__errors.push(String(msg) + ' @' + line + ':' + col + ' | ' + (err && err.stack ? err.stack : ''));
+    return false;
+  };
+
+  // ── 业务系统数据（mock，含 flows/pages/actions/apis + edges） ──
+  var BIZ_DATA = {
+    auth: {
+      name: '认证中心',
+      nodes: {
+        flows: [
+          { id: 'f1', name: '用户登录流程', type: 'flow', ver: 'v2.1.0', composite: true },
+          { id: 'f2', name: '订单创建流程', type: 'flow', ver: 'v1.3.0', composite: true },
+          { id: 'f3', name: '商品搜索流程', type: 'flow', ver: 'v1.1.0' },
+          { id: 'f4', name: '短信验证码发送', type: 'flow', ver: 'v2.0.0' }
+        ],
+        pages: [
+          { id: 'p-login', name: '/login', type: 'page', ver: 'v1.2.0' },
+          { id: 'p-dashboard', name: '/dashboard', type: 'page', ver: 'v1.2.0' },
+          { id: 'p-order', name: '/order/create', type: 'page', ver: 'v1.1.0' },
+          { id: 'p-search', name: '/search', type: 'page', ver: 'v1.1.0' }
+        ],
+        actions: [
+          { id: 'a-username', name: 'input #username', type: 'action', ver: 'v1.2.0' },
+          { id: 'a-password', name: 'input #password', type: 'action', ver: 'v1.2.0' },
+          { id: 'a-login-btn', name: 'click #login-btn', type: 'action', ver: 'v1.2.0' },
+          { id: 'a-sms-code', name: 'input #sms-code', type: 'action', ver: 'v2.0.0' },
+          { id: 'a-add-item', name: 'click #add-item', type: 'action', ver: 'v1.1.0' },
+          { id: 'a-checkout', name: 'click #checkout', type: 'action', ver: 'v1.1.0' },
+          { id: 'a-search-input', name: 'input #search-input', type: 'action', ver: 'v1.1.0' }
+        ],
+        apis: [
+          { id: 'api-login', name: 'POST /api/auth/login', type: 'api', ver: 'v1.2.0' },
+          { id: 'api-userinfo', name: 'GET /api/user/info', type: 'api', ver: 'v1.2.0' },
+          { id: 'api-orders', name: 'POST /api/orders', type: 'api', ver: 'v1.1.0' },
+          { id: 'api-search', name: 'GET /api/products/search', type: 'api', ver: 'v1.1.0' },
+          { id: 'api-sms', name: 'POST /api/auth/sms-code', type: 'api', ver: 'v2.0.0' }
+        ]
+      },
+      edges: [
+        // contains：Flow 包含实体 / 子 Flow
+        { from: 'f1', to: 'p-login', rel: 'contains' },
+        { from: 'f1', to: 'a-username', rel: 'contains' },
+        { from: 'f1', to: 'a-password', rel: 'contains' },
+        { from: 'f1', to: 'a-login-btn', rel: 'contains' },
+        { from: 'f1', to: 'api-login', rel: 'contains' },
+        { from: 'f1', to: 'api-userinfo', rel: 'contains' },
+        { from: 'f1', to: 'p-dashboard', rel: 'contains' },
+        { from: 'f1', to: 'f4', rel: 'contains' },           // Flow 包含子 Flow
+        { from: 'f4', to: 'a-sms-code', rel: 'contains' },
+        { from: 'f4', to: 'api-sms', rel: 'contains' },
+        { from: 'f2', to: 'p-order', rel: 'contains' },
+        { from: 'f2', to: 'a-add-item', rel: 'contains' },
+        { from: 'f2', to: 'a-checkout', rel: 'contains' },
+        { from: 'f2', to: 'api-orders', rel: 'contains' },
+        { from: 'f2', to: 'api-login', rel: 'contains' },
+        { from: 'f2', to: 'p-dashboard', rel: 'contains' },
+        { from: 'f3', to: 'p-search', rel: 'contains' },
+        { from: 'f3', to: 'a-search-input', rel: 'contains' },
+        { from: 'f3', to: 'api-search', rel: 'contains' },
+        // next：步骤执行顺序
+        { from: 'p-login', to: 'a-username', rel: 'next' },
+        { from: 'a-username', to: 'a-password', rel: 'next' },
+        { from: 'a-password', to: 'a-login-btn', rel: 'next' },
+        { from: 'a-login-btn', to: 'api-login', rel: 'next' },
+        { from: 'api-login', to: 'api-userinfo', rel: 'next' },
+        { from: 'api-userinfo', to: 'p-dashboard', rel: 'next' },
+        { from: 'a-sms-code', to: 'api-sms', rel: 'next' },
+        { from: 'p-order', to: 'a-add-item', rel: 'next' },
+        { from: 'a-add-item', to: 'a-checkout', rel: 'next' },
+        { from: 'a-checkout', to: 'api-orders', rel: 'next' },
+        { from: 'api-orders', to: 'p-dashboard', rel: 'next' },
+        { from: 'p-search', to: 'a-search-input', rel: 'next' },
+        { from: 'a-search-input', to: 'api-search', rel: 'next' },
+        // triggers：Action 触发 Api
+        { from: 'a-login-btn', to: 'api-login', rel: 'triggers' },
+        { from: 'a-sms-code', to: 'api-sms', rel: 'triggers' },
+        { from: 'a-checkout', to: 'api-orders', rel: 'triggers' },
+        { from: 'a-search-input', to: 'api-search', rel: 'triggers' },
+        // hosts：Page 承载 Action
+        { from: 'p-login', to: 'a-username', rel: 'hosts' },
+        { from: 'p-login', to: 'a-password', rel: 'hosts' },
+        { from: 'p-login', to: 'a-login-btn', rel: 'hosts' },
+        { from: 'p-login', to: 'a-sms-code', rel: 'hosts' },
+        { from: 'p-order', to: 'a-add-item', rel: 'hosts' },
+        { from: 'p-order', to: 'a-checkout', rel: 'hosts' },
+        { from: 'p-search', to: 'a-search-input', rel: 'hosts' },
+        // initiates：Page 初始化调用 Api
+        { from: 'p-dashboard', to: 'api-userinfo', rel: 'initiates' },
+        { from: 'p-search', to: 'api-search', rel: 'initiates' },
+        { from: 'p-order', to: 'api-orders', rel: 'initiates' }
+      ]
+    },
+    order: {
+      name: '订单中心',
+      nodes: {
+        flows: [
+          { id: 'o1', name: '支付回调流程', type: 'flow', ver: 'v1.3.0' },
+          { id: 'o2', name: '退款处理流程', type: 'flow', ver: 'v1.2.0' }
+        ],
+        pages: [
+          { id: 'p-refund', name: '/refund', type: 'page', ver: 'v1.0.0' }
+        ],
+        actions: [
+          { id: 'a-submit-refund', name: 'click #submit-refund', type: 'action', ver: 'v1.0.0' }
+        ],
+        apis: [
+          { id: 'api-pay-notify', name: 'POST /api/payment/notify', type: 'api', ver: 'v1.3.0' },
+          { id: 'api-refund', name: 'POST /api/refund', type: 'api', ver: 'v1.2.0' }
+        ]
+      },
+      edges: [
+        { from: 'o1', to: 'api-pay-notify', rel: 'contains' },
+        { from: 'o1', to: 'api-refund', rel: 'contains' },
+        { from: 'o2', to: 'p-refund', rel: 'contains' },
+        { from: 'o2', to: 'a-submit-refund', rel: 'contains' },
+        { from: 'o2', to: 'api-refund', rel: 'contains' },
+        { from: 'a-submit-refund', to: 'api-refund', rel: 'triggers' },
+        { from: 'p-refund', to: 'a-submit-refund', rel: 'hosts' },
+        { from: 'api-pay-notify', to: 'p-refund', rel: 'next' }
+      ]
+    },
+    pay: {
+      name: '支付中心',
+      nodes: {
+        flows: [
+          { id: 'q1', name: '收银台支付流程', type: 'flow', ver: 'v1.1.0' }
+        ],
+        pages: [
+          { id: 'p-cashier', name: '/cashier', type: 'page', ver: 'v1.1.0' }
+        ],
+        actions: [
+          { id: 'a-confirm-pay', name: 'click #confirm-pay', type: 'action', ver: 'v1.1.0' }
+        ],
+        apis: [
+          { id: 'api-pay', name: 'POST /api/pay/create', type: 'api', ver: 'v1.1.0' },
+          { id: 'api-pay-result', name: 'GET /api/pay/result', type: 'api', ver: 'v1.1.0' }
+        ]
+      },
+      edges: [
+        { from: 'q1', to: 'p-cashier', rel: 'contains' },
+        { from: 'q1', to: 'a-confirm-pay', rel: 'contains' },
+        { from: 'q1', to: 'api-pay', rel: 'contains' },
+        { from: 'q1', to: 'api-pay-result', rel: 'contains' },
+        { from: 'a-confirm-pay', to: 'api-pay', rel: 'triggers' },
+        { from: 'p-cashier', to: 'a-confirm-pay', rel: 'hosts' },
+        { from: 'p-cashier', to: 'api-pay-result', rel: 'initiates' },
+        { from: 'p-cashier', to: 'a-confirm-pay', rel: 'next' },
+        { from: 'a-confirm-pay', to: 'api-pay', rel: 'next' }
+      ]
+    }
+  };
+
+  var REL_COLORS = {
+    contains: '#16a34a',
+    next: '#9ca3af',
+    triggers: '#d97706',
+    hosts: '#2563eb',
+    initiates: '#9333ea'
+  };
+  var REL_ORDER = ['contains', 'next', 'triggers', 'hosts', 'initiates'];
+
+  // ── 状态 ──
+  var state = {
+    biz: 'auth',
+    view: 'panorama',      // panorama | ego
+    egoCenter: null,       // 当前中心实体 id
+    focus: null            // 当前选中（详情）实体 id
+  };
+
+  function getNodes() { return BIZ_DATA[state.biz].nodes; }
+  function getEdges() { return BIZ_DATA[state.biz].edges; }
+  function allNodes() {
+    var n = getNodes();
+    return [].concat(n.flows, n.pages, n.actions, n.apis);
+  }
+  function nodeById(id) {
+    var hit = null;
+    allNodes().forEach(function (x) { if (x.id === id) hit = x; });
+    return hit;
+  }
+  function nodeTypeVisible(type) {
+    var cb = document.querySelector('.filter-group input[data-type="' + type + '"]');
+    return !cb || cb.checked;
+  }
+  function relVisible(rel) {
+    var cb = document.querySelector('.filter-group input[data-rel="' + rel + '"]');
+    return !cb || cb.checked;
+  }
+
+  // ── 关系网络 Tab（唯一视图；步骤序列已移至影响面分析） ──
+  function switchTab(tab) {
+    closeDetail();
+    if (!tab || tab === 'network') renderGraph();
+  }
+  document.querySelector('[data-od-id="tab-network"]').addEventListener('click', function(){ switchTab('network'); });
+
+  // ── 业务系统切换 ──
+  function selectBiz(biz) {
+    state.biz = biz;
+    state.view = 'panorama';
+    state.egoCenter = null;
+    state.focus = null;
+    document.querySelector('input[name="net-view"][value="panorama"]').checked = true;
+    closeDetail();
+    updateFilterCounts();
+    renderGraph();
+  }
+
+  function setViewMode(mode) {
+    state.view = mode;
+    if (mode === 'panorama') state.egoCenter = null;
+    renderGraph();
+  }
+
+  // ── Obsidian 风格图谱：Canvas + 力导向布局 ──
+  var graphView = null;
+
+  var NODE_STYLE = {
+    flow: { r: 11, shape: 'round', fill: '#e3f6ec', stroke: '#0f6e56', label: '#1a1d26' },
+    page: { r: 9, shape: 'circle', fill: '#dbeafe', stroke: '#2563eb', label: '#1a1d26' },
+    action: { r: 8, shape: 'square', fill: '#dcfce7', stroke: '#16a34a', label: '#1a1d26' },
+    api: { r: 9, shape: 'hex', fill: '#fef3c7', stroke: '#d97706', label: '#1a1d26' }
+  };
+
+  function GraphView(containerId) {
+    var container = document.getElementById(containerId);
+    container.innerHTML = '';
+
+    var canvas = document.createElement('canvas');
+    canvas.className = 'graph-canvas';
+    canvas.id = 'graph-canvas';
+    container.appendChild(canvas);
+
+    var controls = document.createElement('div');
+    controls.className = 'graph-controls';
+    controls.innerHTML = '<button class="graph-control-btn" title="放大">+</button>' +
+      '<button class="graph-control-btn" title="缩小">-</button>' +
+      '<button class="graph-control-btn" title="适应画布">⟲</button>';
+    container.appendChild(controls);
+    controls.querySelector('button:nth-child(1)').addEventListener('click', function () { graphView.zoomBy(1.2); });
+    controls.querySelector('button:nth-child(2)').addEventListener('click', function () { graphView.zoomBy(0.8); });
+    controls.querySelector('button:nth-child(3)').addEventListener('click', function () { graphView.fitView(true); });
+
+    var hint = document.createElement('div');
+    hint.className = 'graph-hint';
+    hint.textContent = '滚轮缩放 · 拖拽移动 · 点击节点查看详情 · 点击 Flow 进入流程步骤视图';
+    container.appendChild(hint);
+
+    var empty = document.createElement('div');
+    empty.id = 'graph-empty';
+    empty.className = 'graph-empty';
+    empty.textContent = '当前筛选下无节点，请调整左侧筛选条件';
+    empty.style.display = 'none';
+    container.appendChild(empty);
+
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.container = container;
+    this.dpr = window.devicePixelRatio || 1;
+    this.nodes = [];
+    this.edges = [];
+    this.nodeMap = {};
+    this.zoom = 1;
+    this.pan = { x: 0, y: 0 };
+    this.dragNode = null;
+    this.dragMoved = false;
+    this.dragStart = { x: 0, y: 0 };
+    this.hoverNode = null;
+    this.selectedNode = null;
+    this.isPanning = false;
+    this.lastMouse = { x: 0, y: 0 };
+    this.running = false;
+    this.reqId = null;
+    this.userInteracted = false;
+
+    this.bindEvents();
+    this.resize();
+    window.addEventListener('resize', this.resize.bind(this));
+  }
+
+  GraphView.prototype.resize = function () {
+    var rect = this.container.getBoundingClientRect();
+    this.width = rect.width;
+    this.height = rect.height;
+    this.canvas.width = this.width * this.dpr;
+    this.canvas.height = this.height * this.dpr;
+    this.canvas.style.width = this.width + 'px';
+    this.canvas.style.height = this.height + 'px';
+    this.draw();
+  };
+
+  GraphView.prototype.bindEvents = function () {
+    var self = this;
+    var c = this.canvas;
+    var DRAG_THRESHOLD = 6;
+    var CLICK_TIME = 350;
+
+    function getPos(e) {
+      var rect = c.getBoundingClientRect();
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    }
+    function world(p) {
+      return { x: (p.x - self.pan.x) / self.zoom, y: (p.y - self.pan.y) / self.zoom };
+    }
+
+    c.addEventListener('mousedown', function (e) {
+      var p = getPos(e);
+      var w = world(p);
+      var node = self.findNodeAt(w);
+      if (!node && self.nodes.length) {
+        var nearest = null, best = 40 * 40;
+        for (var i = 0; i < self.nodes.length; i++) {
+          var n = self.nodes[i];
+          var dx = w.x - n.x, dy = w.y - n.y;
+          var d2 = dx * dx + dy * dy;
+          if (d2 < best) { best = d2; nearest = n; }
+        }
+        node = nearest;
+      }
+      self.clickNode = node;
+      self.dragNode = node;
+      self.dragMoved = false;
+      self.dragStart = p;
+      self.downPos = p;
+      self.downTime = Date.now();
+      self.clickHandled = false;
+      self.isPanning = !node;
+      self.userInteracted = true;
+      c.style.cursor = node ? 'pointer' : 'grabbing';
+      self.lastMouse = p;
+    });
+
+    c.addEventListener('mousemove', function (e) {
+      var p = getPos(e);
+      var w = world(p);
+      var node = self.findNodeAt(w);
+      if (node !== self.hoverNode) {
+        self.hoverNode = node;
+        c.style.cursor = node ? 'pointer' : (self.isPanning ? 'grabbing' : 'grab');
+        self.draw();
+      }
+
+      if (self.dragNode) {
+        var dx = p.x - self.dragStart.x, dy = p.y - self.dragStart.y;
+        if (Math.sqrt(dx * dx + dy * dy) > DRAG_THRESHOLD) self.dragMoved = true;
+        self.dragNode.x = w.x;
+        self.dragNode.y = w.y;
+        self.dragNode.vx = 0;
+        self.dragNode.vy = 0;
+        self.startSim();
+      } else if (self.isPanning) {
+        self.pan.x += p.x - self.lastMouse.x;
+        self.pan.y += p.y - self.lastMouse.y;
+        self.draw();
+      }
+      self.lastMouse = p;
+    });
+
+    c.addEventListener('mouseup', function (e) {
+      var p = getPos(e);
+      var dx = p.x - self.downPos.x, dy = p.y - self.downPos.y;
+      var dist = Math.sqrt(dx * dx + dy * dy);
+      var dt = Date.now() - self.downTime;
+      if (!self.clickHandled && self.clickNode && !self.dragMoved && dist < DRAG_THRESHOLD && dt < CLICK_TIME) {
+        self.clickHandled = true;
+        self.handleNodeClick(self.clickNode);
+      }
+      self.dragNode = null;
+      self.isPanning = false;
+      self.dragMoved = false;
+      c.style.cursor = self.hoverNode ? 'pointer' : 'grab';
+    });
+
+    c.addEventListener('click', function () {
+      if (!self.clickHandled && self.clickNode && !self.dragMoved) {
+        self.clickHandled = true;
+        self.handleNodeClick(self.clickNode);
+      }
+      self.clickNode = null;
+      self.dragMoved = false;
+    });
+
+    c.addEventListener('mouseleave', function () {
+      self.dragNode = null;
+      self.isPanning = false;
+      self.dragMoved = false;
+      self.clickNode = null;
+      self.clickHandled = false;
+      self.hoverNode = null;
+      c.style.cursor = 'grab';
+      self.draw();
+    });
+
+    c.addEventListener('wheel', function (e) {
+      e.preventDefault();
+      var p = getPos(e);
+      var factor = e.deltaY > 0 ? 0.9 : 1.1;
+      self.zoomAt(p, factor);
+    }, { passive: false });
+  };
+
+  GraphView.prototype.findNodeAt = function (w) {
+    for (var i = this.nodes.length - 1; i >= 0; i--) {
+      var n = this.nodes[i];
+      var dx = w.x - n.x, dy = w.y - n.y;
+      var hitR = n.r + 18;
+      if (dx * dx + dy * dy <= hitR * hitR) return n;
+    }
+    return null;
+  };
+
+  GraphView.prototype.zoomAt = function (screen, factor) {
+    var worldBefore = { x: (screen.x - this.pan.x) / this.zoom, y: (screen.y - this.pan.y) / this.zoom };
+    this.zoom *= factor;
+    this.zoom = Math.max(0.2, Math.min(5, this.zoom));
+    this.pan.x = screen.x - worldBefore.x * this.zoom;
+    this.pan.y = screen.y - worldBefore.y * this.zoom;
+    this.draw();
+    this.userInteracted = true;
+  };
+
+  GraphView.prototype.zoomBy = function (factor) {
+    this.zoomAt({ x: this.width / 2, y: this.height / 2 }, factor);
+  };
+
+  GraphView.prototype.fitView = function (userTriggered) {
+    if (!this.nodes.length) return;
+    var ctx = this.ctx;
+    ctx.font = '12px Inter, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif';
+    var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    this.nodes.forEach(function (n) {
+      var labelW = ctx.measureText(n.name).width;
+      var halfW = Math.max(n.r + 10, labelW / 2 + 4);
+      var labelTop = n.r + 6, labelBottom = n.r + 20;
+      minX = Math.min(minX, n.x - halfW - 10);
+      maxX = Math.max(maxX, n.x + halfW + 10);
+      minY = Math.min(minY, n.y - n.r - 10, n.y + labelTop - 10);
+      maxY = Math.max(maxY, n.y + labelBottom + 10);
+    });
+    var padding = 60;
+    var w = maxX - minX + padding * 2;
+    var h = maxY - minY + padding * 2;
+    this.zoom = Math.min(this.width / w, this.height / h, 1.5);
+    this.zoom = Math.max(0.2, this.zoom);
+    this.pan.x = (this.width - (minX + maxX) * this.zoom) / 2;
+    this.pan.y = (this.height - (minY + maxY) * this.zoom) / 2;
+    this.draw();
+    if (userTriggered) this.userInteracted = true;
+  };
+
+  GraphView.prototype.loadData = function (biz, view, egoCenter, focus) {
+    var bizData = BIZ_DATA[biz];
+    var nodes = [], edges = [];
+    var all = [].concat(bizData.nodes.flows, bizData.nodes.pages, bizData.nodes.actions, bizData.nodes.apis);
+    var self = this;
+    all.forEach(function (x) {
+      if (!nodeTypeVisible(x.type)) return;
+      nodes.push({
+        id: x.id,
+        name: x.name,
+        type: x.type,
+        ver: x.ver,
+        composite: x.type === 'flow' && x.composite,
+        r: NODE_STYLE[x.type].r,
+        x: self.width / 2 + (Math.random() - 0.5) * 200,
+        y: self.height / 2 + (Math.random() - 0.5) * 200,
+        vx: 0, vy: 0
+      });
+    });
+
+    var nodeMap = {};
+    nodes.forEach(function (n) { nodeMap[n.id] = n; });
+
+    if (view === 'ego' && egoCenter) {
+      var allowed = {};
+      allowed[egoCenter] = true;
+      bizData.edges.forEach(function (e) {
+        if (!relVisible(e.rel)) return;
+        if (e.from === egoCenter && nodeMap[e.to]) allowed[e.to] = true;
+        if (e.to === egoCenter && nodeMap[e.from]) allowed[e.from] = true;
+      });
+      nodes = nodes.filter(function (n) { return allowed[n.id]; });
+      nodeMap = {};
+      nodes.forEach(function (n) { nodeMap[n.id] = n; });
+    }
+
+    bizData.edges.forEach(function (e) {
+      if (!relVisible(e.rel)) return;
+      var a = nodeMap[e.from], b = nodeMap[e.to];
+      if (!a || !b) return;
+      edges.push({ from: a, to: b, rel: e.rel });
+    });
+
+    var centerNode = egoCenter ? nodeMap[egoCenter] : null;
+    var isFlowEgo = view === 'ego' && centerNode && centerNode.type === 'flow';
+    this.isFlowEgo = isFlowEgo;
+    if (isFlowEgo) {
+      this.layoutFlowEgo(centerNode, nodes, edges);
+    } else {
+      // 初始按类型分扇区环形布局，使力导向起点已有类型聚集
+      var typeAngles = { flow: Math.PI, page: -Math.PI / 2, action: Math.PI / 2, api: 0 };
+      var typeCounts = {}, typeIdx = {};
+      nodes.forEach(function (n) { typeCounts[n.type] = (typeCounts[n.type] || 0) + 1; typeIdx[n.type] = 0; });
+      var R = Math.min(self.width, self.height) * 0.30;
+      var sectorHalf = Math.PI / 3;
+      nodes.forEach(function (n) {
+        var base = typeAngles[n.type] || 0;
+        var count = typeCounts[n.type] || 1;
+        var idx = typeIdx[n.type]++;
+        var ang = base - sectorHalf / 2 + (count > 1 ? idx / (count - 1) : 0.5) * sectorHalf;
+        n.x = self.width / 2 + R * Math.cos(ang);
+        n.y = self.height / 2 + R * Math.sin(ang);
+      });
+    }
+
+    this.nodes = nodes;
+    this.edges = edges;
+    this.nodeMap = nodeMap;
+    this.selectedNode = focus ? nodeMap[focus] : null;
+    this.hoverNode = null;
+
+    var emptyEl = document.getElementById('graph-empty');
+    if (emptyEl) emptyEl.style.display = nodes.length ? 'none' : '';
+
+    this.userInteracted = false;
+    this.fitView(false);
+    this.startSim();
+
+    // 力导向稳定后再自适应一次，避免标签被截断
+    setTimeout(function () {
+      if (!self.userInteracted) self.fitView(false);
+    }, 900);
+  };
+
+  GraphView.prototype.layoutFlowEgo = function (centerNode, nodes, edges) {
+    var centerId = centerNode.id, self = this;
+    var childIds = {}, parentNode = null;
+    edges.forEach(function (e) {
+      if (e.rel === 'contains' && e.from.id === centerId) childIds[e.to.id] = true;
+      if (e.rel === 'contains' && e.to.id === centerId && e.from.type === 'flow') parentNode = e.from;
+    });
+    var childNodes = nodes.filter(function (n) { return childIds[n.id]; });
+    if (!childNodes.length) return;
+
+    // 标记复合 Flow / 子 Flow
+    childNodes.forEach(function (n) {
+      if (n.type === 'flow') { centerNode.composite = true; n.subflow = true; }
+    });
+
+    // 在子节点内用 next 边计算拓扑层级
+    var adj = {}, radj = {};
+    childNodes.forEach(function (n) { adj[n.id] = []; radj[n.id] = []; });
+    edges.forEach(function (e) {
+      if (e.rel === 'next' && childIds[e.from.id] && childIds[e.to.id]) {
+        adj[e.from.id].push(e.to.id);
+        radj[e.to.id].push(e.from.id);
+      }
+    });
+
+    var level = {}, indeg = {};
+    childNodes.forEach(function (n) { indeg[n.id] = radj[n.id].length; level[n.id] = 0; });
+    var q = [];
+    childNodes.forEach(function (n) { if (indeg[n.id] === 0) q.push(n.id); });
+    var head = 0;
+    while (head < q.length) {
+      var u = q[head++];
+      adj[u].forEach(function (v) {
+        level[v] = Math.max(level[v], level[u] + 1);
+        indeg[v]--;
+        if (indeg[v] === 0 && q.indexOf(v) === -1) q.push(v);
+      });
+    }
+
+    var levels = {}, maxLv = 0;
+    childNodes.forEach(function (n) {
+      var lv = level[n.id] || 0;
+      n.stepLevel = n.subflow ? null : (lv + 1);
+      levels[lv] = levels[lv] || [];
+      levels[lv].push(n);
+      maxLv = Math.max(maxLv, lv);
+    });
+
+    var width = self.width, height = self.height;
+    var centerX = width / 2, startY = 110, levelGap = 130, colGap = 170;
+    centerNode.tx = centerX; centerNode.ty = 70;
+    if (parentNode) { parentNode.tx = centerX; parentNode.ty = 28; }
+
+    for (var lv = 0; lv <= maxLv; lv++) {
+      var list = levels[lv] || [];
+      if (!list.length) continue;
+      var y = startY + lv * levelGap;
+      var count = list.length;
+      var startX = centerX - (count - 1) * colGap / 2;
+      list.forEach(function (n, i) {
+        n.tx = startX + i * colGap;
+        n.ty = y;
+      });
+    }
+
+    var other = nodes.filter(function (n) {
+      return n.id !== centerId && !childIds[n.id] && (!parentNode || n.id !== parentNode.id);
+    });
+    other.forEach(function (n, i) {
+      n.tx = (i % 2 === 0 ? 100 : width - 100);
+      n.ty = 200 + Math.floor(i / 2) * 140;
+    });
+
+    nodes.forEach(function (n) {
+      if (n.tx != null) { n.x = n.tx; n.y = n.ty; }
+    });
+  };
+
+  GraphView.prototype.startSim = function () {
+    if (this.running) return;
+    this.running = true;
+    this.step();
+  };
+
+  GraphView.prototype.stopSim = function () {
+    this.running = false;
+    if (this.reqId) cancelAnimationFrame(this.reqId);
+    this.reqId = null;
+  };
+
+  GraphView.prototype.step = function () {
+    if (!this.running) return;
+    var repulsion = 60000, attraction = 0.04, damping = 0.88, gravity = 0.025;
+    var center = { x: this.width / 2, y: this.height / 2 };
+    var i, j, n, m, dx, dy, dist, force, fx, fy;
+
+    for (i = 0; i < this.nodes.length; i++) {
+      n = this.nodes[i];
+      n.fx = 0; n.fy = 0;
+    }
+
+    for (i = 0; i < this.nodes.length; i++) {
+      n = this.nodes[i];
+      for (j = i + 1; j < this.nodes.length; j++) {
+        m = this.nodes[j];
+        dx = n.x - m.x; dy = n.y - m.y;
+        dist = Math.sqrt(dx * dx + dy * dy) || 1;
+        if (dist < 280) {
+          force = repulsion / (dist * dist);
+          if (dist < 24) force = 4;
+          fx = (dx / dist) * force;
+          fy = (dy / dist) * force;
+          n.fx += fx; n.fy += fy;
+          m.fx -= fx; m.fy -= fy;
+        }
+      }
+    }
+
+    var targetLen = 80;
+    for (i = 0; i < this.edges.length; i++) {
+      var e = this.edges[i];
+      n = e.from; m = e.to;
+      dx = m.x - n.x; dy = m.y - n.y;
+      dist = Math.sqrt(dx * dx + dy * dy) || 1;
+      force = (dist - targetLen) * attraction;
+      fx = (dx / dist) * force;
+      fy = (dy / dist) * force;
+      n.fx += fx; n.fy += fy;
+      m.fx -= fx; m.fy -= fy;
+    }
+
+    var isEgo = state.view === 'ego' && state.egoCenter;
+    var boundPad = 50, boundK = 0.06;
+    var anchorK = this.isFlowEgo ? 0.12 : 0;
+    for (i = 0; i < this.nodes.length; i++) {
+      n = this.nodes[i];
+      if (isEgo && n.id === state.egoCenter) {
+        n.fx += (center.x - n.x) * 0.12;
+        n.fy += (center.y - n.y) * 0.12;
+      } else {
+        n.fx += (center.x - n.x) * gravity;
+        n.fy += (center.y - n.y) * gravity;
+      }
+      if (anchorK && n.tx != null) {
+        n.fx += (n.tx - n.x) * anchorK;
+        n.fy += (n.ty - n.y) * anchorK;
+      }
+      n.fx += Math.max(0, boundPad - n.x) * boundK - Math.max(0, n.x - (this.width - boundPad)) * boundK;
+      n.fy += Math.max(0, boundPad - n.y) * boundK - Math.max(0, n.y - (this.height - boundPad)) * boundK;
+    }
+
+    var energy = 0;
+    for (i = 0; i < this.nodes.length; i++) {
+      n = this.nodes[i];
+      if (n === this.dragNode) continue;
+      n.vx = (n.vx + n.fx) * damping;
+      n.vy = (n.vy + n.fy) * damping;
+      n.x += n.vx;
+      n.y += n.vy;
+      energy += n.vx * n.vx + n.vy * n.vy;
+    }
+
+    this.draw();
+
+    if (energy > 0.2 && this.running) {
+      this.reqId = requestAnimationFrame(this.step.bind(this));
+    } else {
+      this.running = false;
+      this.reqId = null;
+      if (!this.userInteracted && this.nodes.length) this.fitView(false);
+    }
+  };
+
+  GraphView.prototype.draw = function () {
+    var ctx = this.ctx;
+    var dpr = this.dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, this.width, this.height);
+
+    // 背景网格
+    ctx.save();
+    ctx.strokeStyle = '#eef0f3';
+    ctx.lineWidth = 1;
+    var gridSize = 40 * this.zoom;
+    var offX = this.pan.x % gridSize;
+    var offY = this.pan.y % gridSize;
+    ctx.beginPath();
+    for (var x = offX; x < this.width; x += gridSize) { ctx.moveTo(x, 0); ctx.lineTo(x, this.height); }
+    for (var y = offY; y < this.height; y += gridSize) { ctx.moveTo(0, y); ctx.lineTo(this.width, y); }
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(this.pan.x, this.pan.y);
+    ctx.scale(this.zoom, this.zoom);
+
+    var self = this;
+    var isEgo = state.view === 'ego' && state.egoCenter;
+    var isFlowEgo = isEgo && this.isFlowEgo;
+    var centerId = isEgo ? state.egoCenter : null;
+    var connected = {};
+    if (centerId) {
+      connected[centerId] = true;
+      self.edges.forEach(function (e) {
+        if (e.from.id === centerId) connected[e.to.id] = true;
+        if (e.to.id === centerId) connected[e.from.id] = true;
+      });
+    } else if (self.selectedNode) {
+      connected[self.selectedNode.id] = true;
+      self.edges.forEach(function (e) {
+        if (e.from.id === self.selectedNode.id) connected[e.to.id] = true;
+        if (e.to.id === self.selectedNode.id) connected[e.from.id] = true;
+      });
+    }
+
+    function drawArrow(x1, y1, x2, y2, color, alpha) {
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.strokeStyle = color;
+      ctx.globalAlpha = alpha;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      var angle = Math.atan2(y2 - y1, x2 - x1);
+      var headLen = 7;
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.globalAlpha = alpha;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+
+    function drawShape(n, style) {
+      ctx.fillStyle = style.fill;
+      ctx.strokeStyle = style.stroke;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      if (style.shape === 'round') {
+        var w = n.r * 2.2, h = n.r * 1.4, rx = 5;
+        ctx.moveTo(n.x - w / 2 + rx, n.y - h / 2);
+        ctx.lineTo(n.x + w / 2 - rx, n.y - h / 2);
+        ctx.quadraticCurveTo(n.x + w / 2, n.y - h / 2, n.x + w / 2, n.y - h / 2 + rx);
+        ctx.lineTo(n.x + w / 2, n.y + h / 2 - rx);
+        ctx.quadraticCurveTo(n.x + w / 2, n.y + h / 2, n.x + w / 2 - rx, n.y + h / 2);
+        ctx.lineTo(n.x - w / 2 + rx, n.y + h / 2);
+        ctx.quadraticCurveTo(n.x - w / 2, n.y + h / 2, n.x - w / 2, n.y + h / 2 - rx);
+        ctx.lineTo(n.x - w / 2, n.y - h / 2 + rx);
+        ctx.quadraticCurveTo(n.x - w / 2, n.y - h / 2, n.x - w / 2 + rx, n.y - h / 2);
+        ctx.closePath();
+      } else if (style.shape === 'square') {
+        var s = n.r * 1.8;
+        ctx.rect(n.x - s / 2, n.y - s / 2, s, s);
+      } else if (style.shape === 'hex') {
+        for (var k = 0; k < 6; k++) {
+          var ang = (Math.PI / 3) * k;
+          var px = n.x + n.r * 1.4 * Math.cos(ang);
+          var py = n.y + n.r * 1.4 * Math.sin(ang);
+          if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+      } else {
+        ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+      }
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // 边
+    this.edges.forEach(function (e) {
+      var isFlowFlow = e.rel === 'contains' && e.from.type === 'flow' && e.to.type === 'flow';
+      var isIncident = isEgo && (e.from.id === centerId || e.to.id === centerId);
+      var alpha;
+      if (isFlowFlow) {
+        alpha = isEgo ? (isIncident ? 0.95 : 0.25) : 0.95;
+      } else {
+        alpha = isEgo ? (isIncident ? 0.85 : 0.12) : 0.55;
+      }
+      if (isFlowFlow) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(e.from.x, e.from.y);
+        ctx.lineTo(e.to.x, e.to.y);
+        ctx.strokeStyle = REL_COLORS[e.rel] || '#9ca3af';
+        ctx.globalAlpha = alpha;
+        ctx.lineWidth = 3.5;
+        ctx.setLineDash([5, 4]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        var angle = Math.atan2(e.to.y - e.from.y, e.to.x - e.from.x);
+        var headLen = 9;
+        ctx.beginPath();
+        ctx.moveTo(e.to.x, e.to.y);
+        ctx.lineTo(e.to.x - headLen * Math.cos(angle - Math.PI / 6), e.to.y - headLen * Math.sin(angle - Math.PI / 6));
+        ctx.lineTo(e.to.x - headLen * Math.cos(angle + Math.PI / 6), e.to.y - headLen * Math.sin(angle + Math.PI / 6));
+        ctx.closePath();
+        ctx.fillStyle = REL_COLORS[e.rel] || '#9ca3af';
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.restore();
+      } else {
+        drawArrow(e.from.x, e.from.y, e.to.x, e.to.y, REL_COLORS[e.rel] || '#9ca3af', alpha);
+      }
+    });
+
+    // 节点
+    this.nodes.forEach(function (n) {
+      var style = NODE_STYLE[n.type];
+      var isSelected = self.selectedNode && self.selectedNode.id === n.id;
+      var isHover = self.hoverNode && self.hoverNode.id === n.id;
+      var isCenter = isEgo && centerId === n.id;
+      var dim = (isEgo && n.id !== centerId && !connected[n.id]) ||
+        (self.selectedNode && !isSelected && !connected[n.id]);
+
+      if (isSelected || isHover || isCenter) {
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, (n.r + 8) * (isCenter ? 1.4 : 1), 0, Math.PI * 2);
+        ctx.fillStyle = isSelected ? 'rgba(22,163,74,0.14)' : 'rgba(0,0,0,0.08)';
+        ctx.fill();
+      }
+
+      ctx.globalAlpha = dim ? 0.35 : 1;
+      drawShape(n, style);
+      ctx.globalAlpha = 1;
+
+      // 复合 Flow / 子 Flow 标记
+      if (n.type === 'flow' && (n.composite || n.subflow)) {
+        ctx.save();
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = NODE_STYLE.flow.stroke;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(n.x + n.r * 1.0, n.y - n.r * 0.7, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = NODE_STYLE.flow.stroke;
+        ctx.font = 'bold 9px Inter, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(n.subflow ? '子' : '⊕', n.x + n.r * 1.0, n.y - n.r * 0.7);
+        ctx.restore();
+      }
+
+      // 在 Flow 步骤视图中显示步骤序号
+      if (isFlowEgo && n.stepLevel) {
+        ctx.save();
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#0f6e56';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(n.x - n.r * 0.9, n.y - n.r * 0.9, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#0f6e56';
+        ctx.font = 'bold 10px Inter, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(n.stepLevel), n.x - n.r * 0.9, n.y - n.r * 0.9);
+        ctx.restore();
+      }
+
+      ctx.font = (isCenter || isSelected ? 'bold ' : '') + '12px Inter, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.globalAlpha = dim ? 0.5 : 1;
+      ctx.fillStyle = style.label;
+      ctx.shadowColor = 'rgba(255,255,255,0.9)';
+      ctx.shadowBlur = 3;
+      ctx.fillText(n.name, n.x, n.y + n.r + 7);
+      ctx.shadowColor = 'transparent';
+      ctx.shadowBlur = 0;
+      ctx.globalAlpha = 1;
+    });
+
+    ctx.restore();
+  };
+
+  GraphView.prototype.handleNodeClick = function (node) {
+    this.selectedNode = node;
+    state.focus = node.id;
+    openDetail(node.id);
+    if (state.view === 'ego') {
+      state.egoCenter = node.id;
+      this.loadData(state.biz, 'ego', node.id, node.id);
+    } else {
+      state.view = 'ego';
+      state.egoCenter = node.id;
+      document.querySelector('input[name="net-view"][value="ego"]').checked = true;
+      this.loadData(state.biz, 'ego', node.id, node.id);
+    }
+  };
+
+  function renderGraph() {
+    if (!graphView) graphView = new GraphView('graph-container');
+    graphView.loadData(state.biz, state.view, state.egoCenter, state.focus);
+
+    var cnt = { flow: 0, page: 0, action: 0, api: 0 };
+    graphView.nodes.forEach(function (n) { cnt[n.type]++; });
+    document.getElementById('stat-flow').textContent = cnt.flow;
+    document.getElementById('stat-page').textContent = cnt.page;
+    document.getElementById('stat-action').textContent = cnt.action;
+    document.getElementById('stat-api').textContent = cnt.api;
+    document.getElementById('stat-edge').textContent = graphView.edges.length;
+    document.getElementById('net-mode-label').textContent = state.view === 'ego'
+      ? '实体中心：' + (nodeById(state.egoCenter) ? nodeById(state.egoCenter).name : '')
+      : '业务系统全景 · ' + BIZ_DATA[state.biz].name;
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function updateFilterCounts() {
+    var n = getNodes();
+    [['flow', n.flows.length], ['page', n.pages.length], ['action', n.actions.length], ['api', n.apis.length]]
+      .forEach(function (pair) {
+        var el = document.querySelector('.filter-count[data-count="' + pair[0] + '"]');
+        if (el) el.textContent = pair[1];
+      });
+  }
+
+  // ── 节点点击：进入/转移实体中心视图 + 打开详情 ──
+  function onNodeClick(id) {
+    state.focus = id;
+    openDetail(id);
+    if (state.view === 'ego') {
+      state.egoCenter = id;
+      renderGraph();
+    } else {
+      // 全景模式下点击 → 直接进入该实体为中心的 ego 视图
+      state.view = 'ego';
+      state.egoCenter = id;
+      document.querySelector('input[name="net-view"][value="ego"]').checked = true;
+      renderGraph();
+    }
+  }
+
+  function focusEntity(id) {
+    state.view = 'ego';
+    state.egoCenter = id;
+    state.focus = id;
+    document.querySelector('input[name="net-view"][value="ego"]').checked = true;
+    renderGraph();
+  }
+
+  // ── 详情面板 ──
+  var detailCurrentId = null;
+  var detailData = {
+    'f1': { name: '用户登录流程', type: 'flow', version: 'v2.1.0', flows: ['认证中心'] },
+    'f2': { name: '订单创建流程', type: 'flow', version: 'v1.3.0', flows: ['认证中心'] },
+    'f3': { name: '商品搜索流程', type: 'flow', version: 'v1.1.0', flows: ['认证中心'] },
+    'f4': { name: '短信验证码发送', type: 'flow', version: 'v2.0.0', flows: ['认证中心'] },
+    'p-login': { name: '/login', type: 'page', version: 'v1.2.0', flows: ['用户登录流程'] },
+    'p-dashboard': { name: '/dashboard', type: 'page', version: 'v1.2.0', flows: ['用户登录流程', '订单创建流程'] },
+    'p-order': { name: '/order/create', type: 'page', version: 'v1.1.0', flows: ['订单创建流程'] },
+    'p-search': { name: '/search', type: 'page', version: 'v1.1.0', flows: ['商品搜索流程'] },
+    'a-username': { name: 'input #username', type: 'action', version: 'v1.2.0', flows: ['用户登录流程'] },
+    'a-password': { name: 'input #password', type: 'action', version: 'v1.2.0', flows: ['用户登录流程'] },
+    'a-login-btn': { name: 'click #login-btn', type: 'action', version: 'v1.2.0', flows: ['用户登录流程'] },
+    'a-sms-code': { name: 'input #sms-code', type: 'action', version: 'v2.0.0', flows: ['短信验证码发送'] },
+    'a-add-item': { name: 'click #add-item', type: 'action', version: 'v1.1.0', flows: ['订单创建流程'] },
+    'a-checkout': { name: 'click #checkout', type: 'action', version: 'v1.1.0', flows: ['订单创建流程'] },
+    'a-search-input': { name: 'input #search-input', type: 'action', version: 'v1.1.0', flows: ['商品搜索流程'] },
+    'api-login': { name: 'POST /api/auth/login', type: 'api', version: 'v1.2.0', flows: ['用户登录流程', '订单创建流程'] },
+    'api-userinfo': { name: 'GET /api/user/info', type: 'api', version: 'v1.2.0', flows: ['用户登录流程'] },
+    'api-orders': { name: 'POST /api/orders', type: 'api', version: 'v1.1.0', flows: ['订单创建流程'] },
+    'api-search': { name: 'GET /api/products/search', type: 'api', version: 'v1.1.0', flows: ['商品搜索流程'] },
+    'api-sms': { name: 'POST /api/auth/sms-code', type: 'api', version: 'v2.0.0', flows: ['短信验证码发送'] }
+  };
+
+  function openDetail(id) {
+    var d = detailData[id];
+    if (!d) {
+      var n = nodeById(id);
+      if (!n) return;
+      d = { name: n.name, type: n.type, version: n.ver, flows: [BIZ_DATA[state.biz].name] };
+    }
+    detailCurrentId = id;
+    document.getElementById('detail-name').textContent = d.name;
+    document.getElementById('detail-version').textContent = d.version;
+    document.getElementById('detail-type-tags').innerHTML = '<span class="detail-tag ' + d.type + '">' + d.type.toUpperCase() + '</span>';
+    document.getElementById('detail-flows').innerHTML = (d.flows || []).map(function (f) {
+      return '<span class="detail-tag flow">' + esc(f) + '</span>';
+    }).join('') || '<span style="color:var(--muted);font-size:12px;">--</span>';
+    // 当前视图下该实体的一跳关系
+    var rels = [];
+    getEdges().forEach(function (e) {
+      if (e.from === id && relVisible(e.rel)) rels.push(e.rel + ' → ' + (nodeById(e.to) ? nodeById(e.to).name : e.to));
+      if (e.to === id && relVisible(e.rel)) rels.push((nodeById(e.from) ? nodeById(e.from).name : e.from) + ' → ' + e.rel);
+    });
+    document.getElementById('detail-rels').innerHTML = rels.length
+      ? rels.slice(0, 12).map(function (r) { return '<div style="font-size:12px;padding:2px 0;color:var(--fg);font-family:var(--font-mono);">' + esc(r) + '</div>'; }).join('')
+      : '<span style="color:var(--muted);font-size:12px;">当前筛选下无直接关系</span>';
+    document.getElementById('detail-panel').classList.add('open');
+  }
+
+  function closeDetail() {
+    document.getElementById('detail-panel').classList.remove('open');
+    document.querySelectorAll('.graph-node.selected').forEach(function (n) { n.classList.remove('selected'); });
+  }
+
+  // ── 初始化 ──
+  // 支持 URL 参数：#biz=&ego=（步骤序列已移至影响面分析，本页仅关系网络视图）
+  (function parseParams() {
+    var params = {};
+    var q = window.location.search.replace(/^\?/, '');
+    if (q) {
+      q.split('&').forEach(function (part) {
+        var kv = part.split('=');
+        if (kv.length === 2) params[decodeURIComponent(kv[0])] = decodeURIComponent(kv[1]);
+      });
+    }
+    var h = window.location.hash.replace(/^#/, '');
+    if (h) {
+      h.split('&').forEach(function (part) {
+        var kv = part.split('=');
+        if (kv.length === 2) params[decodeURIComponent(kv[0])] = decodeURIComponent(kv[1]);
+      });
+    }
+    if (params.biz && BIZ_DATA[params.biz]) state.biz = params.biz;
+    if (params.ego && nodeById(params.ego)) {
+      state.view = 'ego';
+      state.egoCenter = params.ego;
+    }
+    // 步骤序列 tab 已移除（影响面分析已内嵌步骤序列），URL 参数仅支持 biz / ego
+  })();
+  updateFilterCounts();
+  renderGraph();
+</script>
+
+</body>
+</html>

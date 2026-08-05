@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panorama · 审计日志</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+  :root {
+    --bg: #f5f5f6;
+    --surface: #ffffff;
+    --fg: #1a1d26;
+    --muted: #6b7280;
+    --border: #e2e4e9;
+    --accent: #16a34a;
+    --accent-soft: #dcfce7;
+    --success: #16a34a;
+    --success-soft: #dcfce7;
+    --warn: #d97706;
+    --warn-soft: #fef3c7;
+    --danger: #dc2626;
+    --danger-soft: #fee2e2;
+
+    --font-display: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', system-ui, sans-serif;
+    --font-body: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+
+    --sidebar-w: 240px;
+    --header-h: 56px;
+    --radius: 6px;
+    --radius-lg: 10px;
+  }
+
+  html{font-size:14px;-webkit-font-smoothing:antialiased}
+  body{font-family:var(--font-body);color:var(--fg);background:var(--bg);display:flex;min-height:100vh;line-height:1.5}
+
+  /* Sidebar */
+  .sidebar{width:var(--sidebar-w);background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:10}
+  .sidebar-brand{height:var(--header-h);display:flex;align-items:center;gap:10px;padding:0 20px;border-bottom:1px solid var(--border);font-weight:600;font-size:15px;letter-spacing:-0.01em;color:var(--fg)}
+  .sidebar-brand svg{flex-shrink:0;color:var(--accent)}
+  .sidebar-nav{flex:1;overflow-y:auto;padding:12px 0}
+  .nav-section{padding:0 16px;margin-bottom:4px}
+  .nav-section-label{font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted);padding:8px 0 4px}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:7px 12px;border-radius:var(--radius);color:var(--muted);text-decoration:none;font-size:13px;font-weight:500;transition:background .12s,color .12s;cursor:pointer}
+  .nav-item:hover{background:#f0f0f2;color:var(--fg)}
+  .nav-item.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+  .nav-item svg{width:16px;height:16px;flex-shrink:0;opacity:.7}
+  .nav-item.active svg{opacity:1}
+  .nav-badge{margin-left:auto;font-size:11px;font-weight:600;background:var(--accent-soft);color:var(--accent);padding:1px 7px;border-radius:99px}
+  .sidebar-footer{border-top:1px solid var(--border);padding:12px 16px;font-size:12px;color:var(--muted)}
+
+  /* Main */
+  .main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;min-height:100vh}
+
+  /* Header */
+  .header{height:var(--header-h);background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 28px;gap:16px;position:sticky;top:0;z-index:5}
+  .header-title{font-size:15px;font-weight:600;letter-spacing:-0.01em}
+  .header-search{margin-left:auto;display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:6px 12px;width:280px;font-size:13px;color:var(--muted)}
+  .header-search svg{width:14px;height:14px;opacity:.5}
+  .header-search kbd{margin-left:auto;font-family:var(--font-mono);font-size:11px;background:var(--surface);border:1px solid var(--border);border-radius:3px;padding:1px 5px;color:var(--muted)}
+  .header-actions{display:flex;align-items:center;gap:8px}
+  .header-btn{width:32px;height:32px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);transition:background .12s}
+  .header-btn:hover{background:var(--bg)}
+  .header-avatar{width:32px;height:32px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
+
+  /* Content */
+  .content{flex:1;padding:28px 32px 48px}
+
+  /* Filter Bar */
+  .filter-bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:24px}
+  .filter-group{display:flex;align-items:center;gap:6px}
+  .filter-label{font-size:12px;font-weight:500;color:var(--muted)}
+  .filter-select{padding:6px 10px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface);font-size:12px;color:var(--fg);font-family:var(--font-body);cursor:pointer}
+  .filter-checkbox-group{display:flex;align-items:center;gap:8px}
+  .filter-checkbox{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--fg);cursor:pointer}
+  .filter-checkbox input{width:14px;height:14px;accent-color:var(--accent)}
+  .filter-date{display:flex;align-items:center;gap:6px}
+  .filter-date input{padding:6px 10px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface);font-size:12px;color:var(--fg);font-family:var(--font-body)}
+  .filter-btn{padding:6px 14px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface);font-size:12px;font-weight:500;color:var(--muted);cursor:pointer;transition:background .12s}
+  .filter-btn:hover{background:var(--bg)}
+  .filter-btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .filter-btn.primary:hover{background:#15803d}
+
+  /* Table */
+  .table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
+  table{width:100%;border-collapse:collapse}
+  thead{background:var(--bg)}
+  th{text-align:left;padding:10px 18px;font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border)}
+  td{padding:12px 18px;font-size:13px;border-bottom:1px solid var(--border);vertical-align:middle}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:#f9f9fb}
+  .td-id{font-family:var(--font-mono);font-size:12px;color:var(--accent);font-weight:500}
+  .td-note{max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .td-time{font-size:12px;color:var(--muted);font-family:var(--font-mono)}
+  .td-operator{font-size:13px;color:var(--fg)}
+  .td-action{font-size:12px;font-weight:500;color:var(--accent);cursor:pointer;text-decoration:none}
+  .td-action:hover{text-decoration:underline}
+
+  /* Multi-select Dropdown */
+  .multi-select{position:relative;display:inline-block;min-width:180px}
+  .multi-select-btn{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface);font-size:12px;color:var(--fg);cursor:pointer;white-space:nowrap;width:100%;justify-content:space-between;transition:border-color .12s}
+  .multi-select-btn:hover,.multi-select-btn:focus{border-color:var(--accent)}
+  .ms-arrow{font-size:10px;color:var(--muted);transition:transform .15s}
+  .multi-select.open .ms-arrow{transform:rotate(180deg)}
+  .multi-select-dropdown{display:none;position:absolute;top:100%;left:0;right:0;z-index:50;margin-top:4px;padding:6px 0;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface);box-shadow:0 4px 12px rgba(0,0,0,0.1);max-height:220px;overflow-y:auto}
+  .multi-select.open .multi-select-dropdown{display:block}
+  .ms-option{display:flex;align-items:center;gap:6px;padding:6px 12px;font-size:12px;color:var(--fg);cursor:pointer;transition:background .1s}
+  .ms-option:hover{background:var(--bg)}
+  .ms-option input{width:14px;height:14px;accent-color:var(--accent);cursor:pointer}
+
+  /* Detail Modal */
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.3);z-index:100;align-items:center;justify-content:center;padding:24px}
+  .modal-overlay.open{display:flex}
+  .modal{background:var(--surface);border-radius:var(--radius-lg);width:100%;max-width:640px;max-height:80vh;display:flex;flex-direction:column;box-shadow:0 8px 32px rgba(0,0,0,.18)}
+  .modal-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border);flex-shrink:0}
+  .modal-title{font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px}
+  .modal-close{width:28px;height:28px;border-radius:var(--radius);border:none;background:none;cursor:pointer;color:var(--muted);display:flex;align-items:center;justify-content:center;transition:background .12s}
+  .modal-close:hover{background:var(--bg)}
+  .modal-body{padding:18px 20px;overflow-y:auto;flex:1}
+
+  /* Badge */
+  .badge{display:inline-flex;align-items:center;padding:2px 10px;border-radius:99px;font-size:11px;font-weight:600}
+  .badge-create{background:var(--accent-soft);color:var(--accent)}
+  .badge-update{background:#dbeafe;color:#2563eb}
+  .badge-version_change{background:var(--warn-soft);color:var(--warn)}
+  .badge-baseline_set{background:#e0e7ff;color:#4f46e5}
+  .badge-rollback{background:var(--danger-soft);color:var(--danger)}
+  .badge-normalize{background:#f3e8ff;color:#9333ea}
+  .badge-publish{background:var(--success-soft);color:var(--success)}
+
+  /* Object Type Badge */
+  .obj-type{font-size:12px;font-weight:500;color:var(--muted)}
+  .obj-id{font-family:var(--font-mono);font-size:12px;color:var(--fg)}
+
+  /* Detail Info Rows */
+  .detail-info{display:flex;flex-direction:column;gap:0}
+  .detail-info-row{display:flex;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px}
+  .detail-info-row:last-child{border-bottom:none}
+  .detail-info-label{width:80px;font-weight:500;color:var(--muted);flex-shrink:0}
+  .detail-info-value{color:var(--fg)}
+  .detail-info-value .badge{margin-left:0}
+
+  /* Detail Modal */
+  .diff-table{width:100%;border-collapse:collapse}
+  .diff-table th{text-align:left;padding:8px 12px;font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);background:var(--surface)}
+  .diff-table td{padding:8px 12px;font-size:12px;border-bottom:1px solid var(--border);vertical-align:middle}
+  .diff-table tr:last-child td{border-bottom:none}
+  .diff-field{font-weight:500;color:var(--fg)}
+  .diff-old{color:var(--danger);background:var(--danger-soft);padding:2px 6px;border-radius:3px}
+  .diff-new{color:var(--accent);background:var(--accent-soft);padding:2px 6px;border-radius:3px}
+
+  /* Pagination */
+  .pagination{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-top:1px solid var(--border);background:var(--surface);font-size:12px;color:var(--muted)}
+  .pagination-info{display:flex;align-items:center;gap:4px}
+  .pagination-pages{display:flex;align-items:center;gap:4px}
+  .page-btn{padding:4px 10px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface);font-size:12px;color:var(--fg);cursor:pointer;transition:background .12s}
+  .page-btn:hover{background:var(--bg)}
+  .page-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .page-btn:disabled{opacity:.4;cursor:not-allowed}
+
+  @media(max-width:1100px){.filter-bar{flex-direction:column;align-items:flex-start}}
+  @media(max-width:768px){.sidebar{display:none}.main{margin-left:0}.content{padding:20px 16px}.filter-bar{flex-direction:column;align-items:flex-start}}
+</style>
+</head>
+<body>
+
+<aside class="sidebar" data-od-id="sidebar">
+  <div class="sidebar-brand">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+    Panorama
+  </div>
+  <nav class="sidebar-nav">
+
+    <div class="nav-section">
+      <div class="nav-section-label">管理</div>
+      <a class="nav-item" href="business-system.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        业务系统管理
+      </a>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-label">采集</div>
+
+      <a class="nav-item" href="manual-recording.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        手动录制
+      </a>
+      <a class="nav-item" href="recording-management.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        录制管理
+        <span class="nav-badge">3</span>
+      </a>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-label">实体</div>
+      <a class="nav-item" href="entity-library.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+        实体库
+        <span class="nav-badge">128</span>
+      </a>
+      <a class="nav-item" href="change-set.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        需求变更集
+      </a>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-label">分析</div>
+      <a class="nav-item" href="relationship-graph.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        关系图谱
+      </a>
+      <a class="nav-item" href="impact-analysis.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        影响面分析
+      </a>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-label">治理</div>
+      <a class="nav-item active" href="audit-log.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        审计日志
+      </a>
+    </div>
+  </nav>
+  <div class="sidebar-footer">Panorama v1.3</div>
+</aside>
+
+<div class="main">
+  <header class="header" data-od-id="header">
+    <div class="header-title">审计日志</div>
+    <div class="header-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      搜索实体、Flow、录制…
+      <kbd>Ctrl+K</kbd>
+    </div>
+    <div class="header-actions">
+      <button class="header-btn" title="通知">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      </button>
+      <div class="header-avatar">Z</div>
+    </div>
+  </header>
+
+  <div class="content">
+    <!-- Filter Bar -->
+    <div class="filter-bar" data-od-id="filter-bar">
+      <div class="filter-group">
+        <span class="filter-label">操作人</span>
+        <select class="filter-select">
+          <option value="">全部</option>
+          <option value="张明">张明</option>
+          <option value="李薇">李薇</option>
+          <option value="陈静">陈静</option>
+          <option value="王浩">王浩</option>
+        </select>
+      </div>
+      <div class="filter-group" data-od-id="filter-obj-type">
+        <span class="filter-label">对象类型</span>
+        <div class="multi-select" data-od-id="multi-obj-type">
+          <button class="multi-select-btn" onclick="toggleMultiDropdown(this)">全部 <span class="ms-arrow">▾</span></button>
+          <div class="multi-select-dropdown">
+            <label class="ms-option"><input type="checkbox" value="实体" checked onchange="updateMultiLabel(this)"> 实体</label>
+            <label class="ms-option"><input type="checkbox" value="版本" checked onchange="updateMultiLabel(this)"> 版本</label>
+            <label class="ms-option"><input type="checkbox" value="录制实例" checked onchange="updateMultiLabel(this)"> 录制实例</label>
+            <label class="ms-option"><input type="checkbox" value="变更集" checked onchange="updateMultiLabel(this)"> 变更集</label>
+            <label class="ms-option"><input type="checkbox" value="基线" checked onchange="updateMultiLabel(this)"> 基线</label>
+          </div>
+        </div>
+      </div>
+      <div class="filter-group" data-od-id="filter-op-type">
+        <span class="filter-label">操作类型</span>
+        <div class="multi-select" data-od-id="multi-op-type">
+          <button class="multi-select-btn" onclick="toggleMultiDropdown(this)">全部 <span class="ms-arrow">▾</span></button>
+          <div class="multi-select-dropdown">
+            <label class="ms-option"><input type="checkbox" value="create" checked onchange="updateMultiLabel(this)"> create</label>
+            <label class="ms-option"><input type="checkbox" value="update" checked onchange="updateMultiLabel(this)"> update</label>
+            <label class="ms-option"><input type="checkbox" value="version_change" checked onchange="updateMultiLabel(this)"> version_change</label>
+            <label class="ms-option"><input type="checkbox" value="baseline_set" checked onchange="updateMultiLabel(this)"> baseline_set</label>
+            <label class="ms-option"><input type="checkbox" value="rollback" checked onchange="updateMultiLabel(this)"> rollback</label>
+            <label class="ms-option"><input type="checkbox" value="normalize" checked onchange="updateMultiLabel(this)"> normalize</label>
+            <label class="ms-option"><input type="checkbox" value="publish" checked onchange="updateMultiLabel(this)"> publish</label>
+          </div>
+        </div>
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">时间范围</span>
+        <div class="filter-date">
+          <input type="date" value="2026-07-01">
+          <span style="color:var(--muted)">至</span>
+          <input type="date" value="2026-07-29">
+        </div>
+      </div>
+      <div class="filter-group">
+        <button class="filter-btn" onclick="resetFilters()">重置</button>
+      </div>
+    </div>
+
+    <!-- Audit Log Table -->
+    <div class="table-wrap" data-od-id="audit-table">
+      <table>
+        <thead>
+          <tr>
+            <th>时间</th>
+            <th>操作人</th>
+            <th>操作类型</th>
+            <th>对象类型</th>
+            <th>对象ID</th>
+            <th>变更摘要</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="td-time">2026-07-29 15:42:18</td>
+            <td class="td-operator">张明</td>
+            <td><span class="badge badge-create">create</span></td>
+            <td class="obj-type">实体</td>
+            <td class="td-id">Flow-001</td>
+            <td class="td-note">创建用户登录 Flow</td>
+            <td><a class="td-action" href="javascript:void(0)" onclick="openDetailModal(0)">详情</a></td>
+          </tr>
+          <tr>
+            <td class="td-time">2026-07-29 15:38:05</td>
+            <td class="td-operator">李薇</td>
+            <td><span class="badge badge-update">update</span></td>
+            <td class="obj-type">实体</td>
+            <td class="td-id">Flow-001</td>
+            <td class="td-note">修改登录步骤顺序</td>
+            <td><a class="td-action" href="javascript:void(0)" onclick="openDetailModal(1)">详情</a></td>
+          </tr>
+          <tr>
+            <td class="td-time">2026-07-29 14:55:33</td>
+            <td class="td-operator">张明</td>
+            <td><span class="badge badge-version_change">version_change</span></td>
+            <td class="obj-type">实体</td>
+            <td class="td-id">Flow-001</td>
+            <td class="td-note">v1.1 → v1.2 新增验证码步骤</td>
+            <td><a class="td-action" href="javascript:void(0)" onclick="openDetailModal(2)">详情</a></td>
+          </tr>
+          <tr>
+            <td class="td-time">2026-07-29 14:20:10</td>
+            <td class="td-operator">陈静</td>
+            <td><span class="badge badge-baseline_set">baseline_set</span></td>
+            <td class="obj-type">实体</td>
+            <td class="td-id">Flow-001</td>
+            <td class="td-note">设为基线 v1.0</td>
+            <td><a class="td-action" href="javascript:void(0)" onclick="openDetailModal(3)">详情</a></td>
+          </tr>
+          <tr>
+            <td class="td-time">2026-07-29 13:47:22</td>
+            <td class="td-operator">王浩</td>
+            <td><span class="badge badge-publish">publish</span></td>
+            <td class="obj-type">变更集</td>
+            <td class="td-id">CS-001</td>
+            <td class="td-note">发布登录模块重构</td>
+            <td><a class="td-action" href="javascript:void(0)" onclick="openDetailModal(4)">详情</a></td>
+          </tr>
+          <tr>
+            <td class="td-time">2026-07-29 12:15:48</td>
+            <td class="td-operator">李薇</td>
+            <td><span class="badge badge-rollback">rollback</span></td>
+            <td class="obj-type">实体</td>
+            <td class="td-id">Flow-002</td>
+            <td class="td-note">回滚至 v1.0</td>
+            <td><a class="td-action" href="javascript:void(0)" onclick="openDetailModal(5)">详情</a></td>
+          </tr>
+          <tr>
+            <td class="td-time">2026-07-29 11:30:05</td>
+            <td class="td-operator">张明</td>
+            <td><span class="badge badge-create">create</span></td>
+            <td class="obj-type">录制实例</td>
+            <td class="td-id">REC-003</td>
+            <td class="td-note">新建AI录制实例</td>
+            <td><a class="td-action" href="javascript:void(0)" onclick="openDetailModal(6)">详情</a></td>
+          </tr>
+          <tr>
+            <td class="td-time">2026-07-29 11:25:33</td>
+            <td class="td-operator">陈静</td>
+            <td><span class="badge badge-normalize">normalize</span></td>
+            <td class="obj-type">录制实例</td>
+            <td class="td-id">REC-003</td>
+            <td class="td-note">触发归一化清洗</td>
+            <td><a class="td-action" href="javascript:void(0)" onclick="openDetailModal(7)">详情</a></td>
+          </tr>
+          <tr>
+            <td class="td-time">2026-07-29 10:48:12</td>
+            <td class="td-operator">王浩</td>
+            <td><span class="badge badge-update">update</span></td>
+            <td class="obj-type">版本</td>
+            <td class="td-id">Flow-003</td>
+            <td class="td-note">v2.0 → v2.1 修复支付回调参数</td>
+            <td><a class="td-action" href="javascript:void(0)" onclick="openDetailModal(8)">详情</a></td>
+          </tr>
+          <tr>
+            <td class="td-time">2026-07-29 09:14:40</td>
+            <td class="td-operator">李薇</td>
+            <td><span class="badge badge-create">create</span></td>
+            <td class="obj-type">变更集</td>
+            <td class="td-id">CS-002</td>
+            <td class="td-note">新建支付优化变更集</td>
+            <td><a class="td-action" href="javascript:void(0)" onclick="openDetailModal(9)">详情</a></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Pagination -->
+      <div class="pagination">
+        <div class="pagination-info">共 156 条记录 | 第 1/16 页</div>
+        <div class="pagination-pages">
+          <button class="page-btn" disabled>上一页</button>
+          <button class="page-btn active">1</button>
+          <button class="page-btn">2</button>
+          <button class="page-btn">3</button>
+          <button class="page-btn">…</button>
+          <button class="page-btn">16</button>
+          <button class="page-btn">下一页</button>
+        </div>
+      </div>
+    </div>
+
+    </div>
+</div>
+
+<!-- Detail Modal -->
+<div class="modal-overlay" id="detail-modal" data-od-id="detail-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="detail-modal-title">变更详情</div>
+      <button class="modal-close" onclick="closeDetailModal()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="detail-modal-body">
+      <div class="detail-info" id="detail-info">
+        <div class="detail-info-row"><span class="detail-info-label">操作人</span><span class="detail-info-value" id="detail-operator"></span></div>
+        <div class="detail-info-row"><span class="detail-info-label">操作类型</span><span class="detail-info-value" id="detail-op-type"></span></div>
+        <div class="detail-info-row"><span class="detail-info-label">对象类型</span><span class="detail-info-value" id="detail-obj-type"></span></div>
+        <div class="detail-info-row"><span class="detail-info-label">对象ID</span><span class="detail-info-value" id="detail-obj-id"></span></div>
+        <div class="detail-info-row"><span class="detail-info-label">时间</span><span class="detail-info-value" id="detail-time"></span></div>
+        <div class="detail-info-row"><span class="detail-info-label">变更摘要</span><span class="detail-info-value" id="detail-summary"></span></div>
+      </div>
+      <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border)">
+        <div style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:12px;">字段变更明细</div>
+        <table class="diff-table" id="detail-diff-table">
+          <thead>
+            <tr><th>字段名</th><th>旧值</th><th>新值</th></tr>
+          </thead>
+          <tbody id="detail-diff-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Audit Log Data ──
+const auditData = [
+  { time:'2026-07-29 15:42:18', operator:'张明', opType:'create', objType:'实体', objId:'Flow-001', summary:'创建用户登录 Flow', badge:'badge-create',
+    diffs:[{field:'步骤列表', old:'—', new:'[4步] 登录页→输入用户名→输入密码→登录'},{field:'版本', old:'—', new:'v1.0'}] },
+  { time:'2026-07-29 15:38:05', operator:'李薇', opType:'update', objType:'实体', objId:'Flow-001', summary:'修改登录步骤顺序', badge:'badge-update',
+    diffs:[{field:'步骤列表', old:'输入密码→输入用户名', new:'输入用户名→输入密码'}] },
+  { time:'2026-07-29 14:55:33', operator:'张明', opType:'version_change', objType:'实体', objId:'Flow-001', summary:'v1.1 → v1.2 新增验证码步骤', badge:'badge-version_change',
+    diffs:[{field:'步骤列表', old:'[3步]', new:'[4步] 新增验证码'},{field:'版本', old:'v1.1', new:'v1.2'},{field:'更新时间', old:'2026-07-28 16:20', new:'2026-07-29 14:55'}] },
+  { time:'2026-07-29 14:20:10', operator:'陈静', opType:'baseline_set', objType:'实体', objId:'Flow-001', summary:'设为基线 v1.0', badge:'badge-baseline_set',
+    diffs:[{field:'基线版本', old:'—', new:'v1.0'}] },
+  { time:'2026-07-29 13:47:22', operator:'王浩', opType:'publish', objType:'变更集', objId:'CS-001', summary:'发布登录模块重构', badge:'badge-publish',
+    diffs:[{field:'变更集状态', old:'待发布', new:'已发布'},{field:'基线版本', old:'v1.0', new:'v1.2'}] },
+  { time:'2026-07-29 12:15:48', operator:'李薇', opType:'rollback', objType:'实体', objId:'Flow-002', summary:'回滚至 v1.0', badge:'badge-rollback',
+    diffs:[{field:'版本', old:'v1.2', new:'v1.0'}] },
+  { time:'2026-07-29 11:30:05', operator:'张明', opType:'create', objType:'录制实例', objId:'REC-003', summary:'新建AI录制实例', badge:'badge-create',
+    diffs:[{field:'录制名称', old:'—', new:'用户登录流程 - 回归'},{field:'录制模式', old:'—', new:'AI 自动'}] },
+  { time:'2026-07-29 11:25:33', operator:'陈静', opType:'normalize', objType:'录制实例', objId:'REC-003', summary:'触发归一化清洗', badge:'badge-normalize',
+    diffs:[{field:'归一化状态', old:'未处理', new:'已清洗'},{field:'生成 Action 数', old:'0', new:'3'}] },
+  { time:'2026-07-29 10:48:12', operator:'王浩', opType:'update', objType:'版本', objId:'Flow-003', summary:'v2.0 → v2.1 修复支付回调参数', badge:'badge-update',
+    diffs:[{field:'步骤详情', old:'回调地址: /old-callback', new:'回调地址: /new-callback'},{field:'版本', old:'v2.0', new:'v2.1'}] },
+  { time:'2026-07-29 09:14:40', operator:'李薇', opType:'create', objType:'变更集', objId:'CS-002', summary:'新建支付优化变更集', badge:'badge-create',
+    diffs:[{field:'变更集名称', old:'—', new:'支付优化变更集'},{field:'关联 Flow', old:'—', new:'支付回调流程'}] }
+];
+
+// ── Multi-select Dropdown ──
+function toggleMultiDropdown(btn) {
+  var container = btn.closest('.multi-select');
+  container.classList.toggle('open');
+}
+
+function updateMultiLabel(cb) {
+  var container = cb.closest('.multi-select');
+  var checks = container.querySelectorAll('input[type=checkbox]:checked');
+  var all = container.querySelectorAll('input[type=checkbox]');
+  var btn = container.querySelector('.multi-select-btn');
+  if (checks.length === all.length) {
+    btn.childNodes[0].textContent = '全部';
+  } else if (checks.length === 0) {
+    btn.childNodes[0].textContent = '无';
+  } else {
+    btn.childNodes[0].textContent = '已选 ' + checks.length + ' 项';
+  }
+}
+
+function resetFilters() {
+  document.querySelectorAll('.multi-select-dropdown input[type=checkbox]').forEach(function(cb) {
+    cb.checked = true;
+    updateMultiLabel(cb);
+  });
+}
+
+// ── Detail Modal ──
+function openDetailModal(idx) {
+  var d = auditData[idx];
+  if (!d) return;
+  document.getElementById('detail-modal-title').textContent = '变更详情 — ' + d.objId;
+  document.getElementById('detail-operator').textContent = d.operator;
+  document.getElementById('detail-op-type').innerHTML = '<span class="badge ' + d.badge + '">' + d.opType + '</span>';
+  document.getElementById('detail-obj-type').textContent = d.objType;
+  document.getElementById('detail-obj-id').textContent = d.objId;
+  document.getElementById('detail-time').textContent = d.time;
+  document.getElementById('detail-summary').textContent = d.summary;
+
+  var tbody = document.getElementById('detail-diff-body');
+  tbody.innerHTML = '';
+  d.diffs.forEach(function(diff) {
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td class="diff-field">' + diff.field + '</td>' +
+      '<td><span class="diff-old">' + diff.old + '</span></td>' +
+      '<td><span class="diff-new">' + diff.new + '</span></td>';
+    tbody.appendChild(tr);
+  });
+
+  document.getElementById('detail-modal').classList.add('open');
+}
+
+function closeDetailModal() {
+  document.getElementById('detail-modal').classList.remove('open');
+}
+
+// ── Close modal on backdrop click ──
+document.getElementById('detail-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeDetailModal();
+});
+
+// ── Close multi-select dropdown on outside click ──
+document.addEventListener('click', function(e) {
+  if (!e.target.closest('.multi-select')) {
+    document.querySelectorAll('.multi-select.open').forEach(function(el) {
+      el.classList.remove('open');
+    });
+  }
+});
+</script>
+</body>
+</html>

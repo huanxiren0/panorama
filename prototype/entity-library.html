@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>实体库 - Panorama</title>
+<style>
+  :root {
+    --bg: #f5f5f6;
+    --surface: #ffffff;
+    --fg: #1a1d26;
+    --muted: #6b7280;
+    --border: #e2e4e9;
+    --accent: #16a34a;
+    --accent-soft: #dcfce7;
+    --success: #16a34a;
+    --success-soft: #dcfce7;
+    --warn: #d97706;
+    --warn-soft: #fef3c7;
+    --danger: #dc2626;
+    --danger-soft: #fee2e2;
+    --blue: #2563eb;
+    --blue-soft: #dbeafe;
+    --purple: #9333ea;
+    --purple-soft: #f3e8ff;
+    --font-display: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', system-ui, sans-serif;
+    --font-body: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+    --sidebar-width: 240px;
+    --header-height: 56px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: var(--font-body); background: var(--bg); color: var(--fg); font-size: 14px; line-height: 1.5; }
+
+  /* Sidebar */
+  .sidebar { position: fixed; left: 0; top: 0; bottom: 0; width: var(--sidebar-width); background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; z-index: 100; }
+  .sidebar-brand { height: var(--header-height); display: flex; align-items: center; padding: 0 20px; border-bottom: 1px solid var(--border); gap: 10px; }
+  .sidebar-brand svg { width: 24px; height: 24px; color: var(--accent); }
+  .sidebar-brand span { font-family: var(--font-display); font-weight: 600; font-size: 16px; color: var(--fg); }
+  .sidebar-nav { flex: 1; overflow-y: auto; padding: 12px 0; }
+  .nav-group { margin-bottom: 8px; }
+  .nav-group-label { padding: 8px 20px 4px; font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .nav-item { display: flex; align-items: center; padding: 8px 20px; color: var(--muted); text-decoration: none; font-size: 13px; cursor: pointer; transition: background 0.15s, color 0.15s; gap: 10px; position: relative; }
+  .nav-item:hover { background: var(--bg); color: var(--fg); }
+  .nav-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 500; }
+  .nav-item.active::before { content: ''; position: absolute; left: 0; top: 4px; bottom: 4px; width: 3px; background: var(--accent); border-radius: 0 2px 2px 0; }
+  .nav-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+  .nav-badge { margin-left: auto; background: var(--accent); color: #fff; font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 10px; min-width: 20px; text-align: center; }
+  .sidebar-footer { padding: 16px 20px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); }
+
+  /* Main */
+  .main { margin-left: var(--sidebar-width); min-height: 100vh; }
+  .header { position: sticky; top: 0; height: var(--header-height); background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 32px; z-index: 50; }
+  .header-title { font-family: var(--font-display); font-size: 18px; font-weight: 600; color: var(--fg); }
+  .header-back { display: none; align-items: center; gap: 8px; margin-right: 16px; cursor: pointer; color: var(--muted); font-size: 13px; }
+  .header-back svg { width: 16px; height: 16px; }
+  .header-back:hover { color: var(--fg); }
+  .content { padding: 28px 32px; }
+
+  /* Buttons */
+  .btn { height: 36px; padding: 0 16px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; font-family: var(--font-body); font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: background 0.15s, border-color 0.15s, color 0.15s; background: var(--surface); color: var(--fg); }
+  .btn:hover { background: var(--bg); }
+  .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-primary:hover { background: #15803d; border-color: #15803d; }
+  .btn svg { width: 14px; height: 14px; }
+  .btn-sm { height: 30px; padding: 0 10px; font-size: 12px; }
+
+  /* Search & Filters */
+  .toolbar { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; }
+  .search-box { position: relative; flex: 1; min-width: 200px; max-width: 400px; }
+  .search-box svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--muted); }
+  .search-box input { width: 100%; height: 36px; padding: 0 12px 0 36px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; font-family: var(--font-body); background: var(--surface); color: var(--fg); outline: none; transition: border-color 0.15s; }
+  .search-box input:focus { border-color: var(--accent); }
+  .search-box input::placeholder { color: var(--muted); }
+  .filter-select { height: 36px; padding: 0 32px 0 12px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; font-family: var(--font-body); background: var(--surface); color: var(--fg); outline: none; cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; transition: border-color 0.15s; }
+  .filter-select:focus { border-color: var(--accent); }
+
+  /* Table */
+  .table-wrapper { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .table { width: 100%; border-collapse: collapse; }
+  .table th { text-align: left; padding: 12px 16px; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--bg); border-bottom: 1px solid var(--border); white-space: nowrap; }
+  .table td { padding: 12px 16px; font-size: 13px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  .table tr:last-child td { border-bottom: none; }
+  .table tr:hover td { background: #fafafa; }
+  .flow-name { font-weight: 500; color: var(--fg); cursor: pointer; }
+  .flow-name:hover { color: var(--accent); }
+  .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 500; white-space: nowrap; }
+  .badge-success { background: var(--success-soft); color: var(--success); }
+  .badge-warn { background: var(--warn-soft); color: var(--warn); }
+  .badge-info { background: #eff6ff; color: #2563eb; }
+  .version-tag { font-family: var(--font-mono); font-size: 12px; font-weight: 600; padding: 2px 6px; border-radius: 4px; background: var(--bg); color: var(--fg); }
+  .version-tag.current { background: var(--accent-soft); color: var(--accent); }
+  .version-tag.baseline { background: #eff6ff; color: #2563eb; }
+  .actions-cell { display: flex; gap: 4px; }
+  .icon-btn { width: 28px; height: 28px; border: none; background: transparent; border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; color: var(--muted); transition: background 0.15s, color 0.15s; }
+  .icon-btn:hover { background: var(--bg); color: var(--fg); }
+  .icon-btn svg { width: 14px; height: 14px; }
+
+  /* Detail View */
+  .view { display: none; }
+  .view.active { display: block; }
+  .detail-layout { display: flex; gap: 0; min-height: calc(100vh - var(--header-height)); }
+  .detail-main { flex: 1; overflow-y: auto; padding: 28px 32px; }
+  .detail-sidebar { width: 380px; border-left: 1px solid var(--border); background: var(--surface); overflow-y: auto; flex-shrink: 0; display: none; }
+  .detail-sidebar.open { display: block; }
+
+  /* Tree */
+  .tree { font-size: 13px; }
+  .tree-node { display: flex; align-items: center; padding: 8px 12px; gap: 8px; border-radius: 6px; cursor: pointer; transition: background 0.12s; }
+  .tree-node:hover { background: var(--bg); }
+  .tree-node.selected { background: var(--accent-soft); }
+  .tree-node-icon { width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .tree-node-icon svg { width: 14px; height: 14px; }
+  .tree-node-icon.page { background: var(--blue-soft); color: var(--blue); }
+  .tree-node-icon.action { background: var(--accent-soft); color: var(--accent); }
+  .tree-node-icon.api { background: var(--purple-soft); color: var(--purple); }
+  .tree-node-info { flex: 1; min-width: 0; }
+  .tree-node-label { font-weight: 500; }
+  .tree-node-path { color: var(--muted); font-family: var(--font-mono); font-size: 12px; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tree-children { padding-left: 20px; border-left: 1px solid var(--border); margin-left: 26px; }
+  .tree-section { margin-bottom: 16px; }
+  .tree-section-title { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; padding: 0 12px; }
+
+  /* Node Detail Panel */
+  .node-detail { padding: 24px; }
+  .node-detail-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+  .node-detail-icon { width: 40px; height: 40px; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+  .node-detail-icon svg { width: 20px; height: 20px; }
+  .node-detail-icon.page { background: var(--blue-soft); color: var(--blue); }
+  .node-detail-icon.action { background: var(--accent-soft); color: var(--accent); }
+  .node-detail-icon.api { background: var(--purple-soft); color: var(--purple); }
+  .node-detail-title { font-size: 16px; font-weight: 600; }
+  .node-detail-type { font-size: 12px; color: var(--muted); }
+  .detail-section { margin-bottom: 20px; }
+  .detail-section-title { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; }
+  .detail-field { margin-bottom: 12px; }
+  .detail-field-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .detail-field-value { font-size: 13px; font-family: var(--font-mono); background: var(--bg); padding: 8px 12px; border-radius: 6px; word-break: break-all; }
+  .impact-list { list-style: none; }
+  .impact-list li { padding: 6px 0; font-size: 13px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--border); }
+  .impact-list li:last-child { border-bottom: none; }
+  .impact-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .impact-dot.high { background: var(--danger); }
+  .impact-dot.medium { background: var(--warn); }
+  .impact-dot.low { background: var(--success); }
+  .detail-actions { display: flex; gap: 8px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
+
+  /* Version Compare */
+  .version-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+  .version-bar-label { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .version-bar select { height: 30px; padding: 0 28px 0 8px; border: 1px solid var(--border); border-radius: 4px; font-size: 12px; font-family: var(--font-mono); background: var(--surface); color: var(--fg); appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 6px center; }
+  .version-bar .vs { color: var(--muted); font-size: 12px; }
+
+  /* Diff Overlay */
+  .diff-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.3); z-index: 200; align-items: center; justify-content: center; }
+  .diff-overlay.visible { display: flex; }
+  .diff-panel { background: var(--surface); border-radius: 8px; width: 900px; max-height: 80vh; display: flex; flex-direction: column; box-shadow: 0 20px 60px rgba(0,0,0,0.15); }
+  .diff-panel-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--border); }
+  .diff-panel-body { display: flex; flex: 1; overflow: hidden; }
+  .diff-col { flex: 1; padding: 16px; overflow-y: auto; font-family: var(--font-mono); font-size: 13px; }
+  .diff-col:first-child { border-right: 1px solid var(--border); }
+  .diff-col-title { font-family: var(--font-body); font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .diff-line { padding: 3px 6px; border-radius: 3px; margin-bottom: 2px; }
+  .diff-line.added { background: var(--success-soft); color: var(--success); }
+  .diff-line.removed { background: var(--danger-soft); color: var(--danger); }
+  .diff-line.changed { background: var(--warn-soft); color: var(--warn); }
+  .diff-line.normal { color: var(--fg); }
+
+  /* Edit Dialog */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.3); z-index: 200; align-items: center; justify-content: center; }
+  .modal-overlay.visible { display: flex; }
+  .modal { background: var(--surface); border-radius: 8px; width: 480px; box-shadow: 0 20px 60px rgba(0,0,0,0.15); }
+  .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--border); }
+  .modal-header h3 { font-size: 15px; font-weight: 600; }
+  .modal-body { padding: 20px; }
+  .modal-footer { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--border); }
+  .form-group { margin-bottom: 16px; }
+  .form-label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px; }
+  .form-input { width: 100%; height: 36px; padding: 0 12px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; font-family: var(--font-body); outline: none; transition: border-color 0.15s; }
+  .form-input:focus { border-color: var(--accent); }
+  .form-textarea { width: 100%; min-height: 80px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; font-family: var(--font-body); outline: none; resize: vertical; transition: border-color 0.15s; }
+  .form-textarea:focus { border-color: var(--accent); }
+
+  /* Change Set List */
+  .cs-list { list-style: none; max-height: 240px; overflow-y: auto; }
+  .cs-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 6px; margin-bottom: 6px; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+  .cs-item:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .cs-item.selected { border-color: var(--accent); background: var(--accent-soft); }
+  .cs-item-info { flex: 1; min-width: 0; }
+  .cs-item-name { font-weight: 500; font-size: 13px; }
+  .cs-item-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .cs-item-badge { font-size: 11px; padding: 2px 6px; border-radius: 4px; background: var(--bg); color: var(--muted); white-space: nowrap; }
+  .cs-empty { text-align: center; padding: 24px 16px; color: var(--muted); font-size: 13px; }
+  .cs-empty-icon { width: 40px; height: 40px; border-radius: 8px; background: var(--bg); display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; }
+  .cs-empty-icon svg { width: 20px; height: 20px; color: var(--muted); }
+  .cs-preview { margin-top: 12px; padding: 10px 12px; background: var(--bg); border-radius: 6px; font-size: 12px; }
+  .cs-preview-title { font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; font-size: 11px; }
+  .cs-preview-item { display: flex; align-items: center; gap: 6px; padding: 3px 0; }
+  .cs-preview-dot { width: 5px; height: 5px; border-radius: 50%; }
+  .cs-preview-dot.entity { background: var(--accent); }
+  .cs-preview-dot.flow { background: var(--blue); }
+
+  /* Bind flow step */
+  .bf-flow-list { list-style: none; }
+  .bf-flow-item { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--border); border-radius: 6px; margin-bottom: 8px; transition: border-color 0.15s; }
+  .bf-flow-item:hover { border-color: var(--accent); }
+  .bf-flow-info { flex: 1; min-width: 0; }
+  .bf-flow-name { font-weight: 500; font-size: 13px; }
+  .bf-flow-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .bf-flow-version { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+  .bf-flow-version select { height: 28px; padding: 0 24px 0 6px; border: 1px solid var(--border); border-radius: 4px; font-size: 12px; font-family: var(--font-mono); background: var(--surface); appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 6px center; cursor: pointer; }
+  .bf-warn { background: var(--warn-soft); color: var(--warn); font-size: 12px; padding: 8px 12px; border-radius: 6px; margin-bottom: 8px; display: none; }
+  .bf-warn.show { display: flex; align-items: center; gap: 6px; }
+
+  /* Save business modal styles */
+  .select-list { list-style: none; max-height: 280px; overflow-y: auto; }
+  .select-item { padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; margin-bottom: 6px; cursor: pointer; transition: background 0.15s, border-color 0.15s; }
+  .select-item:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .select-check { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  .select-check input { width: 14px; height: 14px; accent-color: var(--accent); cursor: pointer; }
+  .select-icon { width: 22px; height: 22px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; flex-shrink: 0; }
+  .select-icon.page { background: var(--blue-soft); color: var(--blue); }
+  .select-icon.action { background: var(--accent-soft); color: var(--accent); }
+  .select-icon.api { background: var(--purple-soft); color: var(--purple); }
+  .select-name { font-size: 13px; flex: 1; }
+  .select-type { font-size: 11px; color: var(--muted); }
+  .step-label { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .step-hint { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+  .step-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+  .preview-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .preview-table th { font-size: 11px; font-weight: 600; color: var(--muted); text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+  .preview-table td { padding: 8px; border-bottom: 1px solid var(--border); }
+  .preview-num { color: var(--muted); font-size: 12px; width: 32px; }
+  .btn-save-primary { height: 36px; padding: 0 16px; background: var(--accent); color: #fff; border: none; border-radius: 6px; font-size: 13px; font-family: var(--font-body); font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .btn-save-primary:hover { background: #15803d; }
+  .btn-save-primary svg { width: 14px; height: 14px; }
+  .btn-save-secondary { height: 36px; padding: 0 16px; background: var(--surface); color: var(--fg); border: 1px solid var(--border); border-radius: 6px; font-size: 13px; font-family: var(--font-body); font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .btn-save-secondary:hover { background: var(--bg); }
+  .btn-save-secondary svg { width: 14px; height: 14px; }
+  .confirm-msg { font-size: 14px; line-height: 1.6; margin: 8px 0; }
+
+  /* Save business modal */
+  .select-list { list-style: none; max-height: 280px; overflow-y: auto; }
+  .select-item { padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; margin-bottom: 6px; cursor: pointer; transition: background 0.15s, border-color 0.15s; }
+  .select-item:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .select-check { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  .select-check input { width: 14px; height: 14px; accent-color: var(--accent); cursor: pointer; }
+  .select-icon { width: 22px; height: 22px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; flex-shrink: 0; }
+  .select-icon.page { background: var(--blue-soft); color: var(--blue); }
+  .select-icon.action { background: var(--accent-soft); color: var(--accent); }
+  .select-icon.api { background: var(--purple-soft); color: var(--purple); }
+  .select-name { font-size: 13px; flex: 1; }
+  .select-type { font-size: 11px; color: var(--muted); }
+  .step-label { font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+  .step-hint { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+  .step-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+  .preview-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .preview-table th { font-size: 11px; font-weight: 600; color: var(--muted); text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+  .preview-table td { padding: 8px; border-bottom: 1px solid var(--border); }
+  .preview-num { color: var(--muted); font-size: 12px; width: 32px; }
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+    </svg>
+    <span>Panorama</span>
+  </div>
+  <nav class="sidebar-nav">
+
+    <div class="nav-group">
+      <div class="nav-group-label">管理</div>
+      <a class="nav-item" href="business-system.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        业务系统管理
+      </a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-label">采集</div>
+
+      <a class="nav-item" href="manual-recording.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        手动录制
+      </a>
+      <a class="nav-item" href="recording-management.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        录制管理
+        <span class="nav-badge">3</span>
+      </a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-label">实体</div>
+      <a class="nav-item active" href="entity-library.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+        实体库
+        <span class="nav-badge">128</span>
+      </a>
+      <a class="nav-item" href="change-set.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        需求变更集
+      </a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-label">分析</div>
+      <a class="nav-item" href="relationship-graph.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        关系图谱
+      </a>
+      <a class="nav-item" href="impact-analysis.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        影响面分析
+      </a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-label">治理</div>
+      <a class="nav-item" href="audit-log.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        审计日志
+      </a>
+    </div>
+  </nav>
+  <div class="sidebar-footer">Panorama v1.3</div>
+</aside>
+
+<!-- Main -->
+<div class="main">
+  <header class="header">
+    <div class="header-back" id="backBtn" onclick="showList()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+      返回列表
+    </div>
+    <h1 class="header-title" id="headerTitle">实体库</h1>
+  </header>
+
+  <!-- ====== LIST VIEW ====== -->
+  <div class="view active" id="listView">
+    <div class="content">
+      <div class="toolbar">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" placeholder="搜索 Flow 名称..." id="searchInput">
+        </div>
+        <select class="filter-select" id="filterBusiness">
+          <option value="">业务系统</option>
+          <option value="基金交易系统">基金交易系统</option>
+          <option value="电商订单系统">电商订单系统</option>
+          <option value="客户关系管理系统">客户关系管理系统</option>
+          <option value="支付网关系统">支付网关系统</option>
+          <option value="用户权限中心">用户权限中心</option>
+          <option value="风控系统">风控系统</option>
+        </select>
+        <select class="filter-select" id="filterStatus">
+          <option value="">状态</option>
+          <option value="正常">正常</option>
+          <option value="需更新">需更新</option>
+        </select>
+      </div>
+
+      <div class="table-wrapper">
+        <table class="table">
+          <thead>
+            <tr>
+              <th style="width: 30%;">Flow 名称</th>
+              <th style="width: 14%;">业务</th>
+              <th style="width: 12%;">版本</th>
+              <th style="width: 12%;">基线</th>
+              <th style="width: 10%;">状态</th>
+              <th style="width: 12%;">节点数</th>
+              <th style="width: 10%;">操作</th>
+            </tr>
+          </thead>
+          <tbody id="flowTableBody">
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== DETAIL VIEW ====== -->
+  <div class="view" id="detailView">
+    <div class="detail-layout">
+      <div class="detail-main">
+        <div class="version-bar">
+          <span class="version-bar-label">版本对比</span>
+          <select id="versionFrom"></select>
+          <span class="vs">vs</span>
+          <select id="versionTo"></select>
+          <button class="btn btn-sm" onclick="openDiff()">查看差异</button>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+          <h2 style="font-size:16px;font-weight:600;" id="detailFlowName"></h2>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-sm" onclick="openModifyFlowDialog()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              修改
+            </button>
+          </div>
+        </div>
+
+        <div class="tree" id="detailTree"></div>
+      </div>
+
+      <div class="detail-sidebar" id="nodeDetailPanel">
+        <div class="node-detail" id="nodeDetailContent"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Diff Overlay -->
+<div class="diff-overlay" id="diffOverlay">
+  <div class="diff-panel">
+    <div class="diff-panel-header">
+      <h3 class="panel-title" id="diffTitle">版本对比</h3>
+      <button class="icon-btn" onclick="closeDiff()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="diff-panel-body">
+      <div class="diff-col">
+        <div class="diff-col-title" id="diffLeftTitle">v1.1 (基线)</div>
+        <div id="diffLeftContent"></div>
+      </div>
+      <div class="diff-col">
+        <div class="diff-col-title" id="diffRightTitle">v1.2 (当前)</div>
+        <div id="diffRightContent"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modify Dialog -->
+<div class="modal-overlay" id="modifyOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>修改信息</h3>
+      <button class="icon-btn" onclick="closeModifyDialog()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">名称</label>
+        <input type="text" class="form-input" id="modifyName">
+      </div>
+      <div class="form-group">
+        <label class="form-label">修改备注</label>
+        <textarea class="form-textarea" id="modifyNote" placeholder="请输入修改原因或备注..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModifyDialog()">取消</button>
+      <button class="btn btn-primary" onclick="saveModify()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modify Flow: 先选择变更集（强口径，见 schema §5.4） -->
+<div class="modal-overlay" id="modifyCsOverlay">
+  <div class="modal" style="width:520px;">
+    <div class="modal-header">
+      <h3>修改 Flow · 选择变更集</h3>
+      <button class="icon-btn" onclick="closeModifyCs()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="modifyCsBody"></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModifyCs()">取消</button>
+      <button class="btn btn-primary" id="modifyCsConfirm" onclick="confirmModifyCs()">下一步</button>
+    </div>
+  </div>
+</div>
+
+<!-- Create Change Dialog: Step 1 - Select CS -->
+<div class="modal-overlay" id="createChangeOverlay">
+  <div class="modal" style="width:520px;">
+    <div class="modal-header">
+      <h3 id="createChangeTitle">选择变更集</h3>
+      <button class="icon-btn" onclick="closeCreateChange()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="createChangeBody"></div>
+    <div class="modal-footer" id="createChangeFooter">
+      <button class="btn" onclick="closeCreateChange()">取消</button>
+      <button class="btn btn-primary" id="createChangeConfirm" onclick="confirmCreateChange()">确认添加</button>
+    </div>
+  </div>
+</div>
+
+<!-- Create Change Dialog: Step 2 - Bind Flows with target version -->
+<div class="modal-overlay" id="bindFlowOverlay">
+  <div class="modal" style="width:600px;">
+    <div class="modal-header">
+      <h3>绑定 Flow</h3>
+      <button class="icon-btn" onclick="closeBindFlow()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="bindFlowBody"></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeBindFlow()">取消</button>
+      <button class="btn btn-primary" onclick="confirmBindFlows()">确认绑定</button>
+    </div>
+  </div>
+</div>
+
+<!-- Save Business Modal (from recording-management) -->
+<div class="modal-overlay" id="saveBizOverlay">
+  <div class="modal" style="width:560px;">
+    <div class="modal-header">
+      <h3>保存业务</h3>
+      <button class="icon-btn" onclick="closeSaveBiz()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="saveBizBody"></div>
+    <div class="modal-footer" id="saveBizFooter"></div>
+  </div>
+</div>
+
+<!-- New Business Modal -->
+<div class="modal-overlay" id="newBizOverlay">
+  <div class="modal" style="width:420px;">
+    <div class="modal-header">
+      <h3>新增业务</h3>
+      <button class="icon-btn" onclick="closeNewBiz()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">业务名称</label>
+        <input type="text" class="form-input" id="newBizName" placeholder="请输入业务名称">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeNewBiz()">取消</button>
+      <button class="btn btn-primary" onclick="confirmNewBiz()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- Override Business Modal -->
+<div class="modal-overlay" id="overrideBizOverlay">
+  <div class="modal" style="width:420px;">
+    <div class="modal-header">
+      <h3>覆盖已有业务</h3>
+      <button class="icon-btn" onclick="closeOverrideBiz()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">选择目标业务</label>
+        <select class="form-input" id="overrideBizSelect">
+          <option value="">请选择要覆盖的业务...</option>
+          <option value="login">用户登录流程</option>
+          <option value="order">订单创建流程</option>
+          <option value="search">商品搜索流程</option>
+          <option value="export">数据导出流程</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeOverrideBiz()">取消</button>
+      <button class="btn btn-primary" onclick="confirmOverrideBiz()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Modal -->
+<div class="modal-overlay" id="confirmOverlay">
+  <div class="modal" style="width:400px;">
+    <div class="modal-header">
+      <h3>确认操作</h3>
+      <button class="icon-btn" onclick="closeConfirm()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div id="confirmMsg" style="font-size:13px;color:var(--fg);padding:8px 0;"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeConfirm()">取消</button>
+      <button class="btn btn-primary" id="confirmOkBtn" onclick="doConfirm()">确认</button>
+    </div>
+  </div>
+</div>
+
+<script src="shared/flow-step-editor.js"></script>
+<script src="shared/arrange-editor.js"></script>
+<script>
+// ── Data ──
+const flowsData = [
+  {
+    name: '用户登录', business: '基金交易系统', version: 'v1.2', baseline: 'v1.0', status: '正常',
+    versions: ['v1.0','v1.1','v1.2'],
+    tree: [
+      { type:'page', label:'Page', path:'/login', children:[
+        { type:'action', label:'Action', path:'click #login-btn' },
+        { type:'action', label:'Action', path:'input #username' },
+        { type:'action', label:'Action', path:'input #password' },
+        { type:'api', label:'Api', path:'POST /api/auth/login' }
+      ]},
+      { type:'page', label:'Page', path:'/dashboard', children:[] }
+    ],
+    impacts: [
+      { name:'订单创建', level:'medium', reason:'依赖登录态' },
+      { name:'支付回调', level:'low', reason:'Token 刷新' },
+      { name:'权限配置', level:'high', reason:'核心认证链路' }
+    ]
+  },
+  {
+    name: '订单创建', business: '电商订单系统', version: 'v1.2', baseline: 'v1.0', status: '正常',
+    versions: ['v1.0','v1.1','v1.2'],
+    tree: [
+      { type:'page', label:'Page', path:'/order/create', children:[
+        { type:'action', label:'Action', path:'click #add-item' },
+        { type:'action', label:'Action', path:'input #quantity' },
+        { type:'api', label:'Api', path:'POST /api/orders' }
+      ]}
+    ],
+    impacts: [
+      { name:'用户登录', level:'medium', reason:'前置流程' },
+      { name:'支付回调', level:'high', reason:'订单状态联动' }
+    ]
+  },
+  {
+    name: '商品搜索', business: '电商订单系统', version: 'v1.1', baseline: 'v1.0', status: '需更新',
+    versions: ['v1.0','v1.1'],
+    tree: [
+      { type:'page', label:'Page', path:'/search', children:[
+        { type:'action', label:'Action', path:'input #search-input' },
+        { type:'action', label:'Action', path:'click #search-btn' },
+        { type:'api', label:'Api', path:'GET /api/products/search' }
+      ]}
+    ],
+    impacts: [
+      { name:'数据导出', level:'low', reason:'搜索结果导出' }
+    ]
+  },
+  {
+    name: '数据导出', business: '客户关系管理系统', version: 'v1.2', baseline: 'v1.0', status: '正常',
+    versions: ['v1.0','v1.1','v1.2'],
+    tree: [
+      { type:'page', label:'Page', path:'/export', children:[
+        { type:'action', label:'Action', path:'click #export-btn' },
+        { type:'api', label:'Api', path:'GET /api/export' }
+      ]}
+    ],
+    impacts: [
+      { name:'商品搜索', level:'low', reason:'数据来源' }
+    ]
+  },
+  {
+    name: '权限配置', business: '用户权限中心', version: 'v1.2', baseline: 'v1.1', status: '正常',
+    versions: ['v1.0','v1.1','v1.2'],
+    tree: [
+      { type:'page', label:'Page', path:'/settings/permissions', children:[
+        { type:'action', label:'Action', path:'click #role-select' },
+        { type:'action', label:'Action', path:'toggle #perm-switch' },
+        { type:'api', label:'Api', path:'PUT /api/permissions' }
+      ]}
+    ],
+    impacts: [
+      { name:'用户登录', level:'high', reason:'权限校验' },
+      { name:'订单创建', level:'medium', reason:'操作权限' }
+    ]
+  },
+  {
+    name: '支付回调', business: '支付网关系统', version: 'v1.2', baseline: 'v1.0', status: '需更新',
+    versions: ['v1.0','v1.2'],
+    tree: [
+      { type:'page', label:'Page', path:'/payment/callback', children:[
+        { type:'api', label:'Api', path:'POST /api/payment/notify' },
+        { type:'action', label:'Action', path:'click #confirm-btn' }
+      ]}
+    ],
+    impacts: [
+      { name:'订单创建', level:'high', reason:'订单状态更新' },
+      { name:'用户登录', level:'low', reason:'支付后跳转' }
+    ]
+  }
+];
+
+let currentFlow = null;
+let selectedNode = null;
+let createChangeTarget = null; // null = flow-level, {type,pi,ci,data} = node-level
+let selectedCsIdx = -1;
+
+// Mock change sets data
+const changeSetsData = [
+  { name: '用户模块优化 v2', creator: '张明', time: '2026-07-28', entities: ['Page /login', 'Action click #login-btn'], flows: ['用户登录'] },
+  { name: '支付流程重构', creator: '李薇', time: '2026-07-25', entities: ['Api POST /api/payment/notify'], flows: ['支付回调'] }
+];
+
+// ── Render List ──
+function renderList() {
+  const tbody = document.getElementById('flowTableBody');
+  const search = document.getElementById('searchInput').value;
+  const biz = document.getElementById('filterBusiness').value;
+  const status = document.getElementById('filterStatus').value;
+  let html = '';
+  flowsData.forEach((f, i) => {
+    if (search && !f.name.includes(search)) return;
+    if (biz && f.business !== biz) return;
+    if (status && f.status !== status) return;
+    const nodeCount = f.tree.reduce((sum, n) => sum + 1 + (n.children ? n.children.length : 0), 0);
+    html += `<tr>
+      <td><span class="flow-name" onclick="showDetail(${i})">${f.name}</span></td>
+      <td><span class="badge badge-info">${f.business}</span></td>
+      <td><span class="version-tag">${f.version}</span></td>
+      <td><span class="version-tag baseline">${f.baseline}</span></td>
+      <td><span class="badge ${f.status==='正常'?'badge-success':'badge-warn'}">${f.status}</span></td>
+      <td>${nodeCount}</td>
+      <td><div class="actions-cell">
+        <button class="icon-btn" title="详情" onclick="showDetail(${i})">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div></td>
+    </tr>`;
+  });
+  tbody.innerHTML = html;
+}
+
+// ── Show Detail ──
+function showDetail(idx) {
+  currentFlow = flowsData[idx];
+  selectedNode = null;
+  document.getElementById('listView').classList.remove('active');
+  document.getElementById('detailView').classList.add('active');
+  document.getElementById('backBtn').style.display = 'flex';
+  document.getElementById('headerTitle').textContent = '实体库 / ' + currentFlow.name;
+  document.getElementById('detailFlowName').textContent = currentFlow.name;
+  document.getElementById('nodeDetailPanel').classList.remove('open');
+
+  // Populate version selects
+  const fromSel = document.getElementById('versionFrom');
+  const toSel = document.getElementById('versionTo');
+  fromSel.innerHTML = currentFlow.versions.map(v => `<option value="${v}">${v}</option>`).join('');
+  toSel.innerHTML = currentFlow.versions.map(v => `<option value="${v}">${v}</option>`).join('');
+  if (currentFlow.versions.length >= 2) {
+    fromSel.value = currentFlow.versions[currentFlow.versions.length - 2];
+    toSel.value = currentFlow.versions[currentFlow.versions.length - 1];
+  }
+
+  renderTree();
+}
+
+function showList() {
+  document.getElementById('listView').classList.add('active');
+  document.getElementById('detailView').classList.remove('active');
+  document.getElementById('backBtn').style.display = 'none';
+  document.getElementById('headerTitle').textContent = '实体库';
+  document.getElementById('nodeDetailPanel').classList.remove('open');
+}
+
+// ── Render Tree ──
+function renderTree() {
+  const container = document.getElementById('detailTree');
+  let html = '';
+  currentFlow.tree.forEach((page, pi) => {
+    html += `<div class="tree-section">
+      <div class="tree-node" onclick="selectNode('page',${pi},event)">
+        <div class="tree-node-icon page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/></svg></div>
+        <div class="tree-node-info"><span class="tree-node-label">${page.label}</span><span class="tree-node-path">${page.path}</span></div>
+      </div>`;
+    if (page.children && page.children.length) {
+      html += '<div class="tree-children">';
+      page.children.forEach((child, ci) => {
+        const iconClass = child.type === 'api' ? 'api' : 'action';
+        const svgIcon = child.type === 'api'
+          ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>'
+          : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>';
+        html += `<div class="tree-node" onclick="selectNode('${child.type}',${pi},${ci},event)">
+          <div class="tree-node-icon ${iconClass}">${svgIcon}</div>
+          <div class="tree-node-info"><span class="tree-node-label">${child.label}</span><span class="tree-node-path">${child.path}</span></div>
+        </div>`;
+      });
+      html += '</div>';
+    }
+    html += '</div>';
+  });
+  container.innerHTML = html;
+}
+
+// ── Select Node ──
+function selectNode(type, pi, ci, event) {
+  event.stopPropagation();
+  document.querySelectorAll('.tree-node').forEach(n => n.classList.remove('selected'));
+  event.currentTarget.classList.add('selected');
+
+  const page = currentFlow.tree[pi];
+  let node;
+  if (type === 'page') {
+    node = page;
+  } else {
+    node = page.children[ci];
+  }
+  selectedNode = { type, pi, ci, data: node };
+
+  const panel = document.getElementById('nodeDetailPanel');
+  const content = document.getElementById('nodeDetailContent');
+  panel.classList.add('open');
+
+  const iconClass = type;
+  const typeLabel = type === 'page' ? 'Page' : type === 'action' ? 'Action' : 'Api';
+  const svgIcon = type === 'page'
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/></svg>'
+    : type === 'api'
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>';
+
+  let impactsHtml = '';
+  if (currentFlow.impacts) {
+    currentFlow.impacts.forEach(imp => {
+      impactsHtml += `<li><span class="impact-dot ${imp.level}"></span><span style="flex:1">${imp.name}</span><span style="color:var(--muted);font-size:12px">${imp.reason}</span></li>`;
+    });
+  }
+
+  content.innerHTML = `
+    <div class="node-detail-header">
+      <div class="node-detail-icon ${iconClass}">${svgIcon}</div>
+      <div><div class="node-detail-title">${node.label}</div><div class="node-detail-type">${typeLabel}</div></div>
+    </div>
+    <div class="detail-section">
+      <div class="detail-section-title">基本信息</div>
+      <div class="detail-field">
+        <div class="detail-field-label">路径</div>
+        <div class="detail-field-value">${node.path}</div>
+      </div>
+      <div class="detail-field">
+        <div class="detail-field-label">所属 Flow</div>
+        <div class="detail-field-value">${currentFlow.name}</div>
+      </div>
+      <div class="detail-field">
+        <div class="detail-field-label">版本</div>
+        <div class="detail-field-value">${currentFlow.version}</div>
+      </div>
+    </div>
+    <div class="detail-section">
+      <div class="detail-section-title">影响面</div>
+      <ul class="impact-list">${impactsHtml}</ul>
+    </div>
+    <div class="detail-actions">
+      <button class="btn btn-sm" onclick="openModifyNodeDialog()">修改名称</button>
+    </div>`;
+}
+
+// ── Version Diff ──
+function openDiff() {
+  const from = document.getElementById('versionFrom').value;
+  const to = document.getElementById('versionTo').value;
+  document.getElementById('diffTitle').textContent = `版本对比: ${from} vs ${to}`;
+  document.getElementById('diffLeftTitle').textContent = from + (from === currentFlow.baseline ? ' (基线)' : '');
+  document.getElementById('diffRightTitle').textContent = to + (to === currentFlow.version ? ' (当前)' : '');
+
+  let leftHtml = '', rightHtml = '';
+  currentFlow.tree.forEach(page => {
+    leftHtml += `<div class="diff-line normal">${page.label} ${page.path}</div>`;
+    rightHtml += `<div class="diff-line normal">${page.label} ${page.path}</div>`;
+    if (page.children) {
+      page.children.forEach(c => {
+        const cls = Math.random() > 0.8 ? (Math.random() > 0.5 ? 'added' : 'removed') : 'normal';
+        leftHtml += `<div class="diff-line ${cls === 'removed' ? 'removed' : 'normal'}">  ${c.label} ${c.path}</div>`;
+        rightHtml += `<div class="diff-line ${cls === 'added' ? 'added' : 'normal'}">  ${c.label} ${c.path}</div>`;
+      });
+    }
+  });
+  document.getElementById('diffLeftContent').innerHTML = leftHtml;
+  document.getElementById('diffRightContent').innerHTML = rightHtml;
+  document.getElementById('diffOverlay').classList.add('visible');
+}
+
+function closeDiff() {
+  document.getElementById('diffOverlay').classList.remove('visible');
+}
+
+// ── 遗留：旧「保存业务」流程（实体库页不再使用，保留定义避免引用报错） ──
+function openModifyDialogLegacy() {
+  if (!currentFlow) return;
+  const body = document.getElementById('saveBizBody');
+  const footer = document.getElementById('saveBizFooter');
+
+  // Build node selection list from currentFlow.tree
+  let listHtml = '<div class="step-label">选择需要保留的事件节点</div>';
+  listHtml += '<div class="step-hint">勾选后点击「预览已选节点」查看保存结果</div>';
+  listHtml += '<ul class="select-list" id="saveSelectList">';
+
+  function flattenTree(nodes) {
+    nodes.forEach(n => {
+      const iconClass = n.type === 'api' ? 'api' : n.type === 'action' ? 'action' : 'page';
+      const letter = n.type === 'api' ? 'R' : n.type === 'action' ? 'A' : 'P';
+      const typeLabel = n.type === 'page' ? 'Page' : n.type === 'action' ? 'Action' : 'Api';
+      listHtml += `<li class="select-item">
+        <label class="select-check">
+          <input type="checkbox" checked data-type="${n.type}" data-name="${n.path}">
+          <span class="select-icon ${iconClass}">${letter}</span>
+          <span class="select-name">${n.path}</span>
+          <span class="select-type">${typeLabel}</span>
+        </label>
+      </li>`;
+      if (n.children) flattenTree(n.children);
+    });
+  }
+  flattenTree(currentFlow.tree);
+
+  listHtml += '</ul>';
+  listHtml += `<div class="step-actions">
+    <button class="btn-save-primary" onclick="showSavePreview()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      预览已选节点
+    </button>
+  </div>`;
+
+  body.innerHTML = listHtml;
+  footer.innerHTML = '';
+  document.getElementById('saveBizOverlay').classList.add('visible');
+}
+
+function showSavePreview() {
+  const checked = document.querySelectorAll('#saveSelectList input[type=checkbox]:checked');
+  const nodes = [];
+  checked.forEach(cb => {
+    nodes.push({ type: cb.getAttribute('data-type'), name: cb.getAttribute('data-name') });
+  });
+
+  const body = document.getElementById('saveBizBody');
+  let html = '<div class="step-label">已选节点预览</div>';
+  html += `<div class="step-hint">共 ${nodes.length} 个节点</div>`;
+  html += '<table class="preview-table"><thead><tr><th>序号</th><th>类型</th><th>节点名称</th></tr></thead><tbody>';
+  nodes.forEach((n, i) => {
+    const iconClass = n.type === 'api' ? 'api' : n.type === 'action' ? 'action' : 'page';
+    const letter = n.type === 'api' ? 'R' : n.type === 'action' ? 'A' : 'P';
+    const typeLabel = n.type === 'api' ? 'Api' : n.type === 'action' ? 'Action' : 'Page';
+    html += `<tr><td class="preview-num">${i + 1}</td><td><span class="select-icon ${iconClass}" style="display:inline-flex;">${letter}</span> ${typeLabel}</td><td>${n.name}</td></tr>`;
+  });
+  html += '</tbody></table>';
+  html += `<div class="step-actions">
+    <button class="btn-save-secondary" onclick="openModifyDialogLegacy()">返回修改</button>
+    <button class="btn-save-secondary" onclick="closeSaveBiz(); document.getElementById('newBizOverlay').classList.add('visible');">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      新增业务
+    </button>
+    <button class="btn-save-primary" onclick="closeSaveBiz(); document.getElementById('overrideBizOverlay').classList.add('visible');">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/></svg>
+      覆盖已有业务
+    </button>
+  </div>`;
+  body.innerHTML = html;
+}
+
+function closeSaveBiz() { document.getElementById('saveBizOverlay').classList.remove('visible'); }
+function closeNewBiz() { document.getElementById('newBizOverlay').classList.remove('visible'); }
+function closeOverrideBiz() { document.getElementById('overrideBizOverlay').classList.remove('visible'); }
+function closeConfirmDialog() { document.getElementById('confirmOverlay').classList.remove('visible'); }
+
+function confirmNewBiz() {
+  const name = document.getElementById('newBizName').value.trim();
+  if (!name) return;
+  document.getElementById('newBizOverlay').classList.remove('visible');
+  document.getElementById('confirmMsg').textContent = `确认将当前节点保存为新业务「${name}」？`;
+  document.getElementById('confirmOverlay').classList.add('visible');
+}
+
+function confirmOverrideBiz() {
+  const sel = document.getElementById('overrideBizSelect');
+  if (!sel.value) return;
+  const name = sel.options[sel.selectedIndex].text;
+  document.getElementById('overrideBizOverlay').classList.remove('visible');
+  document.getElementById('confirmMsg').textContent = `确认覆盖业务「${name}」？此操作不可撤销。`;
+  document.getElementById('confirmOverlay').classList.add('visible');
+}
+
+function doConfirm() {
+  document.getElementById('confirmOverlay').classList.remove('visible');
+  closeSaveBiz();
+  showSaveFeedback('保存成功');
+}
+
+function showSaveFeedback(msg) {
+  const btn = document.querySelector('.detail-actions .btn-sm');
+  if (btn) {
+    const orig = btn.innerHTML;
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><polyline points="20 6 9 17 4 12"/></svg> ' + msg;
+    btn.style.background = 'var(--success)';
+    btn.style.borderColor = 'var(--success)';
+    btn.style.color = '#fff';
+    setTimeout(() => { btn.innerHTML = orig; btn.style.background = ''; btn.style.borderColor = ''; btn.style.color = ''; }, 1500);
+  }
+}
+
+// ── Create Change (2-step: select CS → bind flows with version) ──
+function openCreateChange(target) {
+  createChangeTarget = target;
+  selectedCsIdx = -1;
+  const body = document.getElementById('createChangeBody');
+  const confirmBtn = document.getElementById('createChangeConfirm');
+  const title = document.getElementById('createChangeTitle');
+
+  // Build preview of what will be added
+  let previewHtml = '';
+  if (target) {
+    const typeLabel = target.type === 'page' ? 'Page' : target.type === 'action' ? 'Action' : 'Api';
+    previewHtml = `<div class="cs-preview">
+      <div class="cs-preview-title">将添加到实体变更</div>
+      <div class="cs-preview-item"><span class="cs-preview-dot entity"></span>${typeLabel} ${target.data.path}</div>
+    </div>`;
+  } else {
+    previewHtml = `<div class="cs-preview">
+      <div class="cs-preview-title">将添加到绑定 Flow</div>
+      <div class="cs-preview-item"><span class="cs-preview-dot flow"></span>${currentFlow.name}</div>
+    </div>`;
+  }
+
+  if (changeSetsData.length > 0) {
+    title.textContent = '选择变更集';
+    let listHtml = '<ul class="cs-list">';
+    changeSetsData.forEach((cs, i) => {
+      listHtml += `<li class="cs-item" onclick="selectCs(${i})" id="cs-item-${i}">
+        <div class="cs-item-info">
+          <div class="cs-item-name">${cs.name}</div>
+          <div class="cs-item-meta">${cs.creator} · ${cs.time}</div>
+        </div>
+      </li>`;
+    });
+    listHtml += '</ul>';
+    body.innerHTML = listHtml + previewHtml;
+    confirmBtn.style.display = '';
+    confirmBtn.disabled = true;
+    confirmBtn.textContent = '下一步';
+  } else {
+    title.textContent = '创建变更集';
+    body.innerHTML = `<div class="cs-empty">
+      <div class="cs-empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div>
+      <div>暂无需求变更集</div>
+      <div style="font-size:12px;margin-top:4px;">请先创建一个需求变更集</div>
+    </div>
+    <div class="form-group" style="margin-top:16px;">
+      <label class="form-label">变更集名称</label>
+      <input type="text" class="form-input" id="newCsName" placeholder="输入变更集名称...">
+    </div>
+    ${previewHtml}`;
+    confirmBtn.style.display = '';
+    confirmBtn.disabled = false;
+    confirmBtn.textContent = '下一步';
+  }
+
+  document.getElementById('createChangeOverlay').classList.add('visible');
+}
+
+function selectCs(idx) {
+  selectedCsIdx = idx;
+  document.querySelectorAll('.cs-item').forEach(el => el.classList.remove('selected'));
+  document.getElementById('cs-item-' + idx).classList.add('selected');
+  document.getElementById('createChangeConfirm').disabled = false;
+}
+
+function confirmCreateChange() {
+  if (changeSetsData.length > 0 && selectedCsIdx < 0) return;
+
+  if (changeSetsData.length === 0) {
+    const name = document.getElementById('newCsName').value.trim();
+    if (!name) return;
+    changeSetsData.push({
+      name: name, creator: '当前用户', time: new Date().toISOString().slice(0, 10),
+      entities: [], flows: []
+    });
+    selectedCsIdx = changeSetsData.length - 1;
+  }
+
+  // Add entity/flow to CS
+  const cs = changeSetsData[selectedCsIdx];
+  if (createChangeTarget) {
+    const t = createChangeTarget;
+    const typeLabel = t.type === 'page' ? 'Page' : t.type === 'action' ? 'Action' : 'Api';
+    const entry = typeLabel + ' ' + t.data.path;
+    if (!cs.entities.includes(entry)) cs.entities.push(entry);
+  } else {
+    if (!cs.flows.includes(currentFlow.name)) cs.flows.push(currentFlow.name);
+  }
+
+  // Step 2: show bind flows modal
+  closeCreateChange();
+  openBindFlowStep();
+}
+
+function openBindFlowStep() {
+  const body = document.getElementById('bindFlowBody');
+  // Use all flows as candidate bound flows
+  const allFlows = flowsData.map(f => ({
+    name: f.name, business: f.business, version: f.version, baseline: f.baseline, versions: f.versions
+  }));
+
+  let html = '<div class="bf-warn" id="bfWarn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>目标版本与基线版本相同，请修改 Flow 或重录</span></div>';
+  html += '<p style="font-size:13px;color:var(--muted);margin-bottom:12px;">选择需要绑定的 Flow 并设置目标版本：</p>';
+  html += '<ul class="bf-flow-list">';
+  allFlows.forEach((f, i) => {
+    const options = f.versions.map(v => `<option value="${v}" ${v === f.version ? 'selected' : ''}>${v}</option>`).join('');
+    html += `<li class="bf-flow-item">
+      <input type="checkbox" class="bf-check" data-idx="${i}" checked style="width:14px;height:14px;accent-color:var(--accent);">
+      <div class="bf-flow-info">
+        <div class="bf-flow-name">${f.name}</div>
+        <div class="bf-flow-meta">业务: ${f.business} · 基线: <span style="font-family:var(--font-mono);">${f.baseline}</span></div>
+      </div>
+      <div class="bf-flow-version">
+        <select class="bf-ver-select" data-idx="${i}" onchange="checkBfVersion(this, '${f.baseline}')">${options}</select>
+      </div>
+    </li>`;
+  });
+  html += '</ul>';
+  body.innerHTML = html;
+  document.getElementById('bindFlowOverlay').classList.add('visible');
+}
+
+function checkBfVersion(sel, baseline) {
+  const warn = document.getElementById('bfWarn');
+  if (sel.value === baseline) {
+    warn.classList.add('show');
+  } else {
+    // Check if any other select also matches baseline
+    const allSels = document.querySelectorAll('.bf-ver-select');
+    let anyMatch = false;
+    allSels.forEach(s => { if (s.value === baseline) anyMatch = true; });
+    if (!anyMatch) warn.classList.remove('show');
+  }
+}
+
+function confirmBindFlows() {
+  const warn = document.getElementById('bfWarn');
+  if (warn && warn.classList.contains('show')) {
+    alert('目标版本与基线版本相同，无法绑定。请修改 Flow 版本或重录。');
+    return;
+  }
+  closeBindFlow();
+  // Show success feedback
+  const btn = createChangeTarget
+    ? document.querySelector('.detail-actions .btn-primary')
+    : document.querySelector('.detail-main .btn-sm');
+  if (btn) {
+    const orig = btn.innerHTML;
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><polyline points="20 6 9 17 4 12"/></svg> 已添加';
+    btn.style.background = 'var(--success)';
+    btn.style.borderColor = 'var(--success)';
+    btn.style.color = '#fff';
+    setTimeout(() => { btn.innerHTML = orig; btn.style.background = ''; btn.style.borderColor = ''; btn.style.color = ''; }, 1500);
+  }
+}
+
+function closeBindFlow() {
+  document.getElementById('bindFlowOverlay').classList.remove('visible');
+}
+
+function closeCreateChange() {
+  document.getElementById('createChangeOverlay').classList.remove('visible');
+}
+
+// ── Modify Flow：必须先关联变更集（强口径，见 schema §5.4） ──
+function openModifyFlowDialog() {
+  if (!currentFlow) return;
+  // Step 1：选择变更集
+  const body = document.getElementById('modifyCsBody');
+  let listHtml = '<p style="font-size:13px;color:var(--muted);margin-bottom:12px;">修改 Flow 前必须先关联一个变更集：新版本将在该变更集上下文中创建，发布时晋升为基线。</p>';
+  if (changeSetsData.length > 0) {
+    listHtml += '<ul class="cs-list">';
+    changeSetsData.forEach((cs, i) => {
+      listHtml += `<li class="cs-item" onclick="selectModifyCs(${i})" id="mcs-item-${i}">
+        <div class="cs-item-info">
+          <div class="cs-item-name">${cs.name}</div>
+          <div class="cs-item-meta">${cs.creator} · ${cs.time} · Flow:${cs.flows.length} 实体:${cs.entities.length}</div>
+        </div>
+      </li>`;
+    });
+    listHtml += '</ul>';
+    listHtml += '<div style="margin-top:12px;font-size:12px;color:var(--muted);">没有合适的变更集？可前往「需求变更集」页创建后返回。</div>';
+  } else {
+    listHtml += '<div class="cs-empty"><div class="cs-empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div><div>暂无需求变更集</div><div style="font-size:12px;margin-top:4px;">请先在需求变更集中创建变更集</div></div>';
+  }
+  body.innerHTML = listHtml;
+  selectedModifyCsIdx = -1;
+  document.getElementById('modifyCsConfirm').disabled = true;
+  document.getElementById('modifyCsOverlay').classList.add('visible');
+}
+
+let selectedModifyCsIdx = -1;
+
+function selectModifyCs(idx) {
+  selectedModifyCsIdx = idx;
+  document.querySelectorAll('.cs-item').forEach(el => el.classList.remove('selected'));
+  document.getElementById('mcs-item-' + idx).classList.add('selected');
+  document.getElementById('modifyCsConfirm').disabled = false;
+}
+
+function confirmModifyCs() {
+  if (selectedModifyCsIdx < 0) return;
+  closeModifyCs();
+  // Step 2：打开左右编排（与录制管理「覆盖已有业务」一致）——
+  // 左侧=该 Flow 关联录制实例的「录制流水」（可拖拽），右侧=当前业务节点（可增删）
+  const nodes = [];
+  (currentFlow.tree || []).forEach((page, pi) => {
+    nodes.push({ type: 'Page', name: page.label + ' ' + page.path });
+    if (page.children) {
+      page.children.forEach((child) => {
+        const t = child.type === 'api' ? 'Api' : 'Action';
+        nodes.push({ type: t, name: child.path });
+      });
+    }
+  });
+  // 录制流水 mock：当前 Flow 的关联录制实例节点（含新录制的步骤，与当前业务节点存在差异）
+  const recordSteps = nodes.slice();
+  recordSteps.push({ type: 'Action', name: 'input #sms-code' });   // 模拟本次新录制步骤
+  recordSteps.push({ type: 'Api', name: 'POST /api/auth/verify-sms' });
+  openArrangeEditor({
+    title: '修改 Flow',
+    flowName: currentFlow.name,
+    changeSetName: changeSetsData[selectedModifyCsIdx].name,
+    recordSteps: recordSteps,
+    recordLabel: '录制实例 REC-20260805-' + String((currentFlow.id || 1) % 100).padStart(3, '0') + ' · 按录制顺序',
+    steps: nodes,
+    onSave: function (steps) {
+      showFeedback('已保存（变更集：' + changeSetsData[selectedModifyCsIdx].name + '）');
+    }
+  });
+}
+
+function closeModifyCs() {
+  document.getElementById('modifyCsOverlay').classList.remove('visible');
+}
+
+// ── Modify Node：仅修改实体名称 ──
+function openModifyNodeDialog() {
+  if (!selectedNode) return;
+  document.getElementById('modifyName').value = selectedNode.data.label;
+  document.getElementById('modifyNote').value = '';
+  document.getElementById('modifyOverlay').classList.add('visible');
+}
+
+function saveModify() {
+  if (!selectedNode) { closeModifyDialog(); return; }
+  const name = document.getElementById('modifyName').value.trim();
+  if (name) selectedNode.data.label = name;
+  closeModifyDialog();
+  renderTree();
+  // 刷新侧边栏名称
+  const panel = document.getElementById('nodeDetailContent');
+  const title = panel.querySelector('.node-detail-title');
+  if (title) title.textContent = selectedNode.data.label;
+  showFeedback('名称已修改');
+}
+
+function showSavePreview() {
+  const checked = document.querySelectorAll('#saveSelectList input[type=checkbox]:checked');
+  const body = document.getElementById('saveBizBody');
+  const footer = document.getElementById('saveBizFooter');
+
+  let tableHtml = '<div class="step-label">已选节点预览</div>';
+  tableHtml += '<div style="font-size:12px;color:var(--muted);margin-bottom:8px;">共 ' + checked.length + ' 个节点</div>';
+  tableHtml += '<table class="preview-table"><thead><tr><th>序号</th><th>类型</th><th>节点名称</th></tr></thead><tbody>';
+  checked.forEach((cb, i) => {
+    const type = cb.getAttribute('data-type');
+    const name = cb.getAttribute('data-name');
+    const cls = type === 'Page' ? 'page' : type === 'Api' ? 'api' : 'action';
+    const letter = type === 'Page' ? 'P' : type === 'Api' ? 'R' : 'A';
+    tableHtml += `<tr><td class="preview-num">${i + 1}</td><td><span class="select-icon ${cls}" style="display:inline-flex;">${letter}</span> ${type}</td><td>${name}</td></tr>`;
+  });
+  tableHtml += '</tbody></table>';
+  body.innerHTML = tableHtml;
+
+  footer.innerHTML = `
+    <button class="btn" onclick="openModifyDialogLegacy()">返回修改</button>
+    <button class="btn" onclick="openNewBizModal()" style="border:1px solid var(--border);">新增业务</button>
+    <button class="btn btn-primary" onclick="openOverrideBizModal()">覆盖已有业务</button>`;
+}
+
+function openNewBizModal() {
+  document.getElementById('newBizName').value = currentFlow.name;
+  document.getElementById('newBizOverlay').classList.add('visible');
+}
+
+function closeNewBiz() {
+  document.getElementById('newBizOverlay').classList.remove('visible');
+}
+
+function confirmNewBiz() {
+  const name = document.getElementById('newBizName').value.trim();
+  if (!name) return;
+  closeNewBiz();
+  closeSaveBiz();
+  showFeedback('修改已保存为新业务「' + name + '」');
+}
+
+function openOverrideBizModal() {
+  document.getElementById('overrideBizSelect').value = '';
+  document.getElementById('overrideBizOverlay').classList.add('visible');
+}
+
+function closeOverrideBiz() {
+  document.getElementById('overrideBizOverlay').classList.remove('visible');
+}
+
+function confirmOverrideBiz() {
+  const sel = document.getElementById('overrideBizSelect');
+  if (!sel.value) { sel.focus(); return; }
+  const name = sel.options[sel.selectedIndex].text;
+  closeOverrideBiz();
+  closeSaveBiz();
+  showFeedback('已覆盖业务「' + name + '」');
+}
+
+function closeSaveBiz() {
+  document.getElementById('saveBizOverlay').classList.remove('visible');
+}
+
+function closeModifyDialog() {
+  document.getElementById('modifyOverlay').classList.remove('visible');
+}
+
+function showFeedback(msg) {
+  const btn = document.querySelector('.detail-main .btn-sm');
+  if (btn) {
+    const orig = btn.innerHTML;
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><polyline points="20 6 9 17 4 12"/></svg> 已保存';
+    btn.style.background = 'var(--success)';
+    btn.style.borderColor = 'var(--success)';
+    btn.style.color = '#fff';
+    setTimeout(() => { btn.innerHTML = orig; btn.style.background = ''; btn.style.borderColor = ''; btn.style.color = ''; }, 1500);
+  }
+}
+
+// ── Init ──
+document.getElementById('searchInput').addEventListener('input', renderList);
+document.getElementById('filterBusiness').addEventListener('change', renderList);
+document.getElementById('filterStatus').addEventListener('change', renderList);
+document.getElementById('diffOverlay').addEventListener('click', function(e) { if (e.target === this) closeDiff(); });
+document.getElementById('modifyOverlay').addEventListener('click', function(e) { if (e.target === this) closeModifyDialog(); });
+document.getElementById('modifyCsOverlay').addEventListener('click', function(e) { if (e.target === this) closeModifyCs(); });
+document.getElementById('createChangeOverlay').addEventListener('click', function(e) { if (e.target === this) closeCreateChange(); });
+document.getElementById('bindFlowOverlay').addEventListener('click', function(e) { if (e.target === this) closeBindFlow(); });
+document.getElementById('saveBizOverlay').addEventListener('click', function(e) { if (e.target === this) closeSaveBiz(); });
+document.getElementById('newBizOverlay').addEventListener('click', function(e) { if (e.target === this) closeNewBiz(); });
+document.getElementById('overrideBizOverlay').addEventListener('click', function(e) { if (e.target === this) closeOverrideBiz(); });
+
+renderList();
+</script>
+</body>
+</html>

@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>影响面分析 - Panorama</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+--bg:#f5f5f6;--surface:#ffffff;--fg:#1a1d26;--muted:#6b7280;--border:#e2e4e9;
+--accent:#16a34a;--accent-soft:#dcfce7;--success:#16a34a;--success-soft:#dcfce7;
+--warn:#d97706;--warn-soft:#fef3c7;--danger:#dc2626;--danger-soft:#fee2e2;
+--info:#2563eb;--info-soft:#dbeafe;--flow:#7c3aed;--flow-soft:#f3e8ff;
+--radius:8px;--radius-lg:12px;
+--font-display:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',system-ui,sans-serif;
+--font-body:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',system-ui,sans-serif;
+--font-mono:'JetBrains Mono','IBM Plex Mono',ui-monospace,Menlo,monospace;
+}
+html{font-size:14px}
+body{font-family:var(--font-body);color:var(--fg);background:var(--bg);display:flex;min-height:100vh}
+
+/* sidebar */
+.sidebar{width:240px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100}
+.sidebar-brand{padding:16px 20px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border)}
+.sidebar-brand svg{width:28px;height:28px;flex-shrink:0}
+.sidebar-brand span{font-size:15px;font-weight:700;letter-spacing:-.3px;color:var(--fg)}
+.sidebar-nav{flex:1;overflow-y:auto;padding:12px 0}
+.nav-group{margin-bottom:4px}
+.nav-group-label{padding:8px 20px 4px;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:8px 20px;color:var(--muted);text-decoration:none;font-size:13px;cursor:pointer;transition:background .15s,color .15s}
+.nav-item:hover{background:var(--bg);color:var(--fg)}
+.nav-item.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.nav-item svg{width:16px;height:16px;flex-shrink:0;opacity:.6}
+.nav-item.active svg{opacity:1}
+.nav-badge{margin-left:auto;background:var(--danger);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px;line-height:16px}
+.sidebar-footer{padding:12px 20px;border-top:1px solid var(--border);font-size:11px;color:var(--muted)}
+
+/* main */
+.main{margin-left:240px;flex:1;display:flex;flex-direction:column;min-height:100vh}
+.header{position:sticky;top:0;z-index:90;background:var(--surface);border-bottom:1px solid var(--border);height:56px;display:flex;align-items:center;padding:0 32px}
+.header-title{font-size:16px;font-weight:700}
+.content{flex:1;padding:28px 32px}
+
+/* query mode toggle */
+.query-toggle{display:flex;gap:0;margin-bottom:24px;border:1px solid var(--border);border-radius:8px;overflow:hidden;width:fit-content}
+.query-toggle-btn{padding:8px 20px;font-size:13px;font-weight:500;color:var(--muted);background:var(--surface);border:none;cursor:pointer;transition:all .15s;font-family:var(--font-body)}
+.query-toggle-btn.active{background:var(--accent);color:#fff;font-weight:600}
+.query-toggle-btn:not(.active):hover{background:var(--bg)}
+
+/* search box */
+.search-box{position:relative;margin-bottom:20px}
+.search-box input{width:360px;padding:10px 14px 10px 36px;border:1px solid var(--border);border-radius:8px;font-size:13px;font-family:var(--font-body);color:var(--fg);background:var(--surface);transition:border-color .15s}
+.search-box input:focus{outline:none;border-color:var(--accent)}
+.search-box input::placeholder{color:var(--muted)}
+.search-box svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--muted)}
+
+/* tab content */
+.tab-content{display:none}
+.tab-content.active{display:block}
+
+/* entity tag */
+.entity-tag{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:6px;font-size:12px;font-weight:600;background:var(--accent-soft);color:var(--accent);margin-bottom:20px}
+.entity-tag .entity-type{font-size:11px;font-weight:500;opacity:.7}
+
+/* tables */
+.result-section{margin-bottom:28px}
+.result-label{font-size:13px;font-weight:600;color:var(--fg);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.result-label .count{font-size:11px;color:var(--muted);font-weight:400}
+.table-wrap{border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--surface)}
+table{width:100%;border-collapse:collapse}
+thead{background:var(--bg)}
+th{padding:10px 16px;font-size:11px;font-weight:600;color:var(--muted);text-align:left;text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid var(--border)}
+td{padding:12px 16px;font-size:13px;border-bottom:1px solid var(--border);color:var(--fg)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(22,163,74,.02)}
+.table-actions{display:flex;gap:12px}
+.table-actions a{font-size:12px;text-decoration:none;cursor:pointer;font-weight:500;transition:color .15s}
+.table-actions .link-primary{color:var(--accent)}
+.table-actions .link-primary:hover{color:#15803d}
+.table-actions .link-warn{color:var(--warn)}
+.table-actions .link-warn:hover{color:#b45309}
+
+/* summary */
+.summary-bar{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 20px;display:flex;align-items:center;gap:12px}
+.summary-icon{width:36px;height:36px;border-radius:8px;background:var(--accent-soft);display:flex;align-items:center;justify-content:center}
+.summary-icon svg{width:18px;height:18px;color:var(--accent)}
+.summary-text{font-size:13px;color:var(--fg)}
+.summary-text strong{font-weight:700}
+
+/* empty state */
+.empty-state{padding:48px 0;text-align:center;color:var(--muted);font-size:13px}
+
+/* ── 影响面步骤序列（内嵌，取代跳转关系图谱） ── */
+.sequence-section{margin-top:32px;padding-top:24px;border-top:2px solid var(--border)}
+.sequence-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px}
+.sequence-title{font-size:15px;font-weight:700;color:var(--fg)}
+.sequence-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.seq-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;font-size:13px;font-weight:500;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--fg);cursor:pointer;transition:all .15s;font-family:var(--font-body)}
+.seq-btn:hover{border-color:var(--accent);color:var(--accent)}
+.seq-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.seq-btn.primary:hover{background:#15803d}
+.flow-selector{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 16px;background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-bottom:14px}
+.flow-selector-label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+.flow-checkbox{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500;color:var(--fg);cursor:pointer;user-select:none}
+.flow-checkbox input{accent-color:var(--accent);width:15px;height:15px;cursor:pointer}
+.flow-selector .spacer{flex:1}
+.seq-bind-info{font-size:12px;color:var(--success);font-weight:500}
+.stats-bar{display:flex;align-items:center;gap:20px;padding:10px 16px;background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-bottom:14px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.stats-bar strong{color:var(--fg);font-weight:600}
+.stats-bar .spacer{flex:1}
+.seq-reset{font-size:12px;color:var(--accent);cursor:pointer;text-decoration:none;font-weight:500}
+.seq-reset:hover{text-decoration:underline}
+.timeline-area{display:flex;gap:28px;padding:24px;background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow-x:auto;min-height:300px}
+.flow-column{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:0;position:relative}
+.flow-column-label{font-size:12px;font-weight:600;color:var(--fg);padding:8px 14px;background:var(--bg);border:1px solid var(--border);border-radius:8px;margin-bottom:14px;white-space:nowrap}
+.timeline-track{position:relative;display:flex;flex-direction:column;align-items:center;gap:0}
+.timeline-track::before{content:'';position:absolute;top:0;bottom:0;left:50%;width:2px;background:var(--border);transform:translateX(-50%);z-index:0}
+.step-node{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0}
+.step-badge{width:12px;height:12px;border-radius:50%;border:2px solid var(--border);background:var(--surface);position:relative;z-index:2}
+.step-node.shared .step-badge{border-color:var(--warn);background:var(--warn-soft)}
+.step-node.shared .step-badge::after{content:'';position:absolute;inset:2px;border-radius:50%;background:var(--warn)}
+.step-card{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--surface);border:1px solid var(--border);border-radius:10px;min-width:210px;position:relative}
+.step-node.shared .step-card{border-color:var(--warn);background:#fffdf5}
+.step-number{width:22px;height:22px;border-radius:50%;background:var(--bg);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;font-family:var(--font-mono);color:var(--muted);flex-shrink:0}
+.step-node.shared .step-number{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}
+.step-icon{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.step-icon.page{background:var(--info-soft);color:var(--info)}
+.step-icon.action{background:var(--accent-soft);color:var(--accent)}
+.step-icon.api{background:#f3e8ff;color:#9333ea}
+.step-info{display:flex;flex-direction:column;gap:1px;min-width:0}
+.step-type{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.step-name{font-size:13px;font-weight:600;font-family:var(--font-mono);color:var(--fg);white-space:nowrap}
+.step-ref-count{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;border-radius:99px;background:var(--warn);color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 5px;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.step-connector{height:20px;display:flex;align-items:center;justify-content:center}
+.step-connector svg{width:14px;height:14px;color:var(--muted);opacity:.4}
+.app-toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(20px);background:#1f2937;color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.2);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:500}
+.app-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* modal（默认隐藏，open 时显示——修复弹框页面加载即显示的问题） */
+.modal-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(15,23,42,.45);z-index:300;align-items:flex-start;justify-content:center;padding:48px 16px;overflow-y:auto}
+.modal-overlay.open{display:flex}
+
+/* responsive */
+@media(max-width:900px){.sidebar{display:none}.main{margin-left:0}}
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar" data-od-id="sidebar">
+  <div class="sidebar-brand">
+    <svg viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="12" stroke="currentColor" stroke-width="1.5" fill="none"/><circle cx="14" cy="14" r="6" stroke="currentColor" stroke-width="1.5" fill="none"/><line x1="14" y1="2" x2="14" y2="26" stroke="currentColor" stroke-width="1"/><line x1="2" y1="14" x2="26" y2="14" stroke="currentColor" stroke-width="1"/><ellipse cx="14" cy="14" rx="12" ry="6" stroke="currentColor" stroke-width="1" fill="none" transform="rotate(30 14 14)"/></svg>
+    <span>Panorama</span>
+  </div>
+  <nav class="sidebar-nav" data-od-id="sidebar-nav">
+
+    <div class="nav-group">
+      <div class="nav-group-label">管理</div>
+      <a class="nav-item" href="business-system.html" data-od-id="nav-business-system">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="2" width="14" height="10" rx="1.5"/><line x1="5" y1="15" x2="11" y2="15"/><line x1="8" y1="12" x2="8" y2="15"/></svg>
+        业务系统管理
+      </a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-label">采集</div>
+
+      <a class="nav-item" href="manual-recording.html" data-od-id="nav-manual-recording">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1v4M8 11v4M1 8h4M11 8h4"/></svg>
+        手动录制
+      </a>
+      <a class="nav-item" href="recording-management.html" data-od-id="nav-recording-mgmt">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4h12M2 8h12M2 12h8"/></svg>
+        录制管理
+        <span class="nav-badge">3</span>
+      </a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-label">实体</div>
+      <a class="nav-item" href="entity-library.html" data-od-id="nav-entity-lib">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 3h10v10H3z"/><path d="M6 6h4M6 8h4M6 10h2"/></svg>
+        实体库
+        <span class="nav-badge">128</span>
+      </a>
+      <a class="nav-item" href="change-set.html" data-od-id="nav-change-set">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 1l4 4-9 9H2v-4z"/></svg>
+        需求变更集
+      </a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-label">分析</div>
+      <a class="nav-item" href="relationship-graph.html" data-od-id="nav-relationship">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="4" cy="4" r="2"/><circle cx="12" cy="4" r="2"/><circle cx="8" cy="12" r="2"/><path d="M5.5 5.5L7 10M10.5 5.5L9 10"/></svg>
+        关系图谱
+      </a>
+      <a class="nav-item active" href="impact-analysis.html" data-od-id="nav-impact">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1v6M5 4l3-3 3 3"/><path d="M2 9l3 3M14 9l-3 3M2 9h12"/></svg>
+        影响面分析
+      </a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-label">治理</div>
+      <a class="nav-item" href="audit-log.html" data-od-id="nav-audit">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 2h10v12H3z"/><path d="M6 5h4M6 7h4M6 9h2"/></svg>
+        审计日志
+      </a>
+    </div>
+  </nav>
+  <div class="sidebar-footer">Panorama v1.3</div>
+</aside>
+
+<!-- Main -->
+<div class="main">
+  <header class="header" data-od-id="header">
+    <h1 class="header-title">影响面分析</h1>
+  </header>
+
+  <div class="content">
+    <!-- Query Mode Toggle -->
+    <div class="query-toggle" data-od-id="query-toggle">
+      <button class="query-toggle-btn active" data-tab="entity" data-od-id="toggle-entity">按实体查询</button>
+      <button class="query-toggle-btn" data-tab="flow" data-od-id="toggle-flow">按 Flow 查询</button>
+    </div>
+
+    <!-- Tab: 按实体查询 -->
+    <div class="tab-content active" id="tab-entity" data-od-id="tab-entity">
+      <!-- Search -->
+      <div class="search-box" data-od-id="entity-search">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>
+        <input type="text" placeholder="输入实体名称进行搜索..." value="POST /api/auth/login" data-od-id="entity-search-input">
+      </div>
+
+      <!-- Selected Entity -->
+      <div class="entity-tag" data-od-id="selected-entity">
+        <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" width="14" height="14"><rect x="1" y="1" width="12" height="12" rx="2"/><path d="M4 4h6M4 7h6M4 10h3"/></svg>
+        POST /api/auth/login
+        <span class="entity-type">Api</span>
+      </div>
+
+      <!-- Result Table -->
+      <div class="result-section" data-od-id="entity-result">
+        <div class="result-label">
+          引用该实体的 Flow
+          <span class="count">共 3 条</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Flow名称</th>
+                <th>业务</th>
+                <th>版本</th>
+                <th>关联步骤数</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-od-id="flow-row-1">
+                <td>用户登录</td>
+                <td>认证鉴权</td>
+                <td>v1.2</td>
+                <td>4 步骤</td>
+                <td>
+                  <div class="table-actions">
+                    <a class="link-primary" data-od-id="action-view-1">查看影响面</a>
+                    <a class="link-warn" data-od-id="action-modify-1">修改</a>
+                  </div>
+                </td>
+              </tr>
+              <tr data-od-id="flow-row-2">
+                <td>订单创建</td>
+                <td>交易核心</td>
+                <td>v1.1</td>
+                <td>6 步骤</td>
+                <td>
+                  <div class="table-actions">
+                    <a class="link-primary" data-od-id="action-view-2">查看影响面</a>
+                    <a class="link-warn" data-od-id="action-modify-2">修改</a>
+                  </div>
+                </td>
+              </tr>
+              <tr data-od-id="flow-row-3">
+                <td>数据导出</td>
+                <td>数据服务</td>
+                <td>v1.0</td>
+                <td>3 步骤</td>
+                <td>
+                  <div class="table-actions">
+                    <a class="link-primary" data-od-id="action-view-3">查看影响面</a>
+                    <a class="link-warn" data-od-id="action-modify-3">修改</a>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Summary -->
+      <div class="summary-bar" data-od-id="summary-entity">
+        <div class="summary-icon">
+          <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 2v14M5 6l4-4 4 4"/><circle cx="9" cy="16" r="1"/></svg>
+        </div>
+        <div class="summary-text">
+          共影响 <strong>3</strong> 个 Flow，涉及 <strong>12</strong> 个实体节点
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab: 按 Flow 查询 -->
+    <div class="tab-content" id="tab-flow" data-od-id="tab-flow">
+      <!-- Search -->
+      <div class="search-box" data-od-id="flow-search">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>
+        <input type="text" placeholder="输入 Flow 名称进行搜索..." value="用户登录" data-od-id="flow-search-input">
+      </div>
+
+      <!-- Selected Flow -->
+      <div class="entity-tag" data-od-id="selected-flow" style="background:#dbeafe;color:#2563eb">
+        <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" width="14" height="14"><path d="M2 4h10M2 7h10M2 10h6"/></svg>
+        用户登录
+        <span class="entity-type">Flow</span>
+      </div>
+
+      <!-- Result Table -->
+      <div class="result-section" data-od-id="flow-result">
+        <div class="result-label">
+          受影响下游 Flow
+          <span class="count">共 2 条</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Flow名称</th>
+                <th>业务</th>
+                <th>版本</th>
+                <th>关联步骤数</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-od-id="downstream-row-1">
+                <td>订单创建</td>
+                <td>交易核心</td>
+                <td>v1.1</td>
+                <td>6 步骤</td>
+                <td>
+                  <div class="table-actions">
+                    <a class="link-primary" data-od-id="action-downstream-view-1">查看影响面</a>
+                    <a class="link-warn" data-od-id="action-downstream-modify-1">修改</a>
+                  </div>
+                </td>
+              </tr>
+              <tr data-od-id="downstream-row-2">
+                <td>数据导出</td>
+                <td>数据服务</td>
+                <td>v1.0</td>
+                <td>3 步骤</td>
+                <td>
+                  <div class="table-actions">
+                    <a class="link-primary" data-od-id="action-downstream-view-2">查看影响面</a>
+                    <a class="link-warn" data-od-id="action-downstream-modify-2">修改</a>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Summary -->
+      <div class="summary-bar" data-od-id="summary-flow">
+        <div class="summary-icon">
+          <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 2v14M5 6l4-4 4 4"/><circle cx="9" cy="16" r="1"/></svg>
+        </div>
+        <div class="summary-text">
+          共影响 <strong>2</strong> 个下游 Flow，涉及 <strong>8</strong> 个实体节点
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== 影响面步骤序列（内嵌，取代跳转关系图谱） ====== -->
+    <div class="sequence-section" id="sequence-section" data-od-id="sequence-section">
+      <div class="sequence-head">
+        <div>
+          <div class="sequence-title">影响面步骤序列</div>
+          <div class="sequence-sub" id="sequence-sub">本次影响面涉及的 Flow 步骤序列，可勾选后一键新建变更集或加入已有变更集</div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="seq-btn" onclick="openCsActionModal('new')" data-od-id="seq-btn-new-cs">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" width="14" height="14"><line x1="8" y1="2" x2="8" y2="14"/><line x1="2" y1="8" x2="14" y2="8"/></svg>
+            新建变更集
+          </button>
+          <button class="seq-btn primary" onclick="openCsActionModal('join')" data-od-id="seq-btn-join-cs">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" width="14" height="14"><path d="M11 1l4 4-9 9H2v-4z"/></svg>
+            加入变更集
+          </button>
+        </div>
+      </div>
+
+      <div class="flow-selector" id="impact-flow-selector" data-od-id="impact-flow-selector">
+        <span class="flow-selector-label">受影响 Flow</span>
+        <div id="impact-flow-checks" style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;"></div>
+        <span class="spacer"></span>
+        <span class="seq-bind-info" id="seq-bind-info"></span>
+        <a class="seq-reset" id="seq-reset" onclick="resetImpactView()" style="display:none;" data-od-id="seq-reset">清除聚焦</a>
+      </div>
+
+      <div class="stats-bar" id="impact-stats" data-od-id="impact-stats"></div>
+
+      <div class="timeline-area" id="impact-timeline" data-od-id="impact-timeline"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Modify Change Set Modal（修改 Flow 前先关联变更集） -->
+<div class="modal-overlay" id="rerecord-cs-modal">
+  <div class="modal" style="width:440px;background:var(--surface);border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.15);overflow:hidden;">
+    <div class="modal-header" style="display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--border);">
+      <h3 style="font-size:14px;font-weight:600;color:var(--fg);margin:0;">修改 Flow · 关联变更集</h3>
+      <button class="modal-close" onclick="document.getElementById('rerecord-cs-modal').classList.remove('open')" style="background:none;border:none;font-size:18px;color:var(--muted);cursor:pointer;">&times;</button>
+    </div>
+    <div class="modal-body" id="rerecord-cs-body" style="padding:20px;"></div>
+    <div class="modal-footer" style="display:flex;justify-content:flex-end;gap:8px;padding:12px 20px;border-top:1px solid var(--border);">
+      <button class="btn-secondary" id="rerecord-cs-cancel" style="border:1px solid var(--border);background:var(--surface);color:var(--fg);border-radius:6px;padding:6px 14px;font-size:13px;cursor:pointer;">取消</button>
+      <button class="btn-primary" id="rerecord-cs-confirm" style="background:var(--accent);color:#fff;border:none;border-radius:6px;padding:6px 14px;font-size:13px;cursor:pointer;">下一步</button>
+    </div>
+  </div>
+</div>
+
+<!-- 影响面 → 新建/加入变更集 Modal -->
+<div class="modal-overlay" id="cs-action-modal" data-od-id="cs-action-modal">
+  <div class="modal" style="width:440px;background:var(--surface);border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.15);overflow:hidden;">
+    <div class="modal-header" style="display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--border);">
+      <h3 id="cs-action-title" style="font-size:14px;font-weight:600;color:var(--fg);margin:0;">新建变更集</h3>
+      <button class="modal-close" onclick="closeCsActionModal()" style="background:none;border:none;font-size:18px;color:var(--muted);cursor:pointer;">&times;</button>
+    </div>
+    <div class="modal-body" id="cs-action-body" style="padding:20px;"></div>
+    <div class="modal-footer" style="display:flex;justify-content:flex-end;gap:8px;padding:12px 20px;border-top:1px solid var(--border);">
+      <button class="btn-secondary" onclick="closeCsActionModal()" style="border:1px solid var(--border);background:var(--surface);color:var(--fg);border-radius:6px;padding:6px 14px;font-size:13px;cursor:pointer;">取消</button>
+      <button class="btn-primary" id="cs-action-confirm" style="background:var(--accent);color:#fff;border:none;border-radius:6px;padding:6px 14px;font-size:13px;cursor:pointer;">确认创建并关联</button>
+    </div>
+  </div>
+</div>
+
+<script src="shared/arrange-editor.js"></script>
+<script>
+(function(){
+  var toggleBtns = document.querySelectorAll('.query-toggle-btn');
+  var tabs = document.querySelectorAll('.tab-content');
+  toggleBtns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      toggleBtns.forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      var target = btn.getAttribute('data-tab');
+      tabs.forEach(function(t){ t.classList.remove('active'); });
+      document.getElementById('tab-' + target).classList.add('active');
+      // 联动：切换查询方式时刷新下方影响面步骤序列
+      if (window.refreshSequenceByTab) window.refreshSequenceByTab();
+    });
+  });
+
+  // ── 查看影响面：不再跳转，改为内嵌步骤序列高亮 + 滚动定位 ──
+  document.querySelectorAll('[data-od-id^="action-view"], [data-od-id^="action-downstream-view"]').forEach(function(a){
+    a.addEventListener('click', function(){
+      var row = a.closest('tr');
+      var flowName = row ? row.cells[0].textContent.trim() : '';
+      if (window.showImpactSequence) {
+        window.showImpactSequence(flowName);
+      } else {
+        window.location.href = 'relationship-graph.html?tab=sequence&flow=' + encodeURIComponent(flowName);
+      }
+    });
+  });
+
+  // ── 修改：先选变更集 → 打开左右编排（与实体库 Flow 详情「修改」一致，不选业务） ──
+  var draftChangeSets = [
+    { id: 'CS-20260805-001', remark: '登录模块重构（draft）' },
+    { id: 'CS-20260805-002', remark: '支付流程优化（draft）' }
+  ];
+  var rerecordCtx = null;
+
+  document.querySelectorAll('[data-od-id^="action-modify"], [data-od-id^="action-downstream-modify"]').forEach(function(a){
+    a.addEventListener('click', function(){
+      var row = a.closest('tr');
+      var flowName = row ? row.cells[0].textContent.trim() : '该 Flow';
+      openRerecordCsPicker(flowName);
+    });
+  });
+
+  function openRerecordCsPicker(flowName) {
+    var sel = document.createElement('select');
+    sel.style.cssText = 'width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;margin-bottom:12px;';
+    draftChangeSets.forEach(function(cs){
+      var o = document.createElement('option');
+      o.value = cs.id;
+      o.textContent = cs.remark;
+      sel.appendChild(o);
+    });
+    var body = document.getElementById('rerecord-cs-body');
+    body.innerHTML = '<p style="font-size:13px;color:var(--muted);margin-bottom:10px;">修改「' + flowName + '」前必须先关联变更集（新版本将在该变更集上下文中创建）：</p>';
+    body.appendChild(sel);
+    rerecordCtx = { flowName: flowName, select: sel };
+    document.getElementById('rerecord-cs-modal').classList.add('open');
+  }
+
+  document.getElementById('rerecord-cs-confirm').addEventListener('click', function(){
+    if (!rerecordCtx) return;
+    var cs = draftChangeSets.filter(function(c){ return c.id === rerecordCtx.select.value; })[0];
+    document.getElementById('rerecord-cs-modal').classList.remove('open');
+    // 与实体库 Flow 详情「修改」一致：右侧=当前 Flow 步骤，左侧=该 Flow 的录制流水（可拖拽）
+    var baseSteps = (window.__impactFlowSteps && window.__impactFlowSteps(rerecordCtx.flowName)) || [
+      { type:'Page', name:'/login' },
+      { type:'Action', name:'input #username' },
+      { type:'Action', name:'input #password' },
+      { type:'Action', name:'click #login-btn' },
+      { type:'Api', name:'POST /api/auth/login' },
+      { type:'Api', name:'GET /api/user/info' }
+    ];
+    var rec = (window.__impactRecordSteps && window.__impactRecordSteps(rerecordCtx.flowName)) || { recordSteps: baseSteps.slice(), label: '录制实例 · 按录制顺序' };
+    openArrangeEditor({
+      title: '修改 Flow',
+      flowName: rerecordCtx.flowName,
+      changeSetName: cs.remark,
+      recordSteps: rec.recordSteps,
+      recordLabel: rec.label,
+      steps: baseSteps,
+      onSave: function(steps){
+        alert('已保存新版本并关联到变更集「' + cs.remark + '」（' + steps.length + ' 步），可到需求变更集提交发布');
+      }
+    });
+    rerecordCtx = null;
+  });
+  document.getElementById('rerecord-cs-cancel').addEventListener('click', function(){
+    document.getElementById('rerecord-cs-modal').classList.remove('open');
+    rerecordCtx = null;
+  });
+})();
+</script>
+<script>
+/* ===== 影响面步骤序列（内嵌展示）+ 一键新建/加入变更集 ===== */
+(function(){
+  // ── 步骤序列 mock 数据（与关系图谱步骤序列一致） ──
+  var FLOW_STEPS = {
+    '用户登录': [
+      { type:'Page', name:'/login' },
+      { type:'Action', name:'#login-btn' },
+      { type:'Api', name:'POST /api/auth/login' },
+      { type:'Page', name:'/dashboard' }
+    ],
+    '订单创建': [
+      { type:'Page', name:'/order/create' },
+      { type:'Action', name:'#add-item' },
+      { type:'Api', name:'POST /api/orders' },
+      { type:'Api', name:'POST /api/auth/login' },
+      { type:'Page', name:'/dashboard' }
+    ],
+    '数据导出': [
+      { type:'Page', name:'/export' },
+      { type:'Action', name:'#export-btn' },
+      { type:'Api', name:'POST /api/export' }
+    ]
+  };
+  var TAB_FLOWS = { entity: ['用户登录','订单创建','数据导出'], flow: ['订单创建','数据导出'] };
+  var checked = {};          // flowName -> bool（勾选记忆）
+  var visibleFlows = [];     // 当前影响面 Flow 集合
+  var draftCS = [
+    { id:'CS-20260805-001', remark:'登录模块重构（draft）' },
+    { id:'CS-20260805-002', remark:'支付流程优化（draft）' }
+  ];
+  var csSeq = 3;             // 新建变更集 ID 自增
+  var bindings = {};         // csId -> { name, flows:[...] }
+  var csActionMode = null;
+
+  function nameCounts() {
+    var m = {};
+    Object.keys(FLOW_STEPS).forEach(function(f){
+      FLOW_STEPS[f].forEach(function(s){ m[s.name] = (m[s.name] || 0) + 1; });
+    });
+    return m;
+  }
+  function ensureChecked(flows) {
+    visibleFlows = flows.slice();
+    flows.forEach(function(f){ if (checked[f] === undefined) checked[f] = true; });
+  }
+  function getChecked() {
+    return visibleFlows.filter(function(f){ return checked[f]; });
+  }
+  function renderChecks() {
+    var box = document.getElementById('impact-flow-checks');
+    box.innerHTML = visibleFlows.map(function(f){
+      return '<label class="flow-checkbox"><input type="checkbox" ' + (checked[f] ? 'checked' : '') + ' onchange="window.__setFlowChecked(\'' + f + '\', this.checked)">' + f + '</label>';
+    }).join('');
+  }
+  function renderTimeline() {
+    var counts = nameCounts();
+    var area = document.getElementById('impact-timeline');
+    var html = '';
+    getChecked().forEach(function(f){
+      var steps = FLOW_STEPS[f] || [];
+      html += '<div class="flow-column" data-flow="' + f + '">';
+      html += '<div class="flow-column-label">' + f + '</div>';
+      html += '<div class="timeline-track">';
+      steps.forEach(function(s, i){
+        var shared = counts[s.name] > 1;
+        var letter = s.type === 'Page' ? 'P' : s.type === 'Api' ? 'R' : 'A';
+        html += '<div class="step-node' + (shared ? ' shared' : '') + '">';
+        html += '<div class="step-badge"></div>';
+        html += '<div class="step-card">';
+        if (shared) html += '<span class="step-ref-count">' + counts[s.name] + '</span>';
+        html += '<div class="step-number">' + (i + 1) + '</div>';
+        html += '<div class="step-icon ' + s.type.toLowerCase() + '" style="font-size:11px;font-weight:700;">' + letter + '</div>';
+        html += '<div class="step-info"><span class="step-type">' + s.type + '</span><span class="step-name">' + s.name + '</span></div>';
+        html += '</div></div>';
+        if (i < steps.length - 1) html += '<div class="step-connector"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg></div>';
+      });
+      html += '</div></div>';
+    });
+    area.innerHTML = html;
+    var flows = getChecked();
+    var nodes = 0, shared = 0;
+    flows.forEach(function(f){ nodes += (FLOW_STEPS[f] || []).length; });
+    Object.keys(counts).forEach(function(n){ if (counts[n] > 1) shared++; });
+    document.getElementById('impact-stats').innerHTML =
+      '<span><strong>' + flows.length + '</strong> 个 Flow</span>' +
+      '<span><strong>' + nodes + '</strong> 个节点</span>' +
+      '<span><strong>' + shared + '</strong> 个共享节点</span>';
+  }
+  function renderBindInfo() {
+    var names = Object.keys(bindings);
+    document.getElementById('seq-bind-info').textContent = names.length
+      ? ('已关联：' + names.map(function(k){ return bindings[k].name + '（' + bindings[k].flows.length + ' 个 Flow）'; }).join('；'))
+      : '';
+  }
+  function renderAll() { renderChecks(); renderTimeline(); renderBindInfo(); }
+
+  // ── 对外：按当前查询 tab 刷新序列（初始 / 切换查询方式） ──
+  window.refreshSequenceByTab = function() {
+    var active = document.querySelector('.query-toggle-btn.active');
+    var tab = active ? active.getAttribute('data-tab') : 'entity';
+    ensureChecked(TAB_FLOWS[tab] || TAB_FLOWS.entity);
+    renderAll();
+    window.resetImpactView();
+  };
+  // ── 对外：查看影响面 → 高亮该 Flow 列 + 滚动定位（不再跳转） ──
+  window.showImpactSequence = function(flowName) {
+    if (!FLOW_STEPS[flowName]) { window.showToast('未找到「' + flowName + '」的步骤序列'); return; }
+    if (visibleFlows.indexOf(flowName) < 0) ensureChecked(visibleFlows.concat([flowName]));
+    checked[flowName] = true;
+    renderAll();
+    var cols = document.querySelectorAll('#impact-timeline .flow-column');
+    cols.forEach(function(c){
+      var match = c.getAttribute('data-flow') === flowName;
+      c.style.display = match ? '' : 'none';
+      if (match) { c.style.outline = '2px solid var(--accent)'; c.style.outlineOffset = '4px'; c.style.borderRadius = '10px'; }
+    });
+    document.getElementById('seq-reset').style.display = '';
+    document.getElementById('sequence-sub').textContent = '当前聚焦：' + flowName + '（可勾选后新建/加入变更集）';
+    document.getElementById('sequence-section').scrollIntoView({ behavior:'smooth', block:'start' });
+  };
+  // ── 对外：清除聚焦，恢复全部列显示 ──
+  window.resetImpactView = function() {
+    var cols = document.querySelectorAll('#impact-timeline .flow-column');
+    cols.forEach(function(c){ c.style.display = ''; c.style.outline = 'none'; });
+    document.getElementById('seq-reset').style.display = 'none';
+    document.getElementById('sequence-sub').textContent = '本次影响面涉及的 Flow 步骤序列，可勾选后一键新建变更集或加入已有变更集';
+  };
+  // ── 对外：勾选切换（checkbox onchange） ──
+  window.__setFlowChecked = function(f, v) { checked[f] = !!v; renderTimeline(); };
+  // ── 对外：取某 Flow 的当前步骤（供「修改」编排作为初始步骤，与实体库 Flow 详情一致） ──
+  window.__impactFlowSteps = function(f) {
+    return (FLOW_STEPS[f] || []).map(function(s){ return { type: s.type, name: s.name }; });
+  };
+  // ── 对外：取某 Flow 关联录制实例的「录制流水」（当前步骤 + 本次新录制步骤），供「修改」编排左侧展示 ──
+  window.__impactRecordSteps = function(f) {
+    var steps = window.__impactFlowSteps(f);
+    var rec = steps.slice();
+    rec.push({ type: 'Action', name: 'input #sms-code' });
+    rec.push({ type: 'Api', name: 'POST /api/auth/verify-sms' });
+    var names = Object.keys(FLOW_STEPS);
+    var idx = names.indexOf(f);
+    return {
+      recordSteps: rec,
+      label: '录制实例 REC-20260805-00' + (idx + 1) + ' · 按录制顺序'
+    };
+  };
+
+  // ── 新建 / 加入变更集 ──
+  window.openCsActionModal = function(mode) {
+    csActionMode = mode;
+    var flows = getChecked();
+    if (flows.length === 0) { window.showToast('请先勾选要纳入变更集的受影响 Flow'); return; }
+    document.getElementById('cs-action-title').textContent = mode === 'new' ? '新建变更集 · 关联受影响 Flow' : '加入变更集 · 关联受影响 Flow';
+    var body = document.getElementById('cs-action-body');
+    var html = '<p style="font-size:13px;color:var(--muted);margin-bottom:12px;">将把以下 <b>' + flows.length + '</b> 个受影响 Flow 纳入变更集（change_set_flows）：</p>';
+    html += '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">' + flows.map(function(f){ return '<span style="font-size:12px;padding:3px 10px;border-radius:99px;background:var(--accent-soft);color:var(--accent);font-weight:500;">' + f + '</span>'; }).join('') + '</div>';
+    if (mode === 'new') {
+      html += '<label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:6px;">变更集备注</label>';
+      html += '<input id="cs-new-remark" type="text" placeholder="例：影响面修复-登录模块" style="width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;box-sizing:border-box;">';
+      document.getElementById('cs-action-confirm').textContent = '创建并关联';
+    } else {
+      var opts = draftCS.map(function(c){ return '<option value="' + c.id + '">' + c.remark + '</option>'; }).join('');
+      html += '<label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:6px;">选择已有变更集</label>';
+      html += '<select id="cs-join-select" style="width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;background:var(--surface);box-sizing:border-box;">' + opts + '</select>';
+      document.getElementById('cs-action-confirm').textContent = '加入并关联';
+    }
+    body.innerHTML = html;
+    document.getElementById('cs-action-modal').classList.add('open');
+  };
+  window.closeCsActionModal = function() { document.getElementById('cs-action-modal').classList.remove('open'); csActionMode = null; };
+  document.getElementById('cs-action-confirm').addEventListener('click', function(){
+    var flows = getChecked();
+    if (flows.length === 0) { window.showToast('请先勾选要纳入变更集的受影响 Flow'); closeCsActionModal(); return; }
+    if (csActionMode === 'new') {
+      var remark = document.getElementById('cs-new-remark').value.trim() || ('影响面修复-' + Date.now().toString().slice(-6));
+      var id = 'CS-20260805-00' + (csSeq++);
+      draftCS.push({ id: id, remark: remark + '（draft）' });
+      bindings[id] = { name: remark, flows: flows.slice() };
+      window.showToast('已新建变更集「' + remark + '」并纳入 ' + flows.length + ' 个受影响 Flow，可到需求变更集提交发布');
+    } else {
+      var sel = document.getElementById('cs-join-select');
+      var cs = draftCS.filter(function(c){ return c.id === sel.value; })[0];
+      if (!cs) return;
+      var prev = bindings[cs.id] ? bindings[cs.id].flows : [];
+      bindings[cs.id] = { name: cs.remark.replace('（draft）', ''), flows: prev.concat(flows.filter(function(f){ return prev.indexOf(f) < 0; })) };
+      window.showToast('已将 ' + flows.length + ' 个受影响 Flow 加入变更集「' + cs.remark + '」，可到需求变更集提交发布');
+    }
+    closeCsActionModal();
+    renderBindInfo();
+  });
+
+  // ── Toast ──
+  var toastEl = null;
+  window.showToast = function(msg) {
+    if (!toastEl) {
+      toastEl = document.createElement('div');
+      toastEl.className = 'app-toast';
+      document.body.appendChild(toastEl);
+    }
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastEl._timer);
+    toastEl._timer = setTimeout(function(){ toastEl.classList.remove('show'); }, 3000);
+  };
+
+  // ── 初始化：按默认 tab（按实体查询）渲染 ──
+  window.refreshSequenceByTab();
+})();
+</script>
+</body>
+</html>
