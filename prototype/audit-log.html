@@ -38,7 +38,7 @@
   /* Sidebar */
   .sidebar{width:var(--sidebar-w);background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:10}
   .sidebar-brand{height:var(--header-h);display:flex;align-items:center;gap:10px;padding:0 20px;border-bottom:1px solid var(--border);font-weight:600;font-size:15px;letter-spacing:-0.01em;color:var(--fg)}
-  .sidebar-brand svg{flex-shrink:0;color:var(--accent)}
+  .sidebar-brand svg{flex-shrink:0;color:var(--accent);width:24px;height:24px}
   .sidebar-nav{flex:1;overflow-y:auto;padding:12px 0}
   .nav-section{padding:0 16px;margin-bottom:4px}
   .nav-section-label{font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted);padding:8px 0 4px}
@@ -46,9 +46,7 @@
   .nav-item:hover{background:#f0f0f2;color:var(--fg)}
   .nav-item.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
   .nav-item svg{width:16px;height:16px;flex-shrink:0;opacity:.7}
-  .nav-item.active svg{opacity:1}
-  .nav-badge{margin-left:auto;font-size:11px;font-weight:600;background:var(--accent-soft);color:var(--accent);padding:1px 7px;border-radius:99px}
-  .sidebar-footer{border-top:1px solid var(--border);padding:12px 16px;font-size:12px;color:var(--muted)}
+  .nav-item.active svg{opacity:1}.sidebar-footer{border-top:1px solid var(--border);padding:12px 16px;font-size:12px;color:var(--muted)}
 
   /* Main */
   .main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;min-height:100vh}
@@ -167,62 +165,67 @@
 
 <aside class="sidebar" data-od-id="sidebar">
   <div class="sidebar-brand">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/>
+      <path d="M2 12h20"/>
+      <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+    </svg>
     Panorama
   </div>
   <nav class="sidebar-nav">
 
-    <div class="nav-section">
-      <div class="nav-section-label">管理</div>
+  <div class="nav-section">
+    <div class="nav-section-label">管理</div>
       <a class="nav-item" href="business-system.html">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
         业务系统管理
       </a>
-    </div>
+  </div>
 
-    <div class="nav-section">
-      <div class="nav-section-label">采集</div>
-
+  <div class="nav-section">
+    <div class="nav-section-label">录制采集</div>
       <a class="nav-item" href="manual-recording.html">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-        手动录制
+        录制工作台
       </a>
       <a class="nav-item" href="recording-management.html">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
         录制管理
-        <span class="nav-badge">3</span>
       </a>
-    </div>
-    <div class="nav-section">
-      <div class="nav-section-label">实体</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-label">资产</div>
       <a class="nav-item" href="entity-library.html">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
-        实体库
-        <span class="nav-badge">128</span>
+        业务资产
       </a>
-      <a class="nav-item" href="change-set.html">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-        需求变更集
-      </a>
-    </div>
-    <div class="nav-section">
-      <div class="nav-section-label">分析</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-label">版本与分析</div>
       <a class="nav-item" href="relationship-graph.html">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
         关系图谱
       </a>
       <a class="nav-item" href="impact-analysis.html">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-        影响面分析
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        业务影响评估
       </a>
-    </div>
-    <div class="nav-section">
-      <div class="nav-section-label">治理</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-label">治理</div>
+      <a class="nav-item" href="change-set.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+        发布单
+      </a>
       <a class="nav-item active" href="audit-log.html">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
         审计日志
       </a>
-    </div>
+  </div>
+
   </nav>
   <div class="sidebar-footer">Panorama v1.3</div>
 </aside>
@@ -264,7 +267,7 @@
             <label class="ms-option"><input type="checkbox" value="实体" checked onchange="updateMultiLabel(this)"> 实体</label>
             <label class="ms-option"><input type="checkbox" value="版本" checked onchange="updateMultiLabel(this)"> 版本</label>
             <label class="ms-option"><input type="checkbox" value="录制实例" checked onchange="updateMultiLabel(this)"> 录制实例</label>
-            <label class="ms-option"><input type="checkbox" value="变更集" checked onchange="updateMultiLabel(this)"> 变更集</label>
+            <label class="ms-option"><input type="checkbox" value="发布单" checked onchange="updateMultiLabel(this)"> 发布单</label>
             <label class="ms-option"><input type="checkbox" value="基线" checked onchange="updateMultiLabel(this)"> 基线</label>
           </div>
         </div>
@@ -352,7 +355,7 @@
             <td class="td-time">2026-07-29 13:47:22</td>
             <td class="td-operator">王浩</td>
             <td><span class="badge badge-publish">publish</span></td>
-            <td class="obj-type">变更集</td>
+            <td class="obj-type">发布单</td>
             <td class="td-id">CS-001</td>
             <td class="td-note">发布登录模块重构</td>
             <td><a class="td-action" href="javascript:void(0)" onclick="openDetailModal(4)">详情</a></td>
@@ -397,9 +400,9 @@
             <td class="td-time">2026-07-29 09:14:40</td>
             <td class="td-operator">李薇</td>
             <td><span class="badge badge-create">create</span></td>
-            <td class="obj-type">变更集</td>
+            <td class="obj-type">发布单</td>
             <td class="td-id">CS-002</td>
-            <td class="td-note">新建支付优化变更集</td>
+            <td class="td-note">新建支付优化发布单</td>
             <td><a class="td-action" href="javascript:void(0)" onclick="openDetailModal(9)">详情</a></td>
           </tr>
         </tbody>
@@ -465,8 +468,8 @@ const auditData = [
     diffs:[{field:'步骤列表', old:'[3步]', new:'[4步] 新增验证码'},{field:'版本', old:'v1.1', new:'v1.2'},{field:'更新时间', old:'2026-07-28 16:20', new:'2026-07-29 14:55'}] },
   { time:'2026-07-29 14:20:10', operator:'陈静', opType:'baseline_set', objType:'实体', objId:'Flow-001', summary:'设为基线 v1.0', badge:'badge-baseline_set',
     diffs:[{field:'基线版本', old:'—', new:'v1.0'}] },
-  { time:'2026-07-29 13:47:22', operator:'王浩', opType:'publish', objType:'变更集', objId:'CS-001', summary:'发布登录模块重构', badge:'badge-publish',
-    diffs:[{field:'变更集状态', old:'待发布', new:'已发布'},{field:'基线版本', old:'v1.0', new:'v1.2'}] },
+  { time:'2026-07-29 13:47:22', operator:'王浩', opType:'publish', objType:'发布单', objId:'CS-001', summary:'发布登录模块重构', badge:'badge-publish',
+    diffs:[{field:'发布单状态', old:'待发布', new:'已发布'},{field:'基线版本', old:'v1.0', new:'v1.2'}] },
   { time:'2026-07-29 12:15:48', operator:'李薇', opType:'rollback', objType:'实体', objId:'Flow-002', summary:'回滚至 v1.0', badge:'badge-rollback',
     diffs:[{field:'版本', old:'v1.2', new:'v1.0'}] },
   { time:'2026-07-29 11:30:05', operator:'张明', opType:'create', objType:'录制实例', objId:'REC-003', summary:'新建AI录制实例', badge:'badge-create',
@@ -475,8 +478,8 @@ const auditData = [
     diffs:[{field:'归一化状态', old:'未处理', new:'已清洗'},{field:'生成 Action 数', old:'0', new:'3'}] },
   { time:'2026-07-29 10:48:12', operator:'王浩', opType:'update', objType:'版本', objId:'Flow-003', summary:'v2.0 → v2.1 修复支付回调参数', badge:'badge-update',
     diffs:[{field:'步骤详情', old:'回调地址: /old-callback', new:'回调地址: /new-callback'},{field:'版本', old:'v2.0', new:'v2.1'}] },
-  { time:'2026-07-29 09:14:40', operator:'李薇', opType:'create', objType:'变更集', objId:'CS-002', summary:'新建支付优化变更集', badge:'badge-create',
-    diffs:[{field:'变更集名称', old:'—', new:'支付优化变更集'},{field:'关联 Flow', old:'—', new:'支付回调流程'}] }
+  { time:'2026-07-29 09:14:40', operator:'李薇', opType:'create', objType:'发布单', objId:'CS-002', summary:'新建支付优化发布单', badge:'badge-create',
+    diffs:[{field:'发布单名称', old:'—', new:'支付优化发布单'},{field:'关联 Flow', old:'—', new:'支付回调流程'}] }
 ];
 
 // ── Multi-select Dropdown ──

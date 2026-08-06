@@ -1,6 +1,6 @@
 /* ============================================================
  * Flow 步骤编辑器（共享组件）
- * 供「录制管理·保存业务」「实体库·Flow 修改」「变更集·Flow 修改」
+ * 供「录制管理·保存业务」「业务资产·Flow 修改」「发布单·Flow 修改」
  * 三处入口统一调用：编辑 Flow 步骤序列，可添加/移除/排序
  * Page、Action、Api、子 Flow（Composite Flow 复合步骤）。
  *
@@ -8,7 +8,7 @@
  *   openFlowStepEditor({
  *     title: '保存业务', flowName: '用户登录流程',
  *     steps: [{type:'Page',name:'/login'}, ...],   // 可选，默认空
- *     lib: {...},                                   // 可选，覆盖内置实体库
+ *     lib: {...},                                   // 可选，覆盖内置业务资产
  *     saveMode: 'save' | 'newOrOverride',
  *     onSave: function(steps){},                    // saveMode='save'
  *     onNewBusiness: function(steps){},             // newOrOverride
@@ -84,7 +84,7 @@
     '.fse-footer{display:flex;justify-content:flex-end;gap:8px;padding:12px 20px;border-top:1px solid #e8eaed;flex-shrink:0;background:#fafbfc;}\n' +
     '.fse-empty{padding:28px;text-align:center;color:#9ca3af;font-size:13px;border:1px dashed #d1d5db;border-radius:8px;}\n';
 
-  /* ---- 内置实体库（mock，可被 opts.lib 覆盖） ---- */
+  /* ---- 内置业务资产（mock，可被 opts.lib 覆盖） ---- */
   var DEFAULT_LIB = {
     pages: [
       { id: 1, name: '/login' },
@@ -163,7 +163,7 @@
         html += '<li class="fse-inner" data-inner="' + i + '">' + fmtFlowInner(libFlow) + '</li>';
       }
     });
-    list.innerHTML = html || '<div class="fse-empty">尚未添加步骤 — 点击「+ 添加步骤」从实体库或子 Flow 中选择</div>';
+    list.innerHTML = html || '<div class="fse-empty">尚未添加步骤 — 点击「+ 添加步骤」从业务资产或子 Flow 中选择</div>';
     var head = document.getElementById('fse-steps-head');
     if (head) head.textContent = '步骤序列（' + STATE.steps.length + ' 步）';
   }
@@ -300,7 +300,7 @@
           '<ul class="fse-list" id="fse-list"></ul>' +
           '<div class="fse-toolbar">' +
             '<button class="fse-btn" onclick="window.__fseToggleAdd()">+ 添加步骤</button>' +
-            '<span class="fse-toolbar-hint">从实体库选择现有 Page / Action / Api，或从 Flow 库选择子 Flow</span>' +
+            '<span class="fse-toolbar-hint">从业务资产选择现有 Page / Action / Api，或从 Flow 库选择子 Flow</span>' +
           '</div>' +
           '<div class="fse-add-panel" id="fse-add-panel" style="display:none">' +
             '<div class="fse-tabs">' +

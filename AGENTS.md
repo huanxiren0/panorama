@@ -15,7 +15,7 @@
 | 对象 | 版本化 | 说明 |
 |------|--------|------|
 | **Flow** | ✅ `flow_versions` | 业务流程。Atomic + Composite，基线版本用于执行与回归 |
-| **Page** | ✅ `page_versions` | 用户可感知的页面节点。**唯一有稳定变化信号的实体**，是影响面评估的锚点 |
+| **Page** | ✅ `page_versions` | 用户可感知的页面节点。**唯一有稳定变化信号的实体**，是业务影响评估的锚点 |
 | **Action** | ❌ 无版本 | 标准动作模板（不是事件实例）。V1 仅 `input / click / select`，原地更新 |
 | **Api** | ❌ 无版本 | 业务关键接口。不存实例 URL，以 `method + path_pattern` 为身份，原地更新 |
 
@@ -25,7 +25,7 @@
 - **Api 无法精准对比变化**：浏览器侧只能观测请求/响应，无法感知后端内部逻辑变更。版本号变化不代表接口语义真的变了。
 - **Page 是唯一稳定锚点**：`route_pattern` 的变化是确定性信号，且 Page 承载的 Action 集合变化天然可观测。
 
-因此：**只有 Flow 和 Page 有版本表。Action 和 Api 是原地更新的简单记录，不追踪历史版本。影响面评估仅通过 Page 版本变化来驱动。**
+因此：**只有 Flow 和 Page 有版本表。Action 和 Api 是原地更新的简单记录，不追踪历史版本。业务影响评估仅通过 Page 版本变化来驱动。**
 
 ### 表简化对照
 
@@ -37,7 +37,7 @@ pages   + page_versions                pages + page_versions（保留）
 flows   + flow_versions                flows + flow_versions（保留）
 flow_step_entities                     flow_step_entities（保留，contains/next 权威源）
                                        graph_edges（新增，hosts/triggers/initiates 权威源）
-                                       change_sets + change_set_items（新增，变更集）
+                                       change_sets + change_set_items（新增，发布单）
 ```
 
 ### 核心关系
@@ -48,11 +48,11 @@ flow_step_entities                     flow_step_entities（保留，contains/ne
   - `actions.page_id`（FK，Action 单归属 Page）
   - Action→Api、Page→Api 的触发/发起关系由 `graph_edges` 承载，不在主表内存关系字段
 
-### 变更集
+### 发布单
 
-用户编辑 Action/Api → 暂存到变更集 → 提交变更集 → 系统收集受影响 Page → 生成新 `page_versions` → 写入新 `graph_edges` 行 → `needs_update` 传导到引用该 Page 的 Flow。
+用户编辑 Action/Api → 暂存到发布单 → 提交发布单 → 系统收集受影响 Page → 生成新 `page_versions` → 写入新 `graph_edges` 行 → `needs_update` 传导到引用该 Page 的 Flow。
 
-### 影响面评估（needs_update）
+### 业务影响评估（needs_update）
 
 **仅通过 Page 版本变化驱动**，不再通过 Action/Api：
 
@@ -60,14 +60,14 @@ flow_step_entities                     flow_step_entities（保留，contains/ne
 Flow 基线版本中引用的 Page 版本 ≠ Page 当前版本 → Flow needs_update
 ```
 
-Action 或 Api 的变更不直接触发 `needs_update`——因为它们没有版本号可以比对。用户修改 Action/Api 后，通过变更集提交触发受影响 Page 生成新版本，`needs_update` 自动传导到引用该 Page 的 Flow。
+Action 或 Api 的变更不直接触发 `needs_update`——因为它们没有版本号可以比对。用户修改 Action/Api 后，通过发布单提交触发受影响 Page 生成新版本，`needs_update` 自动传导到引用该 Page 的 Flow。
 
 ### 核心设计原则
 
 - **图谱 = 清洗后可复用的业务流程对象网络**，不是录制事实的堆砌
 - **Action = event template**，不是 event instance。录制时的具体值（如 `alice`、`A001`、`第 3 行`）不作为 Action 身份
 - **Page 先服务"去"，再服务"认"** — route_pattern 比 view_signature 优先
-- **Page 是变化检测的唯一锚点** — Action/Api 不追踪版本，影响面评估走 Page
+- **Page 是变化检测的唯一锚点** — Action/Api 不追踪版本，业务影响评估走 Page
 - **原始录制数据独立存放**，不直接混入图谱主表
 - **graph_edges 统一承载实体间关系** — 不用 JSON 数组存关系，双向索引覆盖任意节点图谱查询
 
@@ -182,7 +182,7 @@ PanoTestPlatform/
 | 标准 Flow (step 序列) | ✅ 图谱 flows 表 | ✅ 测试用例编排模板 |
 | 标准 Api (method, path_pattern) | ✅ 图谱 apis 表 | ✅ API 自动化调用目标 |
 | 实体间关系 (hosts/triggers/initiates) | ✅ graph_edges 表 | ❌ 不直接消费 |
-| 变更集 (change_sets) | ✅ 变更层 | ❌ 不直接消费 |
+| 发布单 (change_sets) | ✅ 变更层 | ❌ 不直接消费 |
 | 具体输入值（"A001"、"alice"） | ✅ 仅存于运行上下文 | ❌ 不硬编码到用例 |
 | 测试数据管理 | ❌ V1 不做 | ✅ 由 Robot Framework 或上层管理 |
 | 断言规则 | ❌ V1 不做 | ✅ 由 Robot Framework 用例定义 |

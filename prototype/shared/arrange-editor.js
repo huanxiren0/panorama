@@ -2,18 +2,18 @@
  * Flow 步骤编排编辑器（共享组件）
  * 与「录制管理·覆盖已有业务」的左右编排交互一致，但不选择业务
  * （Flow 已确定）。供以下入口统一调用：
- *   - 实体库 Flow 详情「修改」
- *   - 需求变更集 Flow「修改」
+ *   - 业务资产 Flow 详情「修改」
+ *   - 发布单 Flow「修改」
  *   - 并发冲突「基于最新基线重建」
- *   - 影响面分析 Flow「修改」
+ *   - 业务影响评估 Flow「修改」
  *
  * 用法：
  *   openArrangeEditor({
  *     title: '修改 Flow', flowName: '用户登录流程',
- *     changeSetName: '登录模块重构（draft）',   // 可选，展示已关联变更集
+ *     changeSetName: '登录模块重构（draft）',   // 可选，展示已关联发布单
  *     steps: [{type:'Page',name:'/login'}, ...], // 初始 Flow 步骤（右侧）
  *     recordSteps: [...], recordLabel: '...',    // 可选：传入后左侧显示「录制流水」（可拖拽），
- *                                                 // 与录制覆盖弹框一致；不传则显示实体库节点池
+ *                                                 // 与录制覆盖弹框一致；不传则显示业务资产节点池
  *     onSave: function(steps){...}               // 保存回调
  *   });
  * ============================================================ */
@@ -81,7 +81,7 @@
     '.ae-pick-panel{display:none;border:1px solid #e5e7eb;border-radius:10px;padding:12px;margin-bottom:10px;background:#fafbfc;}\n' +
     '.ae-pick-panel.open{display:block;}\n';
 
-  /* 内置实体库（与 flow-step-editor 的 lib 一致，可被 opts.lib 覆盖） */
+  /* 内置业务资产（与 flow-step-editor 的 lib 一致，可被 opts.lib 覆盖） */
   var DEFAULT_LIB = {
     Page:   ['/login', '/register', '/reset-password', '/dashboard', '/order/list'],
     Action: ['input #username', 'input #password', 'click #login-btn', 'input #sms-code', 'click #submit-btn'],
@@ -119,7 +119,7 @@
       list.innerHTML = html || '<li class="ae-empty">无录制节点</li>';
       return;
     }
-    // 实体库节点池模式（默认）
+    // 业务资产节点池模式（默认）
     var tab = STATE.tab;
     var names = (STATE.lib[tab] || []);
     var html = '';
@@ -139,7 +139,7 @@
     if (!list) return;
     var steps = STATE.steps;
     if (steps.length === 0) {
-      list.innerHTML = '<li class="ae-empty">暂无步骤 — 从左侧拖拽节点到此处，或点击「从实体库添加」</li>';
+      list.innerHTML = '<li class="ae-empty">暂无步骤 — 从左侧拖拽节点到此处，或点击「从业务资产添加」</li>';
       return;
     }
     var html = '';
@@ -223,7 +223,7 @@
         '<div class="ae-header">' +
           '<h3>' + ESC(opts.title || '编排 Flow 步骤') + '</h3>' +
           '<span class="ae-flow">' + ESC(opts.flowName || '') + '</span>' +
-          (opts.changeSetName ? '<span class="ae-cs-pill">变更集：' + ESC(opts.changeSetName) + '</span>' : '') +
+          (opts.changeSetName ? '<span class="ae-cs-pill">发布单：' + ESC(opts.changeSetName) + '</span>' : '') +
           '<button class="ae-close" onclick="window.__aeClose()">&times;</button>' +
         '</div>' +
         '<div class="ae-body">' +
@@ -233,7 +233,7 @@
                 ? '<div class="ae-col-title">录制流水<span style="font-weight:400;font-size:11px;color:#9ca3af;">（拖拽到右侧）</span></div>' +
                   '<div class="ae-col-hint">' + ESC(opts.recordLabel || '来自录制实例，按录制顺序排列') + '</div>' +
                   '<ul class="ae-list" id="ae-left-list"></ul>'
-                : '<div class="ae-col-title">实体库节点<span style="font-weight:400;font-size:11px;color:#9ca3af;">（拖拽到右侧）</span></div>' +
+                : '<div class="ae-col-title">业务资产节点<span style="font-weight:400;font-size:11px;color:#9ca3af;">（拖拽到右侧）</span></div>' +
                   '<div class="ae-tabs">' +
                     '<button class="ae-tab active" data-tab="Page" onclick="window.__aeTab(\'Page\')">Page</button>' +
                     '<button class="ae-tab" data-tab="Action" onclick="window.__aeTab(\'Action\')">Action</button>' +
@@ -246,7 +246,7 @@
               '<div class="ae-col-title">Flow 步骤<span style="font-weight:400;font-size:11px;color:#9ca3af;">（可增删排序）</span></div>' +
               '<ul class="ae-list" id="ae-right-list"></ul>' +
               '<div class="ae-col-actions">' +
-                '<button class="ae-btn" onclick="window.__aeTogglePick(true)">+ 从实体库添加</button>' +
+                '<button class="ae-btn" onclick="window.__aeTogglePick(true)">+ 从业务资产添加</button>' +
                 '<button class="ae-btn" onclick="window.__aeClear()">清空</button>' +
               '</div>' +
               '<div class="ae-pick-panel" id="ae-pick-panel">' +

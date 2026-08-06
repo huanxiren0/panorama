@@ -10,9 +10,9 @@
 
 | child-id | title | dir-name | goal | boundary | depends_on | experience_group | cross_review_required | cross_review_with | owner | editing_now | status | spawned_to |
 |----------|-------|----------|------|----------|------------|------------------|----------------------|-------------------|-------|-------------|--------|------------|
-| recording-normalization | 录制与归一化 | recording-normalization | Chrome 插件录制 → 工作台 → 管理中心 → 归一化引擎 → 实体库，产出标准 Action/Page/Flow | 含录屏/截图、流水修正、归一化审核，**不含**版本对比、影响面、自动化生成 | [] | core-recording | true | ["knowledge-analysis", "automation-consumption"] | TBD | false | pending | |
-| knowledge-analysis | 知识查询与分析 | knowledge-analysis | 拓扑图、版本 Diff、影响面分析、血缘明细，支撑变更评审与回归决策 | 依赖实体库数据，**不含**录制采集、归一化引擎、自动化生成 | ["recording-normalization"] | core-analysis | true | ["recording-normalization", "automation-consumption"] | TBD | true | in_progress | |
-| automation-consumption | 自动化测试消费 | automation-consumption | 实体库 → Robot Framework 用例生成 → 执行 → 报告回写，实现录制一次多处复用 | 依赖实体库标准实体，**不含**录制、归一化、知识分析 | ["recording-normalization"] | core-automation | true | ["recording-normalization", "knowledge-analysis"] | TBD | false | pending | |
+| recording-normalization | 录制与归一化 | recording-normalization | Chrome 插件录制 → 工作台 → 管理中心 → 归一化引擎 → 业务资产，产出标准 Action/Page/Flow | 含录屏/截图、流水修正、归一化审核，**不含**版本对比、影响面、自动化生成 | [] | core-recording | true | ["knowledge-analysis", "automation-consumption"] | TBD | false | pending | |
+| knowledge-analysis | 知识查询与分析 | knowledge-analysis | 拓扑图、版本 Diff、业务影响评估、血缘明细，支撑变更评审与回归决策 | 依赖业务资产数据，**不含**录制采集、归一化引擎、自动化生成 | ["recording-normalization"] | core-analysis | true | ["recording-normalization", "automation-consumption"] | TBD | true | in_progress | |
+| automation-consumption | 自动化测试消费 | automation-consumption | 业务资产 → Robot Framework 用例生成 → 执行 → 报告回写，实现录制一次多处复用 | 依赖业务资产标准实体，**不含**录制、归一化、知识分析 | ["recording-normalization"] | core-automation | true | ["recording-normalization", "knowledge-analysis"] | TBD | false | pending | |
 
 ---
 
@@ -33,9 +33,9 @@
 ├─ 知识库分组
 │   ├─ 链路拓扑可视化 (topology.html)             ← knowledge-analysis
 │   ├─ 版本 Diff 对比 (version-diff.html)         ← knowledge-analysis
-│   ├─ 接口影响面分析 (impact.html)               ← knowledge-analysis
+│   ├─ 接口业务影响评估 (impact.html)               ← knowledge-analysis
 │   └─ 数据血缘明细 (lineage.html)               ← knowledge-analysis
-└─ 实体库分组
+└─ 业务资产分组
     ├─ Action 目录 (entity-library.html#action)   ← automation-consumption / recording-normalization
     ├─ Page 目录 (entity-library.html#page)       ← automation-consumption / recording-normalization
     └─ Flow 目录 (entity-library.html#flow)       ← automation-consumption / recording-normalization
@@ -74,12 +74,12 @@
 
 ### 跨 Feature 跳转关系
 ```
-实体库详情 → 拓扑图 (在拓扑中打开)
-影响面分析 → 拓扑图 (在拓扑中打开)
+业务资产详情 → 拓扑图 (在拓扑中打开)
+业务影响评估 → 拓扑图 (在拓扑中打开)
 拓扑图 → 血缘明细 (查看血缘)
-拓扑图 → 影响面分析 (影响面)
+拓扑图 → 业务影响评估 (影响面)
 拓扑图 → 录屏与截图 (查看录屏)
-录制管理中心 → 实体库 (查看归一化结果)
+录制管理中心 → 业务资产 (查看归一化结果)
 录制管理中心 → 拓扑图 (在拓扑中打开)
 录制工作台 → 管理中心 (结束并保存后跳转)
 ```
@@ -91,7 +91,7 @@
 文件：`review-cross-feature.md`（母需求目录下，待首次横向 review 时创建）
 
 用于沉淀：
-- 实体库字段定义与引用关系的一致性审查结论
+- 业务资产字段定义与引用关系的一致性审查结论
 - 导航/术语/状态表达的统一性核对记录
 - 跨 feature 跳转链路的端到端验收用例
 - 共享 CSS/JS 变更的影响评估与发布节奏

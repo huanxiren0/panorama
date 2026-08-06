@@ -1,7 +1,7 @@
 # 业务全景平台 — 简化表结构设计 V1
 
 日期：2026-08-02（最后更新 2026-08-05）
-版本：V1（基于简化版本策略 + graph_edges 统一关系表 + 变更集 + 多业务系统隔离）
+版本：V1（基于简化版本策略 + graph_edges 统一关系表 + 发布单 + 多业务系统隔离）
 
 ---
 
@@ -10,16 +10,17 @@
 | 决策 | 说明 |
 |------|------|
 | Action / Api / Page 无版本 | 无法精准对比变化，原地更新；page 构成由 `graph_edges` 按 `pages.id` 承载 |
-| Flow 保留版本 | `current_version_id` 为最新编辑版本、`baseline_version_id` 为已发布执行版本；Flow 版本在编辑/保存时创建，变更集只把用户选定的版本晋升为基线（见 §5 / §7） |
+| Flow 保留版本 | `current_version_id` 为最新编辑版本、`baseline_version_id` 为已发布执行版本；Flow 版本在编辑/保存时创建，发布单只把用户选定的版本晋升为基线（见 §5 / §7） |
 | `flow_step_entities` 中 Page 直接引用 | 对 `entity_type=page`，`entity_id` 指向 `pages.id`（与 action/api 一致，当前状态） |
 | `graph_edges` 统一关系表 | hosts/initiates/triggers 为权威源（context = `pages.id`，**以 Flow 基线版本为准**：发布新基线时按基线步骤重导受影响 Page 的构成边、删旧写新，杜绝"实体已从 Flow 移除但关系残留"）；contains/next 从 `flow_step_entities` 派生（context = `flow_versions.id`） |
-| 变更集 = 批量晋升 Flow 基线 | 用户 **主动选择** 要纳入的 Flow 及其版本记入 `change_set_flows`（不再由实体变更自动派生；page/action/api 无版本、未必有变动，无法据此自动建版本）。可选捆绑实体变更。发布时把选定版本推进为基线（见 §5.3 / §5.4 / §5.5） |
-| 取消 needs_update 推导 | 不实时推导 Flow 是否过期；改为变更集提交建候选版本、发布推进基线（支持回滚与版本对比，见 §5 / §7） |
+| 发布单 = 批量晋升 Flow 基线 | 用户 **主动选择** 要纳入的 Flow 及其版本记入 `change_set_flows`（不再由实体变更自动派生；page/action/api 无版本、未必有变动，无法据此自动建版本）。可选捆绑实体变更。发布时把选定版本推进为基线（见 §5.3 / §5.4 / §5.5） |
+| 取消 needs_update 推导 | 不实时推导 Flow 是否过期；改为发布单提交建候选版本、发布推进基线（支持回滚与版本对比，见 §5 / §7） |
 | 多业务系统隔离 | 平台无用户/租户体系，`business_system_id` 是顶层隔离维度。所有业务数据表均通过 `business_system_id` 做数据隔离，查询强制过滤，写入自动注入（见 §2.5） |
-| 并发发布 = 单闸 based_on 校验（作废-重选） | 修改 Flow **必须先关联到变更集**（版本在变更集上下文中创建，无游离版本）。版本创建时快照分叉基线 `flow_versions.based_on_baseline_version_id`；发布仅一个校验：`based_on == 当前基线`？相等 → 直接发布；不等 → 本次版本**不采用**（留作历史），用户二选一：① 选择其他版本（选择器仅展示 `based_on == 当前基线` 的版本）② 基于最新基线重建新版本。不做 3-way merge、不做内容比对。`change_set_flows` 删除 `expected_baseline_version_id`。详见 §4.5 / §5.3 / §5.5 / §5.7 |
+| 并发发布 = 单闸 based_on 校验（作废-重选） | 修改 Flow **必须先关联到发布单**（版本在发布单上下文中创建，无游离版本）。版本创建时快照分叉基线 `flow_versions.based_on_baseline_version_id`；发布仅一个校验：`based_on == 当前基线`？相等 → 直接发布；不等 → 本次版本**不采用**（留作历史），用户二选一：① 选择其他版本（选择器仅展示 `based_on == 当前基线` 的版本）② 基于最新基线重建新版本。不做 3-way merge、不做内容比对。`change_set_flows` 删除 `expected_baseline_version_id`。详见 §4.5 / §5.3 / §5.5 / §5.7 |
 | 版本记录分叉基线 | `flow_versions.based_on_baseline_version_id`：创建版本时快照当时 `flows.baseline_version_id`，标识"该版本从哪个基线分叉"。**录制覆盖已有 Flow 时直接取覆盖动作时刻的最新基线**（不回溯录制开始时刻，简化处理；若录制中途他人发布，发布时由单闸校验拦下）。`change_set_flows.baseline_before_version_id`（发布时快照、供回滚）与之职责不同。见 §4.5 / §5.5 |
-| 覆盖已有 Flow 必须先关联变更集 | 录制管理「覆盖已有 Flow」在生成新版本前，必须先选择/创建变更集把该 Flow 纳入（`change_set_flows` 行），版本在变更集上下文中创建。覆盖交互：选择变更集后，左右分栏展示「录制流水节点 | Flow 步骤」，Flow 节点可增删，支持把录制流水节点拖入 Flow 步骤序列。见 §5.3 / §5.4 / §5.7 |
-| 编辑变更集可软删除忽略 Flow | `change_set_flows` 加 `deleted_at`：编辑时「忽略」某 Flow 仅置 `deleted_at=NOW()`（行保留、可恢复），不计入提交/发布范围。与 §5.7 的"选版本/重建"不同——后者 Flow 仍纳入、仅换发布目标版本，本特性是直接把 Flow 移出本变更集。见 §5.3 / §5.4 / §5.5 / §8 |
+| 覆盖已有 Flow 必须先关联发布单 | 录制管理「覆盖已有 Flow」在生成新版本前，必须先选择/创建发布单把该 Flow 纳入（`change_set_flows` 行），版本在发布单上下文中创建。覆盖交互：选择发布单后，左右分栏展示「录制流水节点 | Flow 步骤」，Flow 节点可增删，支持把录制流水节点拖入 Flow 步骤序列。见 §5.3 / §5.4 / §5.7 |
+| 编辑发布单可软删除忽略 Flow | `change_set_flows` 加 `deleted_at`：编辑时「忽略」某 Flow 仅置 `deleted_at=NOW()`（行保留、可恢复），不计入提交/发布范围。与 §5.7 的"选版本/重建"不同——后者 Flow 仍纳入、仅换发布目标版本，本特性是直接把 Flow 移出本发布单。见 §5.3 / §5.4 / §5.5 / §8 |
+| 实体溯源锚点（两级 source_node_id） | 实体表 `pages/actions/apis` 加 `source_node_id` = **首次识别来源**（创建时写入、原地更新不覆盖），用于业务资产浏览时溯源/回链截图；`flow_step_entities.source_node_id` = **步骤级观测锚点**（每个版本各自的来源节点），用于回查该版本观测到的实体实际内容（如 api 的 request/response 明细），实体内部逻辑变动在此留痕。两者职责不同、不可混用。见 §4.1 / §4.2 / §4.3 / §4.6 / §8.3 |
 
 ---
 
@@ -55,9 +56,9 @@
   flow_step_entities       — 流程版本的步骤序列（contains/next 的权威源）
   graph_edges              — 图谱关系表（hosts/triggers/initiates 权威源 + contains/next 派生）
 
-变更层：
-  change_sets              — 变更集
-  change_set_items         — 变更集条目
+发布层：
+  change_sets              — 发布单
+  change_set_items         — 发布单条目
 
 审计层：
   audit_logs               — 操作审计日志
@@ -67,7 +68,7 @@
 
 ## 2.5 `business_systems` — 被测业务系统
 
-用途：**业务系统是多业务系统隔离的顶层实体**。平台没有用户/租户体系，所有业务数据（recording、page、action、api、flow、变更集、审计日志）均通过 `business_system_id` 归属到具体业务系统。不同业务系统之间的数据完全隔离。
+用途：**业务系统是多业务系统隔离的顶层实体**。平台没有用户/租户体系，所有业务数据（recording、page、action、api、flow、发布单、审计日志）均通过 `business_system_id` 归属到具体业务系统。不同业务系统之间的数据完全隔离。
 
 | 字段 | 类型 | 说明 |
 |------|------|------|
@@ -102,7 +103,7 @@
 | `source_type` | VARCHAR(32) | 来源，V1 固定 `chrome_extension`（对齐原文档 `recording_mode`，V1 不引入 `ai` 模式） |
 | `operator` | VARCHAR(128) | 录制操作人（原名 `operator_name`，统一为 `operator` 以与 `change_sets` / `audit_logs` 一致） |
 | `remark` | VARCHAR(512) | 录制备注，说明本次录制目的/场景（恢复自原文档） |
-| `status` | VARCHAR(16) | 录制状态：`pending`（待处理）/ `success`（成功）/ `delete`（已删除）。默认 `pending` |
+| `status` | VARCHAR(16) | 录制状态：`pending`（录制中）/ `success`（已完成）/ `delete`（已删除）。默认 `pending` |
 | `started_at` | DATETIME | 录制开始时间 |
 | `ended_at` | DATETIME | 录制结束时间；NULL = 录制中。超时自动封存：会话断开或 30 分钟无新事件时由后端写入（对齐原文档 `ended_at` 语义） |
 | `deleted_at` | DATETIME | 软删除标记，NULL = 正常；非 NULL = 已假删除。与 `status='delete'` 联动，查询时优先使用 `deleted_at` 判断可见性 |
@@ -195,11 +196,12 @@
 | `name` | VARCHAR(255) | 页面名称 |
 | `route_pattern` | VARCHAR(255) | 路由模式，如 `#/fundList` |
 | `title` | VARCHAR(512) | 页面标题（录制自动采集 `document.title`） |
+| `source_node_id` | BIGINT | **首次识别来源**：实体身份首次被识别时对应的 `recording_nodes.id`（创建时写入，后续原地更新不覆盖），用于业务资产浏览时溯源 / 回链截图（`recording_media` 挂在该节点下）。录制被软删除后可能悬空，UI 显示"来源录制已删除"，FK 不级联删。区别于步骤级 `flow_step_entities.source_node_id`（观测锚点，见 §4.6 / §0） |
 | `deleted_at` | DATETIME | 软删除标记，NULL = 正常；非 NULL = 已假删除（见 §5.4 step 5） |
 | `created_at` | DATETIME | |
 | `updated_at` | DATETIME | |
 
-说明：页面为单表实体，与 `actions` / `apis` 一致，属性（`name` / `route_pattern` / `title`）**原地更新、无版本**。`status` 是实体级操作（如废弃整个页面），不依赖版本。删除采用 **软删除（假删除）**：仅置 `deleted_at`，不物理移除行；常规图谱/实体库查询以 `deleted_at IS NULL` 过滤（见 §8.1 / §8.2）。页面承载哪些 Action、发起 / 触发哪些 Api 的关系由 `graph_edges` 按 `pages.id` 上下文承载，不在此表内冗余。所有页面数据按 `business_system_id` 隔离。
+说明：页面为单表实体，与 `actions` / `apis` 一致，属性（`name` / `route_pattern` / `title`）**原地更新、无版本**。`status` 是实体级操作（如废弃整个页面），不依赖版本。删除采用 **软删除（假删除）**：仅置 `deleted_at`，不物理移除行；常规图谱/业务资产查询以 `deleted_at IS NULL` 过滤（见 §8.1 / §8.2）。页面承载哪些 Action、发起 / 触发哪些 Api 的关系由 `graph_edges` 按 `pages.id` 上下文承载，不在此表内冗余。所有页面数据按 `business_system_id` 隔离。
 
 ### 4.2 `actions` — 标准动作
 
@@ -214,6 +216,7 @@
 | `target_locator` | JSON | 定位规则，见下方结构 |
 | `fallback_locators` | JSON | 备用定位器列表 |
 | `input_binding` | VARCHAR(128) | 输入绑定槽位（仅 input/select），如 `asset_code` |
+| `source_node_id` | BIGINT | **首次识别来源**：实体身份首次被识别时对应的 `recording_nodes.id`（创建时写入，后续原地更新不覆盖），用于业务资产浏览时溯源 / 回链截图。录制被软删除后可能悬空，FK 不级联删。区别于步骤级 `flow_step_entities.source_node_id`（观测锚点，见 §4.6 / §0） |
 | `deleted_at` | DATETIME | 软删除标记，NULL = 正常；非 NULL = 已假删除（见 §5.4 step 5） |
 | `created_at` | DATETIME | |
 | `updated_at` | DATETIME | |
@@ -247,6 +250,7 @@ locator 策略优先级：`data-trace-id > data-testid > id > css > text`
 | `name` | VARCHAR(255) | 接口名称 |
 | `method` | VARCHAR(8) | HTTP 方法 |
 | `path_pattern` | VARCHAR(255) | 路径模式，如 `/api/trade/getFundDetail/{id}` |
+| `source_node_id` | BIGINT | **首次识别来源**：实体身份首次被识别时对应的 `recording_nodes.id`（创建时写入，后续原地更新不覆盖），用于业务资产浏览时溯源 / 回链截图。录制被软删除后可能悬空，FK 不级联删。区别于步骤级 `flow_step_entities.source_node_id`（观测锚点，见 §4.6 / §0） |
 | `deleted_at` | DATETIME | 软删除标记，NULL = 正常；非 NULL = 已假删除（见 §5.4 step 5） |
 | `created_at` | DATETIME | |
 | `updated_at` | DATETIME | |
@@ -272,8 +276,6 @@ locator 策略优先级：`data-trace-id > data-testid > id > css > text`
 
 约束：
 
-- `flow_type` 仅允许 `atomic / composite`（该字段在 `flow_versions` 中）
-- Composite Flow 通过 `flow_step_entities` 中 `entity_type=flow` 引用子 Flow
 - Flow 不再通过实体版本比对推导 `needs_update`。版本推进分两段：**提交（commit）** 时为受影响 Flow 新建候选版本并仅推进 `current_version_id`；**发布（publish）** 时才把 `baseline_version_id` 推进到候选版本（见 §5.4 / §5.5 / §7）。`baseline_version_id` 表示当前已发布的执行版本，与 `current_version_id` 可在「有未发布改动」时短暂不一致。
 
 ### 4.5 `flow_versions` — 流程版本快照
@@ -307,7 +309,7 @@ locator 策略优先级：`data-trace-id > data-testid > id > css > text`
 | `step_order` | INT | 步骤顺序 |
 | `entity_type` | VARCHAR(16) | `action / page / api / flow` |
 | `entity_id` | BIGINT | 实体 ID，**引用规则见下方** |
-| `source_node_id` | BIGINT | 来源录制节点 ID，用于截图回链 |
+| `source_node_id` | BIGINT | **步骤级观测锚点**：该步骤在对应录制中的实际节点 ID（`recording_nodes.id`）——如 api 步骤指向记录了 request/response 明细的 api 节点，action 步骤指向记录了元素信息的操作节点。用于：① 回查该版本观测到的实体**实际内容**（api 的请求/响应/耗时、元素的原始 selector），实体内部逻辑变动（身份未变、内容已变）即在此留痕；② 截图回链（`recording_media` 挂在该节点下）。**每个版本各自指向自己的节点**，区别于实体表 `source_node_id`（首次识别来源，见 §4.1 / §4.2 / §4.3 / §0）。库中手工添加的步骤可空 |
 | `created_at` | DATETIME | |
 
 **`entity_id` 引用规则**：
@@ -366,7 +368,7 @@ locator 策略优先级：`data-trace-id > data-testid > id > css > text`
 
 #### 4.7.2 `context_version_id` 语义
 
-- `hosts` / `triggers` / `initiates`：`context_version_id` = `pages.id`，表示这条关系属于哪个 Page（当前状态）。**以 Flow 基线版本为准**：Page 的构成（承载的 action / 发起或触发的 api）由各 Flow 的基线步骤观察而来——发布任一 Flow 新基线时，按**全部已发布 Flow 基线步骤的并集**重算受影响 Page 的边（删旧写新），不保留历史版本行。**重算扫描范围 = 全部已发布 Flow 的基线步骤，不限于本次变更集涉及的 Flow**：某实体（如 Api X）从 Flow F 新基线中移除后，只要仍被任一其他 Flow（如 Flow G）的基线步骤引用，其"在 Page 中"的边依然保留；只有当全部已发布基线都不再引用它时，旧边才随重算清除，不残留"X 在 Page 中"的过期事实。
+- `hosts` / `triggers` / `initiates`：`context_version_id` = `pages.id`，表示这条关系属于哪个 Page（当前状态）。**以 Flow 基线版本为准**：Page 的构成（承载的 action / 发起或触发的 api）由各 Flow 的基线步骤观察而来——发布任一 Flow 新基线时，按**全部已发布 Flow 基线步骤的并集**重算受影响 Page 的边（删旧写新），不保留历史版本行。**重算扫描范围 = 全部已发布 Flow 的基线步骤，不限于本次发布单涉及的 Flow**：某实体（如 Api X）从 Flow F 新基线中移除后，只要仍被任一其他 Flow（如 Flow G）的基线步骤引用，其"在 Page 中"的边依然保留；只有当全部已发布基线都不再引用它时，旧边才随重算清除，不残留"X 在 Page 中"的过期事实。
 - `contains` / `next`：`context_version_id` = `flow_versions.id`，表示这条关系属于哪个 Flow 版本快照。Flow 版本变化时生成新行，旧行保留。
 
 #### 4.7.3 写入时机
@@ -378,15 +380,15 @@ locator 策略优先级：`data-trace-id > data-testid > id > css > text`
 
 ---
 
-## 5. 变更层
+## 5. 发布层
 
-### 5.1 `change_sets` — 变更集
+### 5.1 `change_sets` — 发布单
 
 | 字段 | 类型 | 说明 |
 |------|------|------|
 | `id` | BIGINT PK | |
 | `business_system_id` | BIGINT FK | → `business_systems.id`，所属业务系统 |
-| `name` | VARCHAR(255) | 变更集名称，如 "修复资产查询页登录按钮定位" |
+| `name` | VARCHAR(255) | 发布单名称，如 "修复资产查询页登录按钮定位" |
 | `description` | TEXT | 变更说明 |
 | `status` | VARCHAR(32) | `draft / committed / published`（可加 `rolled_back`） |
 | `operator` | VARCHAR(128) | 操作人 |
@@ -394,7 +396,7 @@ locator 策略优先级：`data-trace-id > data-testid > id > css > text`
 | `created_at` | DATETIME | |
 | `updated_at` | DATETIME | |
 
-### 5.2 `change_set_items` — 变更集条目（被变更的实体）
+### 5.2 `change_set_items` — 发布单条目（被变更的实体）
 
 | 字段 | 类型 | 说明 |
 |------|------|------|
@@ -408,15 +410,15 @@ locator 策略优先级：`data-trace-id > data-testid > id > css > text`
 
 约束：
 
-- `UNIQUE (business_system_id, change_set_id, entity_type, entity_id)` — 同一变更集内同一实体不重复
+- `UNIQUE (business_system_id, change_set_id, entity_type, entity_id)` — 同一发布单内同一实体不重复
 
-> 实体变更为 **可选**：变更集的核心职责是批量晋升 Flow 基线（§5.3 / §5.5），实体变更仅在确有修改时捆绑提交，且不驱动 Flow 版本创建（见 §5.4）。
+> 实体变更为 **可选**：发布单的核心职责是批量晋升 Flow 基线（§5.3 / §5.5），实体变更仅在确有修改时捆绑提交，且不驱动 Flow 版本创建（见 §5.4）。
 
-> `change_type='delete'` 表示 **软删除（假删除）** 被变更实体：提交时不物理删除行，仅置该实体的 `deleted_at`（见 §5.4 step 5 与 §4.1/§4.2/§4.3）。实体库的硬删除在 V1 不做。
+> `change_type='delete'` 表示 **软删除（假删除）** 被变更实体：提交时不物理删除行，仅置该实体的 `deleted_at`（见 §5.4 step 5 与 §4.1/§4.2/§4.3）。业务资产的硬删除在 V1 不做。
 
-### 5.3 `change_set_flows` — 变更集选定的 Flow 及其版本
+### 5.3 `change_set_flows` — 发布单选定的 Flow 及其版本
 
-变更集 **不再** 由实体变更自动派生受影响 Flow。Flow 由用户 **主动选择** 纳入：对每个选定的 Flow，用户同时选择要晋升为基线的具体 `flow_version_id`（即 "这个变更集要把哪些 Flow 的哪个版本推上线"）。可选 `triggered_by_*` 记录该 Flow 是因哪个实体变更而被考虑纳入（来自 §8.2 的候选建议），仅作追溯、不影响流程。
+发布单 **不再** 由实体变更自动派生受影响 Flow。Flow 由用户 **主动选择** 纳入：对每个选定的 Flow，用户同时选择要晋升为基线的具体 `flow_version_id`（即 "这个发布单要把哪些 Flow 的哪个版本推上线"）。可选 `triggered_by_*` 记录该 Flow 是因哪个实体变更而被考虑纳入（来自 §8.2 的候选建议），仅作追溯、不影响流程。
 
 | 字段 | 类型 | 说明 |
 |------|------|------|
@@ -429,25 +431,25 @@ locator 策略优先级：`data-trace-id > data-testid > id > css > text`
 | `triggered_by_id` | BIGINT | 触发考虑的实体 ID（可选，仅追溯） |
 | `baseline_before_version_id` | BIGINT | 发布前该 Flow 的 `baseline_version_id` 快照（发布时填充，**仅作发布回滚锚点**，见 §5.6，不参与并发判定） |
 | `created_at` | DATETIME | |
-| `deleted_at` | DATETIME | 软删除标记，NULL = 正常；非 NULL = 编辑变更集时「忽略」该 Flow（行保留、可恢复，不参与提交/发布与图谱计算，见 §5.4/§5.5/§8） |
+| `deleted_at` | DATETIME | 软删除标记，NULL = 正常；非 NULL = 编辑发布单时「忽略」该 Flow（行保留、可恢复，不参与提交/发布与图谱计算，见 §5.4/§5.5/§8） |
 
 约束：
 
-- `UNIQUE (business_system_id, change_set_id, flow_id)` — 同一变更集内同一 Flow 不重复（已「忽略」的 Flow 仍占此唯一位，恢复后不重复）
+- `UNIQUE (business_system_id, change_set_id, flow_id)` — 同一发布单内同一 Flow 不重复（已「忽略」的 Flow 仍占此唯一位，恢复后不重复）
 - `flow_version_id` 不必等于该 Flow 当前的 `current_version_id`：用户可选历史版本以 "回退式发布"
 - 两个版本快照字段职责分明、不可混用：`flow_versions.based_on_baseline_version_id`（版本创建时，版本血统 / 发布校验唯一裁决）、`baseline_before_version_id`（发布时，回滚锚点）
-- `deleted_at` 非 NULL = 该 Flow 已在编辑时「忽略」：提交/发布仅处理 `deleted_at IS NULL` 的行；恢复（置 NULL）即重新纳入本变更集范围
+- `deleted_at` 非 NULL = 该 Flow 已在编辑时「忽略」：提交/发布仅处理 `deleted_at IS NULL` 的行；恢复（置 NULL）即重新纳入本发布单范围
 
-### 5.4 变更集提交（commit）
+### 5.4 发布单提交（commit）
 
 ```
-1. 用户创建变更集（status='draft'）
+1. 用户创建发布单（status='draft'）
 2. （可选）用户添加实体变更到 change_set_items（page/action/api，change_type=create/update/delete）
 3. 用户**主动选择**要纳入的 Flow 及其版本，写入 change_set_flows
    （flow_id + 主动选定的 flow_version_id；可借助 §8.2 查"引用某实体的 Flow"作为候选建议，
     但最终由用户逐条确认选择，系统不再自动派生）。
-   **强口径：修改/覆盖 Flow 必须先关联到本变更集**——Flow 的新版本只在变更集上下文中创建
-   （编辑 Flow 从变更集详情进入；录制「覆盖已有 Flow」必须先选择/创建变更集把该 Flow 纳入）。
+   **强口径：修改/覆盖 Flow 必须先关联到本发布单**——Flow 的新版本只在发布单上下文中创建
+   （编辑 Flow 从发布单详情进入；录制「覆盖已有 Flow」必须先选择/创建发布单把该 Flow 纳入）。
    版本创建时其 `based_on_baseline_version_id` 由创建动作写入（见 §4.5 / §5.7）
    - 编辑时若用户「忽略」某 Flow：不物理删除行，仅置该 `change_set_flows` 行的 `deleted_at=NOW()`（软删除）；
      恢复时置回 NULL 即重新纳入。被忽略的 Flow 不参与提交/发布范围计算（见 §5.5）
@@ -458,20 +460,20 @@ locator 策略优先级：`data-trace-id > data-testid > id > css > text`
    - delete（软删除 / 假删除）：不物理删除行，仅置 deleted_at=NOW()：
        · action / api：UPDATE actions/apis SET deleted_at=NOW()
        · page：UPDATE pages SET deleted_at=NOW()
-     软删除后实体在常规图谱/实体库查询中不可见（过滤 deleted_at IS NULL）
+     软删除后实体在常规图谱/业务资产查询中不可见（过滤 deleted_at IS NULL）
 6. Flow 版本**不在此创建**：各 Flow 的版本由用户编辑/保存 Flow 时生成
-   （current_version_id 推进，见 §7）；本变更集仅记录"要把哪个已有版本晋升为基线"
+   （current_version_id 推进，见 §7）；本发布单仅记录"要把哪个已有版本晋升为基线"
 7. 写 audit_logs（action='commit'，detail 含变更的实体列表与选定的 Flow/版本列表；
    delete 类条目记 action='delete'）
 ```
 
-> 设计要点：变更集的本质是 "批量晋升 Flow 基线"，而非 "侦测实体变化后自动建版本"。
+> 设计要点：发布单的本质是 "批量晋升 Flow 基线"，而非 "侦测实体变化后自动建版本"。
 > 因为 page/action/api 均为单表、无版本、也未必有实际改动，无法据其自动推导受影响 Flow 或自动创建 Flow 版本；
 > 故改为由用户主动选择 Flow 版本。§8.2 仅作候选建议，不再自动绑定。实体变更若填写，则在提交时应用（含软删除）。
 
 ### 5.5 发布（publish）
 
-提交仅确认 "要晋升哪些 Flow 版本"；发布才把选定版本真正推进为基线——这是变更集 "批量更改 Flow 基线" 的职责落点。
+提交仅确认 "要晋升哪些 Flow 版本"；发布才把选定版本真正推进为基线——这是发布单 "批量更改 Flow 基线" 的职责落点。
 
 ```
 1. （可选，发布评审）用 §8.3 对比每个选定 Flow 的 baseline 版 vs 选定版本（flow_version_id）差异
@@ -485,7 +487,7 @@ locator 策略优先级：`data-trace-id > data-testid > id > css > text`
 3. 对每个未忽略且通过校验的 Flow（deleted_at IS NULL）：
    - 先快照 baseline_before_version_id = 当前 flows.baseline_version_id
    - 再 flows.baseline_version_id := change_set_flows.flow_version_id（将用户选定的版本晋升为执行基线）
-4. 同步图谱构成关系：按**全部**已发布 Flow 基线步骤的**并集**（不限于本次变更集涉及的 Flow），重导受影响 Page 的 hosts + initiates + triggers 边
+4. 同步图谱构成关系：按**全部**已发布 Flow 基线步骤的**并集**（不限于本次发布单涉及的 Flow），重导受影响 Page 的 hosts + initiates + triggers 边
    （删旧写新，context = pages.id，见 §4.7.3）——确保"实体在 Page 中"的关系以基线版本为准，
    基线中已移除的实体（如某 Api 从 Page 中删除）其旧关系边同步清除，不残留过期事实；
    反之，若该 Api 仍被其他 Flow 基线引用（如 Flow G 的基线），其边保留（扫描范围口径见 §4.7.2）
@@ -496,7 +498,7 @@ locator 策略优先级：`data-trace-id > data-testid > id > css > text`
 ### 5.6 回滚（rollback）
 
 ```
-A. 回滚发布（publish rollback）：将本变更集关联的 Flow 的 baseline_version_id
+A. 回滚发布（publish rollback）：将本发布单关联的 Flow 的 baseline_version_id
    还原为 change_set_flows.baseline_before_version_id；change_sets.status → 'rolled_back'。
    此操作只回退基线、不新建版本（Flow 回到发布前的执行版本）。
    回滚后同样按 §4.7.3 重导受影响 Page 的 hosts/initiates/triggers 边（以回退后的基线为准），
@@ -508,16 +510,16 @@ B. 版本回滚（version rollback）：针对单个 Flow，取其某一历史 f
    则同步更新 baseline_version_id。写 audit_logs（action='rollback'）。
 ```
 
-> 设计要点：不再实时推导 `needs_update`。变更集是 "批量晋升 Flow 基线" 机制——用户主动选定 Flow 版本，
+> 设计要点：不再实时推导 `needs_update`。发布单是 "批量晋升 Flow 基线" 机制——用户主动选定 Flow 版本，
 > 提交时记录、发布时推进基线；滞后态在写入时消除。§8.2 仅作候选建议（不再自动绑定），§8.3 用于发布前的版本对比。
 
 ### 5.7 并发冲突：基于分叉基线的"作废-重选"策略（单闸）
 
-**场景**：多人（如 Person1、Person2）基于相同 Flow 各自创建变更集并各自创建版本。若 Person1 率先发布，把 `flows.baseline_version_id` 推进为自己的版本，Person2 再发布时其选定版本的 `based_on_baseline_version_id` 已与当前基线不符——必须处理，否则会 **静默覆盖** Person1 的发布成果。
+**场景**：多人（如 Person1、Person2）基于相同 Flow 各自创建发布单并各自创建版本。若 Person1 率先发布，把 `flows.baseline_version_id` 推进为自己的版本，Person2 再发布时其选定版本的 `based_on_baseline_version_id` 已与当前基线不符——必须处理，否则会 **静默覆盖** Person1 的发布成果。
 
 **机制**：
 
-1. **修改 Flow 必须先关联到变更集（强口径）**：Flow 版本只在变更集上下文中创建（编辑从变更集详情进入；录制「覆盖已有 Flow」必须先选择/创建变更集）。不存在游离版本。
+1. **修改 Flow 必须先关联到发布单（强口径）**：Flow 版本只在发布单上下文中创建（编辑从发布单详情进入；录制「覆盖已有 Flow」必须先选择/创建发布单）。不存在游离版本。
 2. **版本创建时快照分叉基线**：编辑/保存 Flow 时，`flow_versions.based_on_baseline_version_id` = 当时 `flows.baseline_version_id`；录制覆盖已有 Flow 时，**直接取覆盖动作时刻的最新基线**（不回溯录制开始时刻；若录制中途他人发布，由发布时校验拦下）。
 3. **发布时单闸校验**：对每个未忽略 Flow，比对 `flow_versions(flow_version_id).based_on_baseline_version_id == 当前 flows.baseline_version_id`？
    - **相等 → 直接发布**，基线推进到选定版本，无需任何合并；
@@ -525,7 +527,7 @@ B. 版本回滚（version rollback）：针对单个 Flow，取其某一历史 f
      - **① 选择其他版本**：从版本选择器重选——选择器仅展示 `based_on == 当前基线` 的版本（其余置灰并标注"基于旧基线 X"），选好后重新发布；
      - **② 基于最新基线重建**：以当前基线为底，重新编辑或重录生成新版本 Z'（`based_on = 当前基线`），`change_set_flows.flow_version_id := Z'` 后再发布。
    - **取舍**：冲突时 Person2 自己的 Flow 步骤改动**默认不自动并入**（选择其他版本则丢弃、重建则需重做）；但 `change_set_items` 里的 api/action 内部改动始终保留。
-4. **原子性**：只要变更集内有任一 Flow 发布受阻，整次发布失败，全部换成基于当前基线的版本后再发。
+4. **原子性**：只要发布单内有任一 Flow 发布受阻，整次发布失败，全部换成基于当前基线的版本后再发。
 5. **不丢历史**：被放弃的版本仍在 `flow_versions`（不可变快照），仅无法成为基线；原分叉版本保留供审计。
 6. **回退式发布**：用户仍可选历史版本（`based_on` 为更早基线）做"回退式发布"，发布时同样按 `based_on == 当前基线` 校验；若用户明确选择历史版本，视为有意回退，正常放行并写审计。
 
@@ -643,10 +645,10 @@ B. 版本回滚（version rollback）：针对单个 Flow，取其某一历史 f
 }
 ```
 
-**publish — 发布变更集**
+**publish — 发布（发布单上线）**
 ```json
 {
-  "summary": "发布变更集「登录模块重构」，推进 3 个 Flow 基线",
+  "summary": "发布「登录模块重构」，推进 3 个 Flow 基线",
   "changes": [
     { "field": "baseline_count", "label": "基线推进数", "old": "", "new": "3" }
   ],
@@ -658,10 +660,10 @@ B. 版本回滚（version rollback）：针对单个 Flow，取其某一历史 f
 }
 ```
 
-**commit — 提交变更集**
+**commit — 提交发布单**
 ```json
 {
-  "summary": "提交变更集「登录模块重构」",
+  "summary": "提交发布单「登录模块重构」",
   "changes": [
     { "field": "flows", "label": "关联 Flow", "old": "", "new": "3 个" },
     { "field": "entities", "label": "实体变更", "old": "", "new": "2 项" }
@@ -692,11 +694,11 @@ B. 版本回滚（version rollback）：针对单个 Flow，取其某一历史 f
 
 ## 7. 版本推进与基线管理（取消 `needs_update` 推导）
 
-简化 V1 **不再实时推导 Flow 是否过期**（`needs_update` 字段 / 计算均已移除）。改为 **主动推进** 更贴合变更集工作流。
+简化 V1 **不再实时推导 Flow 是否过期**（`needs_update` 字段 / 计算均已移除）。改为 **主动推进** 更贴合发布单工作流。
 
-**版本从哪来**：Flow 是平台唯一带版本的实体。**修改 Flow 必须先关联到变更集**（强口径，见 §5.4）——用户编辑/保存某个 Flow 时即生成新 `flow_versions` 行，并推进 `flows.current_version_id`（最新编辑版本）；录制「覆盖已有 Flow」同样必须先在变更集上下文中进行，生成新版本（`source_instance_id` 溯源、`based_on` = 覆盖时刻最新基线）。page / action / api 均为单表、无版本，其属性在编辑时原地更新。**每个版本生成时快照 `flow_versions.based_on_baseline_version_id` = 当时 `flows.baseline_version_id`**（记录版本血统，发布时唯一裁决依据，见 §4.5 / §5.5 / §5.7）。
+**版本从哪来**：Flow 是平台唯一带版本的实体。**修改 Flow 必须先关联到发布单**（强口径，见 §5.4）——用户编辑/保存某个 Flow 时即生成新 `flow_versions` 行，并推进 `flows.current_version_id`（最新编辑版本）；录制「覆盖已有 Flow」同样必须先在发布单上下文中进行，生成新版本（`source_instance_id` 溯源、`based_on` = 覆盖时刻最新基线）。page / action / api 均为单表、无版本，其属性在编辑时原地更新。**每个版本生成时快照 `flow_versions.based_on_baseline_version_id` = 当时 `flows.baseline_version_id`**（记录版本血统，发布时唯一裁决依据，见 §4.5 / §5.5 / §5.7）。
 
-**变更集的职责（见 §5.3 / §5.4 / §5.5 / §5.6）**：变更集本质是 "批量晋升 Flow 基线"——用户主动选择若干 Flow 及其版本，发布时把这些版本设为各 Flow 的 `baseline_version_id`。它 **不创建 Flow 版本**（版本由编辑产生），也 **不自动推导受影响 Flow**（实体无版本、未必有变动，无法据此推导）。
+**发布单的职责（见 §5.3 / §5.4 / §5.5 / §5.6）**：发布单本质是 "批量晋升 Flow 基线"——用户主动选择若干 Flow 及其版本，发布时把这些版本设为各 Flow 的 `baseline_version_id`。它 **不创建 Flow 版本**（版本由编辑产生），也 **不自动推导受影响 Flow**（实体无版本、未必有变动，无法据此推导）。
 
 - **提交（commit）**：可选应用实体变更（change_set_items）；记录选定的 Flow 版本到 `change_set_flows`；不新建 Flow 版本。
 - **发布（publish）**：把各选定 Flow 的 `baseline_version_id` 推进到用户选定的 `flow_version_id`，完成 "批量更改 Flow 基线"。
@@ -712,7 +714,7 @@ B. 版本回滚（version rollback）：针对单个 Flow，取其某一历史 f
 
 > 所有 `hosts` / `initiates` / `triggers` 关系都挂在 `pages.id` 上下文下（见 §4.7.2），**以 Flow 基线版本为准**：发布基线时已按基线步骤重导（删旧写新），graph_edges 即当前基线真值，不残留"实体已从 Flow 移除"的过期边。因此 page 与 api 的双向归属只需按 `context_version_type='page' AND context_version_id = 该 page 的 id` 过滤即可，`action` 触发的 api 因 `triggers` 边也带 page 上下文而自动纳入，**无需回查 `actions` / `apis` 主表推断**。
 
-> 软删除过滤：§8 各查询默认排除已软删除实体，叠加 `AND a.deleted_at IS NULL` / `AND ap.deleted_at IS NULL` / `AND p.deleted_at IS NULL`（按所 JOIN 的实体表），使已假删除的 action/api/page 不出现在图谱与受影响 Flow 发现结果中。变更集发布/提交范围查询额外叠加 `AND csf.deleted_at IS NULL`（csf = change_set_flows 别名），排除编辑时已「忽略」的 Flow。
+> 软删除过滤：§8 各查询默认排除已软删除实体，叠加 `AND a.deleted_at IS NULL` / `AND ap.deleted_at IS NULL` / `AND p.deleted_at IS NULL`（按所 JOIN 的实体表），使已假删除的 action/api/page 不出现在图谱与受影响 Flow 发现结果中。发布单提交/发布范围查询额外叠加 `AND csf.deleted_at IS NULL`（csf = change_set_flows 别名），排除编辑时已「忽略」的 Flow。
 
 **选 Page X**：查该 page 包含的 action 与 api。从 `graph_edges` 中取 `context_version_type='page'` 且 `context_version_id` 等于该 page 的 id 的行，筛选 `relation` 为 `hosts`（→ action）或 `initiates`/`triggers`（→ api）的边，JOIN `actions` / `apis` 取实体名称，输出每条边的关系来源（page承载 / page直接发起 / action触发）。
 
@@ -743,9 +745,9 @@ B. 版本回滚（version rollback）：针对单个 Flow，取其某一历史 f
 1. **覆盖率**：`next` 只存在于「步骤属于某个 Flow 版本」的情况下。若某次归一化观测到一次导航、但该导航从未被收进任何 Flow，则无对应 `next` 边，无法由此推导。
 2. **Flow 步骤组成**：`api Y → page B` 要成为一条直接的 `next` 边，前提是 **api 也是该 Flow 的步骤**（`flow_step_entities.entity_type = 'api'`）。若 Flow 只建模 `page + action`、把 api 当作 action 的衍生（不进步骤表），则需用「`action X` `triggers` `api Y`」+「`action X` `next` `page B`」两跳拼出该导航。
 
-### 8.2 按实体查引用该实体的 Flow（变更集候选建议）
+### 8.2 按实体查引用该实体的 Flow（发布单候选建议）
 
-该查询帮助用户在组装变更集时 **发现候选 Flow**：选定某 page / action / api 后，列出引用它的 Flow，供用户参考 "哪些 Flow 可能要纳入变更集"。注意：查询结果 **仅供建议**，不再自动写入 `change_set_flows`——最终纳入哪些 Flow、选哪个版本，由用户逐条主动决定（见 §5.3 / §5.4）。统一以 Flow 当前版本（`flows.current_version_id`）为入口。
+该查询帮助用户在组装发布单时 **发现候选 Flow**：选定某 page / action / api 后，列出引用它的 Flow，供用户参考 "哪些 Flow 可能要纳入发布单"。注意：查询结果 **仅供建议**，不再自动写入 `change_set_flows`——最终纳入哪些 Flow、选哪个版本，由用户逐条主动决定（见 §5.3 / §5.4）。统一以 Flow 当前版本（`flows.current_version_id`）为入口。
 
 **按 Page 查引用该 Page 的 Flow**：从 `flows` 表关联 `flow_versions`（取 `current_version_id`），再关联 `flow_step_entities`，筛选 `entity_type='page'` 且 `entity_id` 等于指定 page id 的行，返回去重后的 Flow id 和名称。
 
@@ -755,7 +757,7 @@ B. 版本回滚（version rollback）：针对单个 Flow，取其某一历史 f
 
 ### 8.3 Flow 版本对比（发布评审用）
 
-变更集发布前，对比受影响 Flow 的当前 `baseline_version_id`（已发布执行版）与用户在变更集中选定的 `flow_version_id`（候选晋升版）的步骤差异。由于 Page / Action / Api 均为当前状态实体（无版本），版本对比聚焦 **构成差异**：步骤的实体身份（`entity_id`）与顺序（`step_order`）是否变化；属性级漂移（如 page 的 route_pattern）不在 Flow 版本内冻结。
+发布单发布前，对比受影响 Flow 的当前 `baseline_version_id`（已发布执行版）与用户在发布单中选定的 `flow_version_id`（候选晋升版）的步骤差异。由于 Page / Action / Api 均为当前状态实体（无版本），版本对比聚焦 **构成差异**：步骤的实体身份（`entity_id`）与顺序（`step_order`）是否变化；属性级漂移（如 page 的 route_pattern）不在 Flow 版本内冻结。
 
 对指定 Flow，对比其基线版本（`baseline_version_id`）与候选版本（`flow_version_id`）在 `flow_step_entities` 中的步骤差异。以 `step_order` + `entity_type` 为匹配键，分三部分比对：
 
@@ -766,6 +768,8 @@ B. 版本回滚（version rollback）：针对单个 Flow，取其某一历史 f
 输出每项变更的 `step_order`、`entity_type`、变更类型以及两个版本各自的 `entity_id`。
 
 > 结构级差异（步骤新增 / 删除 / 顺序变化）即由上述 `added` / `removed` 得出；属性变化（如某 page 的 route_pattern）因实体为当前状态不在此比对范围内。
+
+**内容级对比（可选）**：两个版本 `entity_id` 相同（实体身份未变）但内部逻辑可能已变（如某 api 的响应体字段变化）——实体无版本、`apis` 主表体现不出，此时按两版步骤各自的 `source_node_id` 回查 `recording_nodes` 的 `request_body` / `response_body` / `cost_time_ms` 做内容差异展示（步骤级观测锚点，见 §4.6）。基线版本与候选版本步骤的 `source_node_id` 分别指向各自录制中的节点，原始明细 append-only 不覆盖，因此历史内容可回溯。
 
 ---
 
@@ -791,9 +795,9 @@ B. 版本回滚（version rollback）：针对单个 Flow，取其某一历史 f
 | `relation` | `hosts / triggers / initiates / contains / next` |
 | `context_version_type` | `flow / page` |
 | `status`（实体） | `draft / active / deprecated` |
-| `status`（变更集） | `draft / committed / published`（可 `rolled_back`） |
+| `status`（发布单） | `draft / committed / published`（可 `rolled_back`） |
 | `change_type`（版本） | `create / update / rollback` |
-| `change_type`（变更集条目） | `create / update / delete` |
+| `change_type`（发布单条目） | `create / update / delete` |
 | `media_type` | `screenshot / attachment` |
 
 ---
@@ -808,5 +812,5 @@ B. 版本回滚（version rollback）：针对单个 Flow，取其某一历史 f
 - **flow_versions**：`(business_system_id, flow_id, version)` 唯一索引（同一 Flow 下版本号不重复）；`(business_system_id, based_on_baseline_version_id)` 复合索引（发布校验按分叉基线查）
 - **flow_step_entities**：`(business_system_id, flow_version_id, step_order)` 唯一索引（同一版本内步骤顺序不重复）；`(business_system_id, entity_type, entity_id)` 复合索引（按实体反向查引用的 Flow）
 - **graph_edges**：`(business_system_id, from_type, from_id, to_type, to_id, relation, context_version_type, context_version_id)` 唯一索引（防重复边）；`(business_system_id, from_type, from_id)` 复合索引（按起点查）；`(business_system_id, to_type, to_id)` 复合索引（按终点查）；`(business_system_id, context_version_type, context_version_id)` 复合索引（按版本上下文查）；`(business_system_id, relation)` 复合索引（按关系类型筛选）
-- **change_sets**：`(business_system_id, status)` 复合索引（按状态筛选变更集）
-- **change_set_items**：`(business_system_id, change_set_id, entity_type, entity_id)` 唯一索引（同一变更集内同一实体不重复）；`(business_system_id, entity_type, entity_id)` 复合索引（按实体反查变更集）
+- **change_sets**：`(business_system_id, status)` 复合索引（按状态筛选发布单）
+- **change_set_items**：`(business_system_id, change_set_id, entity_type, entity_id)` 唯一索引（同一发布单内同一实体不重复）；`(business_system_id, entity_type, entity_id)` 复合索引（按实体反查发布单）

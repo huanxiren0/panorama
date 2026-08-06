@@ -38,7 +38,7 @@
   /* Sidebar */
   .sidebar{width:var(--sidebar-w);background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:10}
   .sidebar-brand{height:var(--header-h);display:flex;align-items:center;gap:10px;padding:0 20px;border-bottom:1px solid var(--border);font-weight:600;font-size:15px;letter-spacing:-0.01em;color:var(--fg)}
-  .sidebar-brand svg{flex-shrink:0;color:var(--accent)}
+  .sidebar-brand svg{flex-shrink:0;color:var(--accent);width:24px;height:24px}
   .sidebar-nav{flex:1;overflow-y:auto;padding:12px 0}
   .nav-section{padding:0 16px;margin-bottom:4px}
   .nav-section-label{font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted);padding:8px 0 4px}
@@ -46,9 +46,7 @@
   .nav-item:hover{background:#f0f0f2;color:var(--fg)}
   .nav-item.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
   .nav-item svg{width:16px;height:16px;flex-shrink:0;opacity:.7}
-  .nav-item.active svg{opacity:1}
-  .nav-badge{margin-left:auto;font-size:11px;font-weight:600;background:var(--accent-soft);color:var(--accent);padding:1px 7px;border-radius:99px}
-  .sidebar-footer{border-top:1px solid var(--border);padding:12px 16px;font-size:12px;color:var(--muted)}
+  .nav-item.active svg{opacity:1}.sidebar-footer{border-top:1px solid var(--border);padding:12px 16px;font-size:12px;color:var(--muted)}
 
   /* Main */
   .main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;min-height:100vh}
@@ -283,62 +281,67 @@
 
 <aside class="sidebar" data-od-id="sidebar">
   <div class="sidebar-brand">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/>
+      <path d="M2 12h20"/>
+      <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+    </svg>
     Panorama
   </div>
   <nav class="sidebar-nav">
 
-    <div class="nav-section">
-      <div class="nav-section-label">管理</div>
+  <div class="nav-section">
+    <div class="nav-section-label">管理</div>
       <a class="nav-item" href="business-system.html">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
         业务系统管理
       </a>
-    </div>
+  </div>
 
-    <div class="nav-section">
-      <div class="nav-section-label">采集</div>
-
+  <div class="nav-section">
+    <div class="nav-section-label">录制采集</div>
       <a class="nav-item" href="manual-recording.html">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-        手动录制
+        录制工作台
       </a>
       <a class="nav-item active" href="recording-management.html">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
         录制管理
-        <span class="nav-badge">3</span>
       </a>
-    </div>
-    <div class="nav-section">
-      <div class="nav-section-label">实体</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-label">资产</div>
       <a class="nav-item" href="entity-library.html">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
-        实体库
-        <span class="nav-badge">128</span>
+        业务资产
       </a>
-      <a class="nav-item" href="change-set.html">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-        需求变更集
-      </a>
-    </div>
-    <div class="nav-section">
-      <div class="nav-section-label">分析</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-label">版本与分析</div>
       <a class="nav-item" href="relationship-graph.html">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
         关系图谱
       </a>
       <a class="nav-item" href="impact-analysis.html">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-        影响面分析
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        业务影响评估
       </a>
-    </div>
-    <div class="nav-section">
-      <div class="nav-section-label">治理</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-label">治理</div>
+      <a class="nav-item" href="change-set.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+        发布单
+      </a>
       <a class="nav-item" href="audit-log.html">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
         审计日志
       </a>
-    </div>
+  </div>
+
   </nav>
   <div class="sidebar-footer">Panorama v1.3</div>
 </aside>
@@ -509,7 +512,7 @@
   </div>
 </div>
 
-<!-- New Business Modal（新建业务：名称 + 左右编排，无需选择业务/变更集） -->
+<!-- New Business Modal（新建业务：名称 + 左右编排，无需选择业务/发布单） -->
 <div class="modal-overlay" id="new-biz-modal" data-od-id="new-biz-modal">
   <div class="modal modal-sm">
     <div class="modal-header">
@@ -523,7 +526,7 @@
       </button>
     </div>
     <div class="modal-body">
-      <p style="font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.6;">未选择已有业务，本次录制将<b>新建业务</b>（新 Flow 首个版本，无需关联变更集）：</p>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.6;">未选择已有业务，本次录制将<b>新建业务</b>（新 Flow 首个版本，无需关联发布单）：</p>
       <div class="form-group">
         <label class="form-label" for="new-biz-name">业务名称 <span style="color:var(--danger);">*</span></label>
         <input class="form-input" type="text" id="new-biz-name" placeholder="请输入业务名称">
@@ -539,11 +542,11 @@
   </div>
 </div>
 
-<!-- Entity Picker Modal（从实体库添加节点：Page/Action/Api/Flow） -->
+<!-- Entity Picker Modal（从业务资产添加节点：Page/Action/Api/Flow） -->
 <div class="modal-overlay" id="entity-picker-modal" data-od-id="entity-picker-modal">
   <div class="modal modal-md">
     <div class="modal-header">
-      <div class="modal-title">添加节点 · 从实体库选择</div>
+      <div class="modal-title">添加节点 · 从业务资产选择</div>
       <button class="modal-close" onclick="closeModal('entity-picker-modal')">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
@@ -592,10 +595,10 @@
           </select>
         </div>
         <div id="override-cs-row" style="flex:1;min-width:220px;display:none;">
-          <label class="form-label" for="override-cs-select">关联变更集 <span style="color:var(--danger);">*</span></label>
+          <label class="form-label" for="override-cs-select">关联发布单 <span style="color:var(--danger);">*</span></label>
           <div style="display:flex;gap:8px;">
             <select class="form-input" id="override-cs-select" onchange="renderOverrideCsHint()">
-              <option value="">请选择变更集…</option>
+              <option value="">请选择发布单…</option>
             </select>
             <button class="btn-save-secondary" style="white-space:nowrap;flex-shrink:0;" onclick="openNewCsFromOverride()">+ 新建</button>
           </div>
@@ -612,12 +615,12 @@
           <div class="arrange-col-title">业务流水（可增删节点）</div>
           <ul class="flow-list" id="biz-flow-list" style="min-height:120px;"></ul>
           <div style="margin-top:8px;display:flex;gap:8px;">
-            <button class="btn-save-secondary" onclick="openEntityPicker()">+ 添加节点（从实体库）</button>
+            <button class="btn-save-secondary" onclick="openEntityPicker()">+ 添加节点（从业务资产）</button>
             <button class="btn-save-secondary" onclick="clearBizSteps()">清空</button>
           </div>
         </div>
       </div>
-      <div class="arrange-hint">从左侧录制流水拖拽节点到右侧业务流水；右侧节点可上移 / 下移 / 删除。未选择业务时将新建业务（需输入业务名称并关联变更集）。</div>
+      <div class="arrange-hint">从左侧录制流水拖拽节点到右侧业务流水；右侧节点可上移 / 下移 / 删除。未选择业务时将新建业务（需输入业务名称并关联发布单）。</div>
     </div>
     <div class="modal-footer" style="display:flex;justify-content:flex-end;gap:8px;padding:12px 20px;border-top:1px solid var(--border);">
       <button class="btn-save-secondary" onclick="closeModal('override-modal')">取消</button>
@@ -635,7 +638,7 @@
     <div class="modal-header">
       <div class="modal-title">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        新建变更集
+        新建发布单
       </div>
       <button class="modal-close" onclick="closeModal('new-cs-modal')">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -643,7 +646,7 @@
     </div>
     <div class="modal-body">
       <div class="form-group">
-        <label class="form-label" for="new-cs-remark">变更集备注</label>
+        <label class="form-label" for="new-cs-remark">发布单备注</label>
         <input class="form-input" type="text" id="new-cs-remark" placeholder="如：登录模块重构">
       </div>
       <div class="save-step-actions">
@@ -824,7 +827,7 @@ function clearBizSteps() {
   renderBizFlow();
 }
 
-// ── 从实体库添加节点（Page/Action/Api/Flow） ──
+// ── 从业务资产添加节点（Page/Action/Api/Flow） ──
 var entityLib = {
   Page:   ['/login', '/register', '/reset-password', '/dashboard', '/order/list'],
   Action: ['input #username', 'input #password', 'click #login-btn', 'input #sms-code', 'click #submit-btn'],
@@ -962,7 +965,7 @@ function openNewBusinessModal() {
   document.getElementById('new-biz-modal').classList.add('open');
 }
 
-// 覆盖已有业务：必须先关联变更集（强口径，见 schema §0 / §5.4）
+// 覆盖已有业务：必须先关联发布单（强口径，见 schema §0 / §5.4）
 var draftChangeSets = [
   { id: 'CS-20260805-001', remark: '登录模块重构（draft）' },
   { id: 'CS-20260805-002', remark: '支付流程优化（draft）' }
@@ -973,10 +976,10 @@ function openOverrideModal() {
   arrangeCtx = 'override';
   document.getElementById('override-biz-select').value = '';
   selectedOverrideCs = null;
-  // 未选业务 = 新建：变更集区隐藏，右侧业务流水清空
+  // 未选业务 = 新建：发布单区隐藏，右侧业务流水清空
   document.getElementById('override-cs-row').style.display = 'none';
   var csSel = document.getElementById('override-cs-select');
-  csSel.innerHTML = '<option value="">请选择变更集…</option>';
+  csSel.innerHTML = '<option value="">请选择发布单…</option>';
   draftChangeSets.forEach(function(cs) {
     var o = document.createElement('option');
     o.value = cs.id;
@@ -994,7 +997,7 @@ function openOverrideModal() {
   document.getElementById('override-modal').classList.add('open');
 }
 
-// 业务选择变化：选中业务 → 显示关联变更集区 + 预填该业务当前流水（覆盖）；未选 → 隐藏变更集区 + 清空流水（新建）
+// 业务选择变化：选中业务 → 显示关联发布单区 + 预填该业务当前流水（覆盖）；未选 → 隐藏发布单区 + 清空流水（新建）
 function onOverrideBizChange() {
   var sel = document.getElementById('override-biz-select');
   var csRow = document.getElementById('override-cs-row');
@@ -1013,13 +1016,13 @@ function renderOverrideCsHint() {
   var sel = document.getElementById('override-cs-select');
   var hint = document.getElementById('override-cs-hint');
   if (!sel.value) {
-    hint.innerHTML = '<span style="color:var(--warn);">⚠ 覆盖已有业务前必须先关联一个变更集：新版本将在该变更集上下文中创建，发布时晋升为基线。</span>';
+    hint.innerHTML = '<span style="color:var(--warn);">⚠ 覆盖已有业务前必须先关联一个发布单：新版本将在该发布单上下文中创建，发布时晋升为基线。</span>';
     return;
   }
   var cs = null;
   draftChangeSets.forEach(function(c){ if (c.id === sel.value) cs = c; });
   selectedOverrideCs = cs;
-  hint.innerHTML = '已关联：<b>' + cs.remark + '</b>。覆盖后生成新版本（based_on = 当前基线），需在该变更集内提交并发布后生效。';
+  hint.innerHTML = '已关联：<b>' + cs.remark + '</b>。覆盖后生成新版本（based_on = 当前基线），需在该发布单内提交并发布后生效。';
 }
 
 function openNewCsFromOverride() {
@@ -1046,10 +1049,10 @@ function confirmNewBusiness() {
   var name = document.getElementById('new-biz-name').value.trim();
   if (!name) { document.getElementById('new-biz-name').focus(); return; }
   if (bizFlowSteps.length === 0) {
-    showToast('业务流水为空：请从左侧拖拽节点或从实体库添加节点后再保存');
+    showToast('业务流水为空：请从左侧拖拽节点或从业务资产添加节点后再保存');
     return;
   }
-  document.getElementById('confirm-msg').textContent = '确认将录制保存为新业务「' + name + '」？（' + bizFlowSteps.length + ' 步编排）新建业务无需关联变更集。';
+  document.getElementById('confirm-msg').textContent = '确认将录制保存为新业务「' + name + '」？（' + bizFlowSteps.length + ' 步编排）新建业务无需关联发布单。';
   window.__newJustConfirmed = true;
   window.__overrideJustConfirmed = false;
   closeModal('new-biz-modal');
@@ -1059,13 +1062,13 @@ function confirmNewBusiness() {
 function confirmOverride() {
   var sel = document.getElementById('override-biz-select');
   if (!sel.value) {
-    // 未选业务 = 新建：弹框输入业务名称并关联变更集
+    // 未选业务 = 新建：弹框输入业务名称并关联发布单
     openNewBusinessModal();
     return;
   }
   var csSel = document.getElementById('override-cs-select');
   if (!csSel.value) {
-    showInlineTip('override-cs-hint', '请先选择或新建变更集，覆盖已有业务必须关联变更集');
+    showInlineTip('override-cs-hint', '请先选择或新建发布单，覆盖已有业务必须关联发布单');
     return;
   }
   var name = sel.options[sel.selectedIndex].text;
@@ -1074,7 +1077,7 @@ function confirmOverride() {
     showToast('业务流水为空：请从左侧拖拽节点或添加节点后再保存');
     return;
   }
-  document.getElementById('confirm-msg').textContent = '确认在变更集「' + csName + '」中覆盖业务「' + name + '」？覆盖生成新版本（' + bizFlowSteps.length + ' 步编排），需在该变更集内提交并发布后生效（此操作影响当前基线）。';
+  document.getElementById('confirm-msg').textContent = '确认在发布单「' + csName + '」中覆盖业务「' + name + '」？覆盖生成新版本（' + bizFlowSteps.length + ' 步编排），需在该发布单内提交并发布后生效（此操作影响当前基线）。';
   window.__overrideJustConfirmed = true;
   closeModal('override-modal');
   document.getElementById('confirm-modal').classList.add('open');
@@ -1092,7 +1095,7 @@ function doConfirmSave() {
   closeModal('confirm-modal');
   if (window.__overrideJustConfirmed) {
     window.__overrideJustConfirmed = false;
-    showToast('已生成新版本并关联到变更集，可在变更集内提交并发布');
+    showToast('已生成新版本并关联到发布单，可在发布单内提交并发布');
   } else if (window.__newJustConfirmed) {
     window.__newJustConfirmed = false;
     showToast('已新建业务');

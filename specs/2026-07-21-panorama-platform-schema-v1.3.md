@@ -70,7 +70,7 @@ Flow 版本快照中的每个步骤必须携带 `entity_version`，确保基线�
 
 - `flow_step_entities` 中支持 `entity_type = 'flow'` 的步骤，并携带 `entity_key` + `entity_version` 指向被引用子流的某个版本
 - `flows` 增加 `flow_type`（`atomic` = 仅实体步骤 / `composite` = 含子流步骤）
-- **嵌套展开**：拓扑图、版本对比、影响面分析、执行时，通过递归查询子流版本的 `flow_step_entities` 展开为扁平的 Action/Page/Api 步骤（每个锁定 `entity_version`），保证可视化与变更传播不遗漏
+- **嵌套展开**：拓扑图、版本对比、业务影响评估、执行时，通过递归查询子流版本的 `flow_step_entities` 展开为扁平的 Action/Page/Api 步骤（每个锁定 `entity_version`），保证可视化与变更传播不遗漏
 - **环检测**：编排与保存时禁止循环依赖（A⊃B⊃A）
 - **变更传播递归**：子流版本变更时，引用它的父 Flow 同步推导 `needs_update`（向上递归）
 
@@ -172,9 +172,9 @@ Flow 版本快照中的每个步骤必须携带 `entity_version`，确保基线�
 | 字段 | 类型 | 必填 | 说明 |
 |------|------|------|------|
 | `id` | BIGINT PK AUTO_INCREMENT | 是 | 内部主键 |
-| `biz_code` | VARCHAR(64) | 否 | 主属业务标识，用于实体库按业务筛选（治理域 PRD-F-091） |
-| `module` | VARCHAR(64) | 否 | 所属业务模块，用于实体库按模块归类 |
-| `tags` | JSON | 否 | 标签数组，如 `["登录","核心流程"]`，用于实体库标签筛选与全局搜索 |
+| `biz_code` | VARCHAR(64) | 否 | 主属业务标识，用于业务资产按业务筛选（治理域 PRD-F-091） |
+| `module` | VARCHAR(64) | 否 | 所属业务模块，用于业务资产按模块归类 |
+| `tags` | JSON | 否 | 标签数组，如 `["登录","核心流程"]`，用于业务资产标签筛选与全局搜索 |
 | `source_instance_ids` | JSON | 是 | 来源录制实例 ID 列表 |
 | `created_at` | DATETIME | 是 | 创建时间 |
 | `updated_at` | DATETIME | 是 | 更新时间 |
@@ -199,7 +199,7 @@ Flow 版本快照中的每个步骤必须携带 `entity_version`，确保基线�
 | `locator_value` | VARCHAR(1024) | 是 | 定位器值 |
 | `fallback_locators` | JSON | 否 | 降级定位器列表 |
 | `page_id` | BIGINT | 否 | 所属标准页面 ID，引用 `pages.id`，可空（跨页面动作） |
-| `example_media_ids` | JSON | 否 | 代表性截图 ID 列表，引用 `recording_media.id`，用于实体库展示 |
+| `example_media_ids` | JSON | 否 | 代表性截图 ID 列表，引用 `recording_media.id`，用于业务资产展示 |
 | `change_description` | TEXT | 否 | 变更说明 |
 | `operator` | VARCHAR(128) | 是 | 操作人 |
 | `created_at` | DATETIME | 是 | 创建时间 |
@@ -216,9 +216,9 @@ Flow 版本快照中的每个步骤必须携带 `entity_version`，确保基线�
 | 字段 | 类型 | 必填 | 说明 |
 |------|------|------|------|
 | `id` | BIGINT PK AUTO_INCREMENT | 是 | 内部主键 |
-| `biz_code` | VARCHAR(64) | 否 | 主属业务标识，用于实体库按业务筛选（治理域 PRD-F-091） |
-| `module` | VARCHAR(64) | 否 | 所属业务模块，用于实体库按模块归类 |
-| `tags` | JSON | 否 | 标签数组，用于实体库标签筛选与全局搜索 |
+| `biz_code` | VARCHAR(64) | 否 | 主属业务标识，用于业务资产按业务筛选（治理域 PRD-F-091） |
+| `module` | VARCHAR(64) | 否 | 所属业务模块，用于业务资产按模块归类 |
+| `tags` | JSON | 否 | 标签数组，用于业务资产标签筛选与全局搜索 |
 | `source_instance_ids` | JSON | 是 | 来源录制实例 ID 列表 |
 | `created_at` | DATETIME | 是 | 创建时间 |
 | `updated_at` | DATETIME | 是 | 更新时间 |
@@ -243,7 +243,7 @@ Flow 版本快照中的每个步骤必须携带 `entity_version`，确保基线�
 | `base_url` | VARCHAR(512) | 是 | 页面所属系统的基础 URL，如 `https://asset.example.com` |
 | `route_pattern` | VARCHAR(512) | 是 | 路由模式（相对 base_url 的路径），支持通配符 |
 | `title` | VARCHAR(512) | 否 | HTML 页面标题（document.title），录制时自动采集，用于辅助识别和回归验证 |
-| `example_media_ids` | JSON | 否 | 代表性截图 ID 列表，引用 `recording_media.id`，用于实体库展示 |
+| `example_media_ids` | JSON | 否 | 代表性截图 ID 列表，引用 `recording_media.id`，用于业务资产展示 |
 | `change_description` | TEXT | 否 | 变更说明 |
 | `operator` | VARCHAR(128) | 是 | 操作人 |
 | `created_at` | DATETIME | 是 | 创建时间 |
@@ -269,9 +269,9 @@ Flow 版本快照中的每个步骤必须携带 `entity_version`，确保基线�
 | `name` | VARCHAR(255) | 是 | 接口名称 |
 | `method` | VARCHAR(16) | 是 | HTTP 请求方法 |
 | `path_pattern` | VARCHAR(512) | 是 | API 路径模式，支持路径参数占位符 `{param}` |
-| `biz_code` | VARCHAR(64) | 否 | 主属业务标识，用于实体库按业务筛选（治理域 PRD-F-091） |
-| `module` | VARCHAR(64) | 否 | 所属业务模块，用于实体库按模块归类 |
-| `tags` | JSON | 否 | 标签数组，用于实体库标签筛选与全局搜索 |
+| `biz_code` | VARCHAR(64) | 否 | 主属业务标识，用于业务资产按业务筛选（治理域 PRD-F-091） |
+| `module` | VARCHAR(64) | 否 | 所属业务模块，用于业务资产按模块归类 |
+| `tags` | JSON | 否 | 标签数组，用于业务资产标签筛选与全局搜索 |
 | `source_instance_ids` | JSON | 是 | 来源录制实例 ID 列表 |
 | `created_at` | DATETIME | 是 | 创建时间 |
 | `updated_at` | DATETIME | 是 | 更新时间 |
@@ -299,7 +299,7 @@ Flow 版本快照中的每个步骤必须携带 `entity_version`，确保基线�
 | `response_schema` | JSON | 否 | 响应体结构描述 |
 | `query_params` | JSON | 否 | URL 查询参数定义 |
 | `headers` | JSON | 否 | 请求头定义 |
-| `example_media_ids` | JSON | 否 | 代表性截图 ID 列表，引用 `recording_media.id`，用于实体库展示 |
+| `example_media_ids` | JSON | 否 | 代表性截图 ID 列表，引用 `recording_media.id`，用于业务资产展示 |
 | `change_description` | TEXT | 否 | 变更说明 |
 | `operator` | VARCHAR(128) | 是 | 操作人 |
 | `created_at` | DATETIME | 是 | 创建时间 |
@@ -533,7 +533,7 @@ WHERE fse.entity_type = 'action'
 - **自动派生**：归一化保存 Flow 时，依据 `recording_nodes` 时序（`node_order` / `timestamp_ms`）与 `flow_step_entities.source_node_id` 推导实体间关系，批量写入三张关系表，`evidence_type=auto_recorded`，并回填 `source_instance_id` / `source_flow_version_id`、`subject_version_id` / `object_version_id`。
 - **手动标注**：用户在图谱 UI 手动添加/修正的关系，`evidence_type=manual`，`source_flow_version_id` / `source_instance_id` 为空。
 - **去重**：相同 `(主体外键, subject_version_id, relation_type, object_entity_type, object_entity_id, source_flow_version_id)` 不重复插入；同一 Flow 版本多次观测到同一关系不会重复写入，但不同 Flow 版本观测到同一关系时**各存一行**，保留观测来源追溯。`source_flow_version_id` 为空的记录（手动标注）与有来源的记录互不覆盖。
-- **实时查询**：拓扑可视化与影响面分析直接取 `subject_version_id` 等于主体 `current_version_id` 的行，如需去重按实体关系字段加 `DISTINCT`；历史版本关系通过 `subject_version_id` 保留，用于 Flow 版本回滚与审计。
+- **实时查询**：拓扑可视化与业务影响评估直接取 `subject_version_id` 等于主体 `current_version_id` 的行，如需去重按实体关系字段加 `DISTINCT`；历史版本关系通过 `subject_version_id` 保留，用于 Flow 版本回滚与审计。
 - **关系更新**：当新 Flow 版本引入新观测到同一关系时，按 `source_flow_version_id` 写入新行，不覆盖旧版本的行。旧版本关系行保留，用于还原历史 Flow 版本的快照。若某版本关系未再被任何 Flow 版本引用，可异步标记为 `archived`（后续扩展），V1 通过版本过滤即可忽略。
 - **变更传播**：实体版本变更（§1.5 needs_update）通过 `flow_step_entities` 中引用的实体版本比对推导，关系表不维护派生状态。
 
@@ -676,7 +676,7 @@ ORDER BY entity_type, entity_key;
 > 4. 客体实体（Action / Api）的当前版本通过 `actions.current_version_id` / `apis.current_version_id` 关联对应版本表；
 > 5. 如需查询历史版本，只需把 `p.current_version_id` 替换为指定版本 ID `pv.id = :指定版本_id` 即可；历史关系行仍保留在关系表中，不会被覆盖。
 
-**SQL 示例：影响面分析 — 从 Flow 查到 Page，再查到 Action / Api，再反查 Api 被哪些 Flow 引用**
+**SQL 示例：业务影响评估 — 从 Flow 查到 Page，再查到 Action / Api，再反查 Api 被哪些 Flow 引用**
 
 ```sql
 -- 1) 从 Flow 基线版本递归展开子流，查出所有关联的 Page
@@ -754,7 +754,7 @@ ORDER BY f.flow_key, fv.version;
 > 1. 第 1 步以 `flows.baseline_version_id` 为入口，使用递归 CTE 展开 `entity_type = 'flow'` 的子流步骤；子流通过 `flow_step_entities.entity_id` + `entity_version` 定位到具体 `flow_versions.id`。
 > 2. 第 2 步把第 1 步得到的 Page ID 集合作为条件，查询 `page_relations` 中 `relation_type = 'hosts'` 的 Action 和 `relation_type = 'initiates'` 的 Api，用 `UNION ALL` 合并结果。同一关系可能被多个 Flow 版本观测到（`source_flow_version_id` 不同），用 `DISTINCT` 去重。如需按具体 Flow 版本过滤，加 `AND pr.source_flow_version_id = :flow_version_id` 条件。
 > 3. 第 3 步从 `flow_step_entities` 反查 `entity_type = 'api'` 且 `entity_id = :api_id` 的 Flow 版本；`is_baseline` 标记该版本是否为 Flow 的基线版本，便于判断当前生效的用例范围。
-> 4. 完整影响面分析链：Flow → Page → Action / Api → 受影响的 Flow 列表，可用于评估实体变更后的回归范围与用例维护优先级。
+> 4. 完整业务影响评估链：Flow → Page → Action / Api → 受影响的 Flow 列表，可用于评估实体变更后的回归范围与用例维护优先级。
 
 **版本变化示例：page01 v1 与 v2 的关系不同**
 
@@ -1181,7 +1181,7 @@ WHERE ar.object_entity_type = 'page'
 
 ## 5. 治理层表
 
-治理层表承载业务治理域的审计追溯与发布治理能力，独立于图谱主层，记录对实体、版本、录制实例、需求变更集的变更历史，是「可信、可发现、可追溯」的数据底座。
+治理层表承载业务治理域的审计追溯与发布治理能力，独立于图谱主层，记录对实体、版本、录制实例、发布单的变更历史，是「可信、可发现、可追溯」的数据底座。
 
 ### 5.1 `audit_logs` — 审计日志
 
@@ -1214,15 +1214,15 @@ WHERE ar.object_entity_type = 'page'
 - 审计日志为**只追加**表，不修改、不删除（合规追溯要求）
 - V1 不做用户权限/角色表，`actor` 由外部认证体系透传，本表仅记录标识
 
-### 5.2 `change_sets` — 需求变更集
+### 5.2 `change_sets` — 发布单
 
 用途：保存一次发布治理的工作单元，用于绑定多个业务 Flow、统一分析影响面、预览版本差异并一键发布为基线。
 
 | 字段 | 类型 | 必填 | 说明 |
 |------|------|------|------|
 | `id` | BIGINT PK AUTO_INCREMENT | 是 | 内部主键 |
-| `change_set_key` | VARCHAR(64) UNIQUE | 是 | 变更集业务键，建议格式 `cs_{date}_{seq}` |
-| `name` | VARCHAR(255) | 是 | 变更集名称 |
+| `change_set_key` | VARCHAR(64) UNIQUE | 是 | 发布单业务键，建议格式 `cs_{date}_{seq}` |
+| `name` | VARCHAR(255) | 是 | 发布单名称 |
 | `remark` | VARCHAR(512) | 否 | 发布目的/场景说明 |
 | `status` | VARCHAR(32) | 是 | 状态：`draft` / `publishing` / `published` / `archived` |
 | `operator` | VARCHAR(128) | 是 | 创建人 |
@@ -1237,20 +1237,20 @@ WHERE ar.object_entity_type = 'page'
 - `KEY idx_operator (operator)`
 - `KEY idx_created_at (created_at)`
 
-### 5.3 `change_set_flows` — 变更集与 Flow 绑定关系
+### 5.3 `change_set_flows` — 发布单与 Flow 绑定关系
 
-用途：记录变更集绑定的每个业务 Flow，保存绑定时的当前版本、目标发布版本、发布前基线版本及发布结果。
+用途：记录发布单绑定的每个业务 Flow，保存绑定时的当前版本、目标发布版本、发布前基线版本及发布结果。
 
 | 字段 | 类型 | 必填 | 说明 |
 |------|------|------|------|
 | `id` | BIGINT PK AUTO_INCREMENT | 是 | 内部主键 |
-| `change_set_id` | BIGINT | 是 | 所属变更集 ID，引用 `change_sets.id` |
+| `change_set_id` | BIGINT | 是 | 所属发布单 ID，引用 `change_sets.id` |
 | `flow_id` | BIGINT | 是 | 绑定 Flow ID，引用 `flows.id` |
-| `current_version_id` | BIGINT | 否 | 绑定/创建变更集时的 `flows.current_version_id` 快照，用于发布预览对比 |
+| `current_version_id` | BIGINT | 否 | 绑定/创建发布单时的 `flows.current_version_id` 快照，用于发布预览对比 |
 | `target_version_id` | BIGINT | 是 | 本次要发布为基线的目标 `flow_versions.id` |
 | `baseline_version_id_before` | BIGINT | 否 | 发布前 `flows.baseline_version_id` 快照，用于回滚与审计 |
 | `publish_status` | VARCHAR(32) | 是 | 发布状态：`pending` / `published` / `failed` |
-| `sort_order` | INT | 是 | 变更集内 Flow 展示顺序 |
+| `sort_order` | INT | 是 | 发布单内 Flow 展示顺序 |
 | `created_at` | DATETIME | 是 | 创建时间 |
 | `updated_at` | DATETIME | 是 | 更新时间 |
 
@@ -1265,17 +1265,17 @@ WHERE ar.object_entity_type = 'page'
 
 - 发布预览通过对比 `current_version_id` 与 `target_version_id` 对应的 `flow_step_entities` 实现。
 - 一键发布时，在事务内批量更新 `flows.baseline_version_id = target_version_id`，并将 `change_set_flows.publish_status` 置为 `published`。
-- 影响面分析在变更集中实时扫描 `flow_step_entities` 推导，不单独落库。
+- 业务影响评估在发布单中实时扫描 `flow_step_entities` 推导，不单独落库。
 - 发布操作会写入 `audit_logs`（`operation = 'publish'`，`entity_type = 'change_set'`）。
 
-### 5.4 `change_set_entities` — 变更集与实体变更绑定
+### 5.4 `change_set_entities` — 发布单与实体变更绑定
 
-用途：记录变更集直接声明的实体级变更（Page/Action/Api），用于按实体反查变更集、补充变更集影响面分析。当用户明确知道"本次变更改了哪些实体"时，可直接录入，不必先通过 Flow 间接推导。
+用途：记录发布单直接声明的实体级变更（Page/Action/Api），用于按实体反查发布单、补充发布单业务影响评估。当用户明确知道"本次变更改了哪些实体"时，可直接录入，不必先通过 Flow 间接推导。
 
 | 字段 | 类型 | 必填 | 说明 |
 |------|------|------|------|
 | `id` | BIGINT PK AUTO_INCREMENT | 是 | 内部主键 |
-| `change_set_id` | BIGINT | 是 | 所属变更集 ID，引用 `change_sets.id` |
+| `change_set_id` | BIGINT | 是 | 所属发布单 ID，引用 `change_sets.id` |
 | `entity_type` | VARCHAR(16) | 是 | 实体类型：`page` / `action` / `api` |
 | `entity_id` | BIGINT | 是 | 实体 ID，引用对应实体主表（`pages.id` / `actions.id` / `apis.id`） |
 | `version_id` | BIGINT | 否 | 变更后的版本 ID，多态引用对应版本表主键（`page`→`page_versions.id`、`action`→`action_versions.id`、`api`→`api_versions.id`） |
@@ -1286,13 +1286,13 @@ WHERE ar.object_entity_type = 'page'
 
 索引：
 
-- `UNIQUE KEY uk_cse_entity (change_set_id, entity_type, entity_id)` — 同一变更集内同一实体不重复记录
-- `KEY idx_cse_change_set (change_set_id)` — 按变更集查询实体变更
-- `KEY idx_cse_entity (entity_type, entity_id)` — 按实体反查变更集
+- `UNIQUE KEY uk_cse_entity (change_set_id, entity_type, entity_id)` — 同一发布单内同一实体不重复记录
+- `KEY idx_cse_change_set (change_set_id)` — 按发布单查询实体变更
+- `KEY idx_cse_entity (entity_type, entity_id)` — 按实体反查发布单
 
 说明：
 
-- 实体变更是**人工录入**，不自动派生。用户发布前在变更集 UI 中手动添加"本次变更了哪些实体"，系统据此反查引用这些实体的 Flow，辅助影响面评估。
+- 实体变更是**人工录入**，不自动派生。用户发布前在发布单 UI 中手动添加"本次变更了哪些实体"，系统据此反查引用这些实体的 Flow，辅助业务影响评估。
 - **一键绑定受影响 Flow**：系统按 `change_set_entities` 中的实体变更列表，在 `flow_step_entities` 中反查引用这些实体的 Flow 版本，批量写入 `change_set_flows`，实现"录入实体变更 → 自动绑定受影响 Flow"的闭环。
 - `version_id` 为多态外键（同 `object_version_id` 模式），不设 FK 约束。
 - 影响面查询：`change_set_entities` → `change_set_flows` → `flow_step_entities` 三步关联，即可从"一个实体变更"推导到"受影响的 Flow 列表"。
@@ -1419,12 +1419,12 @@ WHERE ar.object_entity_type = 'page'
 
 | 从表 | 外键 | → 主表 | 说明 |
 |------|------|--------|------|
-| `change_set_flows` | `change_set_id` | `change_sets.id` | 所属变更集 |
+| `change_set_flows` | `change_set_id` | `change_sets.id` | 所属发布单 |
 | `change_set_flows` | `flow_id` | `flows.id` | 绑定的 Flow |
 | `change_set_flows` | `target_version_id` | `flow_versions.id` | 目标发布版本 |
 | `change_set_flows` | `current_version_id` | `flow_versions.id` | 快照：绑定时的当前版本 |
 | `change_set_flows` | `baseline_version_id_before` | `flow_versions.id` | 快照：发布前的基线版本 |
-| `change_set_entities` | `change_set_id` | `change_sets.id` | 所属变更集 |
+| `change_set_entities` | `change_set_id` | `change_sets.id` | 所属发布单 |
 | `change_set_entities` | `entity_id` | `pages.id` / `actions.id` / `apis.id` | 变更的实体（多态） |
 | `change_set_entities` | `version_id` | `page_versions.id` / `action_versions.id` / `api_versions.id` | 变更后的版本 ID（多态） |
 | `audit_logs` | `entity_id` + `entity_type` | 各主表（多态） | 操作对象 |
@@ -1447,7 +1447,7 @@ WHERE ar.object_entity_type = 'page'
         → flow_versions (flow_version_id)
         → flows (flow_id)
 
-④ 按实体变更反查变更集和受影响 Flow
+④ 按实体变更反查发布单和受影响 Flow
    change_set_entities (entity_type + entity_id)
         → change_sets (change_set_id)
         → change_set_flows (change_set_id)

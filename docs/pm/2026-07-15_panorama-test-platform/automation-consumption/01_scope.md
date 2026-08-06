@@ -3,13 +3,13 @@
 > 创建时间：2026-07-16  
 > 需求标识：panorama-test-platform#automation-consumption  
 > 父需求：panorama-test-platform  
-> 依赖：recording-normalization（需标准实体库 Action/Page/Flow）
+> 依赖：recording-normalization（需标准业务资产 Action/Page/Flow）
 
 ---
 
 ## 1. 本期目标
 
-将实体库中的标准实体映射为 **Robot Framework 可执行资源**，实现"录制一次、生成 UI/API 自动化用例、多处复用"。
+将业务资产中的标准实体映射为 **Robot Framework 可执行资源**，实现"录制一次、生成 UI/API 自动化用例、多处复用"。
 
 **MVP 验收标准**：
 - 选中 1 个 Composite Flow，点击生成 → 产出可直接 `robot` 运行的 `.robot` 文件集
@@ -22,11 +22,11 @@
 
 ## 2. 功能清单
 
-### 2.1 实体库消费入口 (`entity-library.html` 复用)
+### 2.1 业务资产消费入口 (`entity-library.html` 复用)
 
 | 区域 | 关键交互 | MVP 范围 |
 |------|----------|----------|
-| 标签页切换 | Action/Page/Flow 三目录复用现有实体库 | ✅ 只读视图 |
+| 标签页切换 | Action/Page/Flow 三目录复用现有业务资产 | ✅ 只读视图 |
 | Flow 目录行动作 | 新增"生成 Robot 用例"按钮（仅 Composite Flow 可见） | ✅ |
 | 生成配置抽屉 | 目标语言、输出目录、命名前缀、数据源模式、覆盖策略 | ✅ 基础字段 |
 | 生成进度/结果 | Toast 进度 → 完成后抽屉展示文件树、下载 ZIP、复制路径 | ✅ |
@@ -104,7 +104,7 @@
 | 风险 | 影响 | 应对 |
 |------|------|------|
 | 映射规则变更频繁 → 生成代码频繁失效 | 维护成本高 | 模板外置配置文件（YAML/JSON），版本化管理，不硬编码 |
-| 实体库定位器在目标环境失效 | 用例跑不通 | 定位器策略优先级可配、生成时附带多备选定位器注释 |
+| 业务资产定位器在目标环境失效 | 用例跑不通 | 定位器策略优先级可配、生成时附带多备选定位器注释 |
 | 复杂 Flow 递归展开层级过深 → 关键字调用栈溢出 | 执行报错 | 设定最大展开深度（默认 5），超深度改为调用子 Test Case |
 | API 接口模板与实际契约不符 | API 用例失败 | 引入 OpenAPI/Swagger 导入校验，生成前对比 pathPattern |
 
@@ -114,14 +114,14 @@
 
 - 复用 `entity-library.html` 作为入口，**不新增页面**
 - 复用 `css/app.css`、`js/shell.js`、`js/app.js`
-- 术语：Action/Page/Flow/Api 严格沿用实体库定义
+- 术语：Action/Page/Flow/Api 严格沿用业务资产定义
 - 状态表达：生成中/成功/失败 复用 Pill 系统（`pill-info`/`pill-ok`/`pill-danger`）
 
 ---
 
 ## 8. 依赖与协作
 
-- **上游依赖**：`recording-normalization` — 实体库 Action/Page/Flow/Api 完整字段、引用关系、引用计数
+- **上游依赖**：`recording-normalization` — 业务资产 Action/Page/Flow/Api 完整字段、引用关系、引用计数
 - **跨 feature 评审点**：
   1. Action `locatorStrategy/locatorValue/inputBinding` 字段完整性 — 与 recording-normalization 对齐
   2. Page `entryRules` 结构化程度 — 需支持导航 Keyword 自动生成
@@ -132,7 +132,7 @@
 
 ## 9. 门禁判断
 
-范围已收敛：**明确 P0/P1/P2、明确不做清单、明确上游依赖、复用实体库入口**。
+范围已收敛：**明确 P0/P1/P2、明确不做清单、明确上游依赖、复用业务资产入口**。
 
 > 当前问题：是否继续执行 `/pm-ia feature=panorama-test-platform#automation-consumption` 进入信息架构阶段？
 
