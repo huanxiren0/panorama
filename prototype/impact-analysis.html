@@ -252,10 +252,10 @@ tr:hover td{background:rgba(22,163,74,.02)}
       <div class="ia-tree-panel" data-od-id="ia-tree-panel">
         <div class="ia-tree-title">资产导航</div>
         <div class="asset-tabs">
-          <button class="at-btn active" data-at="Flow" onclick="switchAssetTab('Flow')">Flow</button>
-          <button class="at-btn" data-at="Page" onclick="switchAssetTab('Page')">Page</button>
-          <button class="at-btn" data-at="Api" onclick="switchAssetTab('Api')">Api</button>
-          <button class="at-btn" data-at="Action" onclick="switchAssetTab('Action')">Action</button>
+          <button class="at-btn active" data-at="Flow" onclick="switchAssetTab('Flow')">业务</button>
+          <button class="at-btn" data-at="Page" onclick="switchAssetTab('Page')">页面</button>
+          <button class="at-btn" data-at="Api" onclick="switchAssetTab('Api')">请求</button>
+          <button class="at-btn" data-at="Action" onclick="switchAssetTab('Action')">动作</button>
         </div>
         <div class="ia-tree" id="ia-tree" data-od-id="ia-tree"></div>
         <div class="ia-summary-left" id="ia-summary-left" data-od-id="ia-summary">
@@ -289,7 +289,7 @@ tr:hover td{background:rgba(22,163,74,.02)}
               <thead>
                 <tr>
                   <th style="width:36px;"></th>
-                  <th>Flow名称</th>
+                  <th>业务名称</th>
                   <th>业务</th>
                   <th>版本</th>
                   <th>影响来源</th>
@@ -323,7 +323,7 @@ tr:hover td{background:rgba(22,163,74,.02)}
 <div class="modal-overlay" id="rerecord-cs-modal">
   <div class="modal" style="width:440px;background:var(--surface);border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.15);overflow:hidden;">
     <div class="modal-header" style="display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--border);">
-      <h3 style="font-size:14px;font-weight:600;color:var(--fg);margin:0;">修改 Flow · 关联发布单</h3>
+      <h3 style="font-size:14px;font-weight:600;color:var(--fg);margin:0;">修改 业务 · 关联发布单</h3>
       <button class="modal-close" onclick="document.getElementById('rerecord-cs-modal').classList.remove('open')" style="background:none;border:none;font-size:18px;color:var(--muted);cursor:pointer;">&times;</button>
     </div>
     <div class="modal-body" id="rerecord-cs-body" style="padding:20px;"></div>
@@ -352,16 +352,16 @@ tr:hover td{background:rgba(22,163,74,.02)}
 <script src="shared/arrange-editor.js"></script>
 <script>
 (function(){
-  // ── 修改：先选发布单 → 打开左右编排（与业务资产 Flow 详情「修改」一致，不选业务） ──
+  // ── 修改：先选发布单 → 打开左右编排（与业务资产 业务 详情「修改」一致，不选业务） ──
   var draftChangeSets = [
     { id: 'CS-20260805-001', remark: '登录模块重构（draft）' },
     { id: 'CS-20260805-002', remark: '支付流程优化（draft）' }
   ];
   var rerecordCtx = null;
 
-  // 供动态结果表调用：对某 Flow 发起「修改」（先关联发布单）
+  // 供动态结果表调用：对某 业务 发起「修改」（先关联发布单）
   window.openModifyFlow = function(flowName) {
-    openRerecordCsPicker(flowName || '该 Flow');
+    openRerecordCsPicker(flowName || '该 业务');
   };
 
   function openRerecordCsPicker(flowName) {
@@ -384,7 +384,7 @@ tr:hover td{background:rgba(22,163,74,.02)}
     if (!rerecordCtx) return;
     var cs = draftChangeSets.filter(function(c){ return c.id === rerecordCtx.select.value; })[0];
     document.getElementById('rerecord-cs-modal').classList.remove('open');
-    // 与业务资产 Flow 详情「修改」一致：右侧=当前 Flow 步骤，左侧=该 Flow 的录制流水（可拖拽）
+    // 与业务资产 业务 详情「修改」一致：右侧=当前 业务 步骤，左侧=该 业务 的录制流水（可拖拽）
     var baseSteps = (window.__impactFlowSteps && window.__impactFlowSteps(rerecordCtx.flowName)) || [
       { type:'Page', name:'/login' },
       { type:'Action', name:'input #username' },
@@ -395,7 +395,7 @@ tr:hover td{background:rgba(22,163,74,.02)}
     ];
     var rec = (window.__impactRecordSteps && window.__impactRecordSteps(rerecordCtx.flowName)) || { recordSteps: baseSteps.slice(), label: '录制实例 · 按录制顺序' };
     openArrangeEditor({
-      title: '修改 Flow',
+      title: '修改 业务',
       flowName: rerecordCtx.flowName,
       changeSetName: cs.remark,
       recordSteps: rec.recordSteps,
@@ -440,7 +440,7 @@ tr:hover td{background:rgba(22,163,74,.02)}
   window.FLOW_STEPS = FLOW_STEPS;   // 供左侧资产导航树（renderTree）读取层级
   var TAB_FLOWS = { entity: ['用户登录','订单创建','数据导出'], flow: ['订单创建','数据导出'] };
   var checked = {};          // flowName -> bool（勾选记忆）
-  var visibleFlows = [];     // 当前影响面 Flow 集合
+  var visibleFlows = [];     // 当前影响面 业务 集合
   var draftCS = [
     { id:'CS-20260805-001', remark:'登录模块重构（draft）' },
     { id:'CS-20260805-002', remark:'支付流程优化（draft）' }
@@ -495,14 +495,14 @@ tr:hover td{background:rgba(22,163,74,.02)}
     });
     Object.keys(counts).forEach(function(n){ if (counts[n] > 1) shared++; });
     document.getElementById('impact-stats').innerHTML =
-      '<span><strong>' + flows.length + '</strong> 个 Flow</span>' +
+      '<span><strong>' + flows.length + '</strong> 个 业务</span>' +
       '<span><strong>' + nodes + '</strong> 个节点</span>' +
       '<span><strong>' + shared + '</strong> 个共享节点</span>';
   }
   function renderBindInfo() {
     var names = Object.keys(bindings);
     document.getElementById('seq-bind-info').textContent = names.length
-      ? ('已关联：' + names.map(function(k){ return bindings[k].name + '（' + bindings[k].flows.length + ' 个 Flow）'; }).join('；'))
+      ? ('已关联：' + names.map(function(k){ return bindings[k].name + '（' + bindings[k].flows.length + ' 个 业务）'; }).join('；'))
       : '';
   }
   function renderAll() { renderTimeline(); renderBindInfo(); }
@@ -515,13 +515,13 @@ tr:hover td{background:rgba(22,163,74,.02)}
     renderAll();
     window.resetImpactView();
   };
-  // ── 对外：由「导航树多选分析」驱动——设置受影响 Flow 集合 ──
+  // ── 对外：由「导航树多选分析」驱动——设置受影响 业务 集合 ──
   window.setImpactResult = function(flows) {
     ensureChecked(flows || []);
     renderAll();
     window.resetImpactView();
   };
-  // ── 对外：查看影响面 → 高亮该 Flow 列 + 滚动定位（不再跳转） ──
+  // ── 对外：查看影响面 → 高亮该 业务 列 + 滚动定位（不再跳转） ──
   window.showImpactSequence = function(flowName) {
     if (!FLOW_STEPS[flowName]) { window.showToast('未找到「' + flowName + '」的步骤序列'); return; }
     if (visibleFlows.indexOf(flowName) < 0) ensureChecked(visibleFlows.concat([flowName]));
@@ -544,13 +544,13 @@ tr:hover td{background:rgba(22,163,74,.02)}
   };
   // ── 对外：勾选切换（checkbox onchange） ──
   window.__setFlowChecked = function(f, v) { checked[f] = !!v; renderTimeline(); if (window.__refreshRows) window.__refreshRows(); };
-  // ── 对外：某 Flow 是否已勾选（列表行 checkbox 渲染） ──
+  // ── 对外：某 业务 是否已勾选（列表行 checkbox 渲染） ──
   window.__isFlowChecked = function(f) { return !!checked[f]; };
-  // ── 对外：取某 Flow 的当前步骤（供「修改」编排作为初始步骤，与业务资产 Flow 详情一致） ──
+  // ── 对外：取某 业务 的当前步骤（供「修改」编排作为初始步骤，与业务资产 业务 详情一致） ──
   window.__impactFlowSteps = function(f) {
     return (FLOW_STEPS[f] || []).map(function(s){ return { type: s.type, name: s.name }; });
   };
-  // ── 对外：取某 Flow 关联录制实例的「录制流水」（当前步骤 + 本次新录制步骤），供「修改」编排左侧展示 ──
+  // ── 对外：取某 业务 关联录制实例的「录制流水」（当前步骤 + 本次新录制步骤），供「修改」编排左侧展示 ──
   window.__impactRecordSteps = function(f) {
     var steps = window.__impactFlowSteps(f);
     var rec = steps.slice();
@@ -650,7 +650,7 @@ tr:hover td{background:rgba(22,163,74,.02)}
       Api:    ['POST /api/export']
     }
   };
-  // 实体 → 引用它的 Flow
+  // 实体 → 引用它的 业务
   var REF_BY_ENTITY = {
     'POST /api/auth/login':   { type:'Api', flows:['用户登录','订单创建'] },
     'POST /api/auth/register':{ type:'Api', flows:['用户注册'] },
@@ -668,7 +668,7 @@ tr:hover td{background:rgba(22,163,74,.02)}
     'input-register-form':    { type:'Action', flows:['用户注册'] },
     'click-register':         { type:'Action', flows:['用户注册'] }
   };
-  // Flow → 下游受影响 Flow
+  // Flow → 下游受影响 业务
   var DOWNSTREAM = {
     '用户登录': ['订单创建', '数据导出'],
     '用户注册': ['用户登录'],
@@ -678,7 +678,7 @@ tr:hover td{background:rgba(22,163,74,.02)}
   };
   var BIZ = { '用户登录':'认证鉴权', '用户注册':'认证鉴权', '验证码校验':'认证鉴权', '订单创建':'交易核心', '数据导出':'数据服务' };
   var VER = { '用户登录':'v1.2', '用户注册':'v1.0', '验证码校验':'v1.1', '订单创建':'v1.1', '数据导出':'v1.0' };
-  // Page → 其承载的 Action / Api 步骤（资产导航 Page 视图层级）
+  // Page → 其承载的 动作 / 请求 步骤（资产导航 页面 视图层级）
   var PAGE_STEPS = {
     '/login':         [{ type:'Action', name:'input-username' }, { type:'Action', name:'click-login' }, { type:'Api', name:'POST /api/auth/login' }],
     '/register':      [{ type:'Action', name:'input-register-form' }, { type:'Action', name:'click-register' }, { type:'Api', name:'POST /api/auth/register' }],
@@ -714,10 +714,10 @@ tr:hover td{background:rgba(22,163,74,.02)}
     document.getElementById('ia-summary-text').innerHTML = '在左侧勾选资产后，点击「查询影响面」';
   };
 
-  // 按资产类型渲染左栏：Flow / Page 层级（含步骤），Api / Action 平铺
+  // 按资产类型渲染左栏：Flow / 页面 层级（含步骤），Api / 动作 平铺
   function renderTree() {
     var box = document.getElementById('ia-tree');
-    // 共享步骤计数（跨 Flow 引用）
+    // 共享步骤计数（跨 业务 引用）
     var counts = {};
     Object.keys(FLOW_STEPS).forEach(function(f){
       FLOW_STEPS[f].forEach(function(s){ counts[s.name] = (counts[s.name] || 0) + 1; });
@@ -728,7 +728,7 @@ tr:hover td{background:rgba(22,163,74,.02)}
         ' onchange="toggleSelect(\'' + s.type + '\',\'' + s.name.replace(/'/g, "\\'") + '\', this.checked)">' +
         '<span class="t-icon ' + s.type.toLowerCase() + '">' + letter(s.type) + '</span>' +
         '<span class="t-name" title="' + s.name + '">' + s.name + '</span>' +
-        (shared ? '<span class="t-shared" title="被多个 Flow 引用">×' + counts[s.name] + '</span>' : '') + '</label>';
+        (shared ? '<span class="t-shared" title="被多个 业务 引用">×' + counts[s.name] + '</span>' : '') + '</label>';
     }
     function flatRows(type) {
       return Object.keys(REF_BY_ENTITY).filter(function(n){ return REF_BY_ENTITY[n].type === type; }).map(function(n){
@@ -737,7 +737,7 @@ tr:hover td{background:rgba(22,163,74,.02)}
           ' onchange="toggleSelect(\'' + type + '\',\'' + n.replace(/'/g, "\\'") + '\', this.checked)">' +
           '<span class="t-icon ' + type.toLowerCase() + '">' + letter(type) + '</span>' +
           '<span class="t-name" title="' + n + '">' + n + '</span>' +
-          (refs > 1 ? '<span class="t-shared" title="被多个 Flow 引用">×' + refs + '</span>' : '') + '</label>';
+          (refs > 1 ? '<span class="t-shared" title="被多个 业务 引用">×' + refs + '</span>' : '') + '</label>';
       }).join('');
     }
     var html = '';
@@ -776,12 +776,12 @@ tr:hover td{background:rgba(22,163,74,.02)}
         return h;
       }).join('');
     } else {
-      html = flatRows(assetTab);   // Api / Action 平铺
+      html = flatRows(assetTab);   // Api / 动作 平铺
     }
     box.innerHTML = html || '<div class="ia-tree-empty">暂无资产</div>';
   }
 
-  // 受影响 Flow = 选中集合的并集（实体→引用它的 Flow；Flow→下游）
+  // 受影响 业务 = 选中集合的并集（实体→引用它的 业务；Flow→下游）
   function analyze() {
     var flows = [];
     selected.forEach(function(s){
@@ -824,7 +824,7 @@ tr:hover td{background:rgba(22,163,74,.02)}
     var nodeCount = 0;
     flows.forEach(function(f){ if (window.__impactFlowSteps) nodeCount += window.__impactFlowSteps(f).length; });
     document.getElementById('ia-summary-text').innerHTML = selected.length
-      ? ('已选 <strong>' + selected.length + '</strong> 个对象，共影响 <strong>' + flows.length + '</strong> 个 Flow，涉及 <strong>' + nodeCount + '</strong> 个实体节点')
+      ? ('已选 <strong>' + selected.length + '</strong> 个对象，共影响 <strong>' + flows.length + '</strong> 个 业务，涉及 <strong>' + nodeCount + '</strong> 个实体节点')
       : '在左侧勾选资产后，点击「查询影响面」';
   }
 

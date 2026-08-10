@@ -68,7 +68,6 @@ Chrome 插件采集的原始事件，V1 只关注：
 - `page_key`
 - `target_name`
 - `target_locator`
-- `input_binding`（仅 input/select）
 - `status`
 
 ## 4. 归并总原则
@@ -167,7 +166,6 @@ V1 直接过滤掉：
 1. `action_type` 是否一致
 2. `target_name` 是否一致或高度相近
 3. `target_locator` 主定位是否一致
-4. `input_binding` 是否一致（对 input/select）
 
 匹配成功：
 
@@ -194,13 +192,12 @@ V1 直接过滤掉：
 `input` 的核心不是“输入了什么值”，而是：
 
 - 在哪个页面
-- 往哪个业务输入槽位填值
+- 输入框的业务语义（用于 `target_name` 与命名）
 
 归并时：
 
 - 忽略本次具体输入值
 - 优先识别输入框业务语义
-- 产出稳定 `input_binding`
 
 示例：
 
@@ -212,7 +209,7 @@ V1 直接过滤掉：
 如果都是资产查询页的资产编号输入框，则都应归并成：
 
 - `action_key = input-asset-code`
-- `input_binding = asset_code`
+- `target_name = 资产编码输入框`
 
 ### 6.2 `click`
 
@@ -249,7 +246,7 @@ V1 直接过滤掉：
 都应归并成：
 
 - `action_key = select-asset-status`
-- `input_binding = asset_status`
+- `target_name = 资产状态下拉框`
 
 ## 7. Action 命名规则
 
@@ -323,30 +320,11 @@ V1 的 locator 目标不是“记录所有候选”，而是“沉淀一个主 l
 - 若主 locator 不一致但语义一致，可进入人工确认
 - 若 locator 明显漂移，不能直接自动合并
 
-## 10. input_binding 归并规则
+## 10. 输入槽位绑定（V1 不落图谱）
 
-`input_binding` 只对 `input/select` 生效。
+V1 不在图谱中保存输入槽位绑定（`input_binding` 字段已移除）：Action 只保证「可定位 + 语义稳定」。
 
-它的目标是把 UI 动作和业务参数槽位绑定起来。
-
-示例：
-
-- `username`
-- `password`
-- `asset_code`
-- `asset_status`
-
-归并时不要使用具体输入值作为 binding。
-
-错误示例：
-
-- `A001`
-- `启用`
-
-正确示例：
-
-- `asset_code`
-- `asset_status`
+测试数据绑定（如 `A001` → 资产编码槽位）由 Robot Framework 用例层自行声明（`Fill Field  定位器  ${asset_code}`），图谱不感知具体输入值与槽位名。这符合「图谱负责有什么操作、在哪个页面、怎么定位；Robot Framework 负责用什么数据」的边界原则。
 
 ## 11. 自动归并与人工确认边界
 
@@ -358,7 +336,6 @@ V1 的 locator 目标不是“记录所有候选”，而是“沉淀一个主 l
 - 相同 `action_type`
 - 相同或高度相近 `target_name`
 - 主 locator 一致
-- `input_binding` 一致（如适用）
 
 ### 11.2 进入人工确认
 
@@ -367,7 +344,6 @@ V1 的 locator 目标不是“记录所有候选”，而是“沉淀一个主 l
 - 同语义但 locator 变化明显
 - 同页面下多个按钮文案高度相似
 - `click` 目标是列表行、卡片等动态集合
-- `input_binding` 只能猜，不能确定
 
 ### 11.3 不进入图谱主层
 
@@ -421,8 +397,8 @@ V1 的 locator 目标不是“记录所有候选”，而是“沉淀一个主 l
 
 处理方式：
 
-- 优先看 label/placeholder/业务绑定
-- 文案不稳定时，以 `input_binding` 为准
+- 优先看 label/placeholder
+- 文案不稳定时，以 locator 与业务上下文为准
 
 ### 13.3 locator 稳定但文案变化
 
@@ -446,7 +422,6 @@ V1 的 locator 目标不是“记录所有候选”，而是“沉淀一个主 l
 - `candidate_action_key`
 - `candidate_target_name`
 - `candidate_locator`
-- `candidate_input_binding`
 - `confidence`
 - `review_status`
 

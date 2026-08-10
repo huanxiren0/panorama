@@ -325,12 +325,13 @@
       <table>
         <thead>
           <tr>
-            <th style="width:80px">ID</th>
-            <th style="width:200px">业务系统名称</th>
-            <th style="width:100px">状态</th>
-            <th style="width:160px">创建时间</th>
-            <th style="width:160px">更新时间</th>
-            <th style="width:80px">操作</th>
+<th style="width:80px">ID</th>
+          <th style="width:200px">业务系统名称</th>
+          <th style="width:140px">业务域名</th>
+          <th style="width:100px">状态</th>
+          <th style="width:160px">创建时间</th>
+          <th style="width:160px">更新时间</th>
+          <th style="width:80px">操作</th>
           </tr>
         </thead>
         <tbody id="tableBody">
@@ -354,6 +355,11 @@
       <div class="form-group">
         <label class="form-label" for="formName">业务系统名称</label>
         <input class="form-input" type="text" id="formName" placeholder="例：基金交易系统" maxlength="255">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="formDomain">业务域名 <span style="color:var(--danger)">*</span></label>
+        <input class="form-input" type="text" id="formDomain" placeholder="例：fund-trading (仅小写字母、数字、连字符)" maxlength="128" pattern="^[a-z0-9-]+$" required>
+        <div class="form-hint">用于路由拼接、API 域名拼接，创建后不可修改。仅支持小写字母、数字、连字符。</div>
       </div>
     </div>
     <div class="modal-footer">
@@ -397,14 +403,14 @@
 <script>
 // ── Mock Data ──
 let systems = [
-  { id: 1, name: '基金交易系统', deleted_at: null, created_at: '2026-06-15 09:30:00', updated_at: '2026-08-03 14:22:00' },
-  { id: 3, name: '电商订单系统', deleted_at: null, created_at: '2026-07-01 08:00:00', updated_at: '2026-08-01 16:45:00' },
-  { id: 5, name: '客户关系管理系统', deleted_at: null, created_at: '2026-07-10 13:20:00', updated_at: '2026-07-25 09:00:00' },
-  { id: 6, name: '支付网关系统', deleted_at: null, created_at: '2026-07-15 10:00:00', updated_at: '2026-08-04 08:30:00' },
-  { id: 7, name: '支付网关系统-历史', deleted_at: '2026-08-01 18:00:00', created_at: '2026-07-15 10:00:00', updated_at: '2026-08-01 18:00:00' },
-  { id: 8, name: '用户权限中心', deleted_at: null, created_at: '2026-07-20 15:00:00', updated_at: '2026-07-22 11:00:00' },
-  { id: 9, name: '数据报表系统', deleted_at: '2026-07-30 12:00:00', created_at: '2026-07-05 09:00:00', updated_at: '2026-07-30 12:00:00' },
-  { id: 10, name: '风控系统', deleted_at: null, created_at: '2026-08-02 10:00:00', updated_at: '2026-08-02 10:00:00' },
+  { id: 1, name: '基金交易系统', biz_domain: 'fund-trading', deleted_at: null, created_at: '2026-06-15 09:30:00', updated_at: '2026-08-03 14:22:00' },
+  { id: 3, name: '电商订单系统', biz_domain: 'ecommerce-order', deleted_at: null, created_at: '2026-07-01 08:00:00', updated_at: '2026-08-01 16:45:00' },
+  { id: 5, name: '客户关系管理系统', biz_domain: 'crm', deleted_at: null, created_at: '2026-07-10 13:20:00', updated_at: '2026-07-25 09:00:00' },
+  { id: 6, name: '支付网关系统', biz_domain: 'payment-gateway', deleted_at: null, created_at: '2026-07-15 10:00:00', updated_at: '2026-08-04 08:30:00' },
+  { id: 7, name: '支付网关系统-历史', biz_domain: 'payment-gateway-legacy', deleted_at: '2026-08-01 18:00:00', created_at: '2026-07-15 10:00:00', updated_at: '2026-08-01 18:00:00' },
+  { id: 8, name: '用户权限中心', biz_domain: 'auth-center', deleted_at: null, created_at: '2026-07-20 15:00:00', updated_at: '2026-07-22 11:00:00' },
+  { id: 9, name: '数据报表系统', biz_domain: 'bi-report', deleted_at: '2026-07-30 12:00:00', created_at: '2026-07-05 09:00:00', updated_at: '2026-07-30 12:00:00' },
+  { id: 10, name: '风控系统', biz_domain: 'risk-control', deleted_at: null, created_at: '2026-08-02 10:00:00', updated_at: '2026-08-02 10:00:00' },
 ];
 
 let editingId = null;
@@ -444,9 +450,11 @@ function renderTable() {
   let html = '';
   filtered.forEach(s => {
     const isDeleted = !!s.deleted_at;
+    const domainHtml = s.biz_domain ? `<code style="font-family:var(--font-mono);font-size:12px;color:var(--accent);background:var(--accent-soft);padding:2px 6px;border-radius:4px;">${escapeHtml(s.biz_domain)}</code>` : '<span class="td-time">—</span>';
     html += `<tr data-od-id="system-row-${s.id}">
       <td><span class="td-id">#${s.id}</span></td>
       <td><span class="td-name">${escapeHtml(s.name)}</span></td>
+      <td>${domainHtml}</td>
       <td><span class="status-badge ${isDeleted ? 'deleted' : 'active'}">${isDeleted ? '已删除' : '活跃'}</span></td>
       <td><span class="td-time">${s.created_at}</span></td>
       <td><span class="td-time">${s.updated_at}</span></td>
@@ -476,6 +484,8 @@ function openCreateModal() {
   editingId = null;
   document.getElementById('formModalTitle').textContent = '新增业务系统';
   document.getElementById('formName').value = '';
+  document.getElementById('formDomain').value = '';
+  document.getElementById('formDomain').disabled = false;
   document.getElementById('formSubmitBtn').textContent = '保存';
   document.getElementById('formModal').classList.add('visible');
 }
@@ -486,6 +496,8 @@ function openEditModal(id) {
   editingId = id;
   document.getElementById('formModalTitle').textContent = '编辑业务系统';
   document.getElementById('formName').value = s.name;
+  document.getElementById('formDomain').value = s.biz_domain || '';
+  document.getElementById('formDomain').disabled = true; // 域名创建后不可修改
   document.getElementById('formSubmitBtn').textContent = '更新';
   document.getElementById('formModal').classList.add('visible');
 }
@@ -497,11 +509,35 @@ function closeFormModal() {
 
 function submitForm() {
   const name = document.getElementById('formName').value.trim();
+  const domain = document.getElementById('formDomain').value.trim();
 
   if (!name) {
     showToast('请输入业务系统名称', 'error');
     document.getElementById('formName').focus();
     return;
+  }
+
+  if (!domain) {
+    showToast('请输入业务域名', 'error');
+    document.getElementById('formDomain').focus();
+    return;
+  }
+
+  // 验证域名格式
+  if (!/^[a-z0-9-]+$/.test(domain)) {
+    showToast('业务域名仅支持小写字母、数字、连字符', 'error');
+    document.getElementById('formDomain').focus();
+    return;
+  }
+
+  // 检查域名唯一性（新增时）
+  if (!editingId) {
+    const exists = systems.some(s => s.biz_domain === domain);
+    if (exists) {
+      showToast('该业务域名已存在', 'error');
+      document.getElementById('formDomain').focus();
+      return;
+    }
   }
 
   const now = new Date();
@@ -523,6 +559,7 @@ function submitForm() {
     systems.push({
       id: nextId++,
       name: name,
+      biz_domain: domain,
       deleted_at: null,
       created_at: ts,
       updated_at: ts

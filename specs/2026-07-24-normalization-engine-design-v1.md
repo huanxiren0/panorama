@@ -71,7 +71,7 @@ type CandAction = {
   name: string;
   locator_strategy: 'data-trace-id'|'data-testid'|'id'|'css'|'text';
   locator_value: string; fallback_locators: object[];
-  page_key: string; input_binding?: string;  // input/select 从 label_text / element_text / 业务语义推导，不记录具体值
+  page_key: string;
   source_node_ids: number[]; review_status: 'pending';
 }
 type CandApi = {
@@ -115,16 +115,15 @@ type PreviewPackage = {
 
 **Action 抽取（高风险，需人工）**
 - `action_type`：`CLICK→click`、`INPUT→input`、`SELECT→select`。
-- `input_binding`：优先 `elementText` / `elementTitle` / `label_text`；缺失用 `aria-label`/`placeholder`。
+- `name` 推导：优先 `elementText` / `elementTitle` / `label_text`；缺失用 `aria-label`/`placeholder`。
   样本：`全部基金` → `click-all-funds`；`东方红智远...` → 抽象为 `click-fund-row`（**不**把实例文本当动作名）。
-- `input_binding`（仅 input/select）：从 `label_text` / `element_text` / 业务语义推导语义槽位名（如 `asset_code`），**不保留具体输入值**。
 - `locator_strategy` 优先级：从 `locator_candidates` 中选取最优：`data-trace-id` > `data-testid` > `id` > `css` > `text`；其余候选写入 `fallback_locators`。
   - **⚠️ 样本关键事实**：点击事件 CSS 为 `div.dfham-page-item > ... > div.dfham-link-title`，
     HTML 仅含 Vue 作用域哈希 `data-v-b623238c`（**不稳定**），**无 `data-testid`/`data-trace-id`**。
     → 只能文本回退（`text` + `全部基金`），标记 `review_status=pending`，必须人工确认。
-- **同页去重**：同 `page_key` + 同 `action_type` +（`input_binding` 近义或 locator 一致）→ 合并为同一候选。
+- **同页去重**：同 `page_key` + 同 `action_type` +（`name` 近义或 locator 一致）→ 合并为同一候选。
 - **跨页消歧（呼应 P2-1）**：`action_key` 全局 UNIQUE，若生成的 key 已存在但归属不同 page，
-  则在 `input_binding` 加页面提示消歧，如 `click-search` vs `click-list-search`，避免错误合并。
+  则在 `name` 加页面提示消歧，如 `click-search` vs `click-list-search`，避免错误合并。
 - **动态集合抽象**：列表行/卡片/操作列 → 抽象为通用 action（`click-fund-row`），实例文本仅作参考，标记 `review_status=pending`。
 
 **Api 抽取（中高置信）**

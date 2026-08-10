@@ -285,7 +285,7 @@
     <div class="header-title">关系图谱</div>
     <div class="header-search">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      搜索实体、Flow、录制…
+      搜索实体、业务、录制…
       <kbd>Ctrl+K</kbd>
     </div>
     <div class="header-actions">
@@ -323,10 +323,10 @@
       </div>
 
       <div class="stats-bar" data-od-id="net-stats">
-        <span><strong id="stat-flow">0</strong> Flow</span>
-        <span><strong id="stat-page">0</strong> Page</span>
-        <span><strong id="stat-action">0</strong> Action</span>
-        <span><strong id="stat-api">0</strong> Api</span>
+        <span><strong id="stat-flow">0</strong> 业务</span>
+        <span><strong id="stat-page">0</strong> 页面</span>
+        <span><strong id="stat-action">0</strong> 动作</span>
+        <span><strong id="stat-api">0</strong> 请求</span>
         <span><strong id="stat-edge">0</strong> 条关系</span>
         <span class="spacer"></span>
         <span id="net-mode-label" style="color:var(--muted);font-size:12px;">业务系统全景</span>
@@ -340,7 +340,7 @@
             <button class="graph-control-btn" onclick="graphView.zoomBy(0.8)" title="缩小">-</button>
             <button class="graph-control-btn" onclick="graphView.fitView()" title="适应画布">⟲</button>
           </div>
-          <div class="graph-hint">滚轮缩放 · 拖拽移动 · 点击节点查看详情 · 点击 Flow 进入流程步骤视图</div>
+          <div class="graph-hint">滚轮缩放 · 拖拽移动 · 点击节点查看详情 · 点击 业务 进入流程步骤视图</div>
           <div class="graph-empty" id="graph-empty" style="display:none;">当前筛选下无节点，请调整左侧筛选条件</div>
         </div>
 
@@ -350,25 +350,25 @@
             <label class="filter-item">
               <input type="checkbox" checked onchange="renderGraph()" data-type="flow" data-od-id="f-entity-flow">
               <span class="filter-swatch" style="background:var(--flow)"></span>
-              Flow
+              业务
               <span class="filter-count" data-count="flow">0</span>
             </label>
             <label class="filter-item">
               <input type="checkbox" checked onchange="renderGraph()" data-type="page" data-od-id="f-entity-page">
               <span class="filter-swatch" style="background:var(--info)"></span>
-              Page
+              页面
               <span class="filter-count" data-count="page">0</span>
             </label>
             <label class="filter-item">
               <input type="checkbox" checked onchange="renderGraph()" data-type="action" data-od-id="f-entity-action">
               <span class="filter-swatch" style="background:var(--accent)"></span>
-              Action
+              动作
               <span class="filter-count" data-count="action">0</span>
             </label>
             <label class="filter-item">
               <input type="checkbox" checked onchange="renderGraph()" data-type="api" data-od-id="f-entity-api">
               <span class="filter-swatch" style="background:var(--warn)"></span>
-              Api
+              请求
               <span class="filter-count" data-count="api">0</span>
             </label>
           </div>
@@ -378,7 +378,7 @@
             <label class="filter-item">
               <input type="checkbox" checked onchange="renderGraph()" data-rel="contains" data-od-id="f-rel-contains">
               <span class="filter-swatch" style="background:#16a34a"></span>
-              contains（Flow 包含）
+              contains（业务 包含）
             </label>
             <label class="filter-item">
               <input type="checkbox" checked onchange="renderGraph()" data-rel="next" data-od-id="f-rel-next">
@@ -388,17 +388,17 @@
             <label class="filter-item">
               <input type="checkbox" checked onchange="renderGraph()" data-rel="triggers" data-od-id="f-rel-triggers">
               <span class="filter-swatch" style="background:#d97706"></span>
-              triggers（Action 触发 Api）
+              triggers（动作 触发 请求）
             </label>
             <label class="filter-item">
               <input type="checkbox" checked onchange="renderGraph()" data-rel="hosts" data-od-id="f-rel-hosts">
               <span class="filter-swatch" style="background:#2563eb"></span>
-              hosts（Page 承载 Action）
+              hosts（页面 承载 动作）
             </label>
             <label class="filter-item">
               <input type="checkbox" checked onchange="renderGraph()" data-rel="initiates" data-od-id="f-rel-initiates">
               <span class="filter-swatch" style="background:#9333ea"></span>
-              initiates（Page 初始化 Api）
+              initiates（页面 初始化 请求）
             </label>
           </div>
 
@@ -406,19 +406,19 @@
             <div class="legend-title">节点类型</div>
             <div class="legend-item">
               <svg width="22" height="14" viewBox="0 0 22 14"><rect x="1" y="1" width="20" height="12" rx="4" fill="var(--flow-soft)" stroke="var(--flow)" stroke-width="1.5"/></svg>
-              Flow（圆角矩形）
+              业务（圆角矩形）
             </div>
             <div class="legend-item">
               <svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="var(--info-soft)" stroke="var(--info)" stroke-width="1.5"/></svg>
-              Page（圆形）
+              页面（圆形）
             </div>
             <div class="legend-item">
               <svg width="24" height="16" viewBox="0 0 24 16"><rect x="1" y="1" width="22" height="14" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/></svg>
-              Action（方形）
+              动作（方形）
             </div>
             <div class="legend-item">
               <svg width="24" height="22" viewBox="0 0 24 22"><polygon points="12,1 22,6 22,16 12,21 2,16 2,6" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="1.5"/></svg>
-              Api（六边形）
+              请求（六边形）
             </div>
           </div>
 
@@ -426,7 +426,7 @@
             <div class="legend-title">关系类型</div>
             <div class="legend-item">
               <span class="legend-line" style="background:#16a34a"></span>
-              contains · Flow 包含实体/子 Flow
+              contains · 业务 包含实体/子 业务
             </div>
             <div class="legend-item">
               <span class="legend-line" style="background:#9ca3af"></span>
@@ -434,15 +434,15 @@
             </div>
             <div class="legend-item">
               <span class="legend-line" style="background:#d97706"></span>
-              triggers · Action → Api
+              triggers · 动作 → 请求
             </div>
             <div class="legend-item">
               <span class="legend-line" style="background:#2563eb"></span>
-              hosts · Page → Action
+              hosts · 页面 → 动作
             </div>
             <div class="legend-item">
               <span class="legend-line" style="background:#9333ea"></span>
-              initiates · Page → Api
+              initiates · 页面 → 请求
             </div>
           </div>
         </div>
@@ -471,7 +471,7 @@
           <div class="detail-value" id="detail-version">--</div>
         </div>
         <div class="detail-row">
-          <div class="detail-label">关联 Flow</div>
+          <div class="detail-label">关联 业务</div>
           <div id="detail-flows">--</div>
         </div>
         <div class="detail-row" id="detail-rels-row">
@@ -553,7 +553,7 @@
         ]
       },
       edges: [
-        // contains：Flow 包含实体 / 子 Flow
+        // contains：业务 包含实体 / 子 业务
         { from: 'f1', to: 'p-login', rel: 'contains' },
         { from: 'f1', to: 'a-username', rel: 'contains' },
         { from: 'f1', to: 'a-password', rel: 'contains' },
@@ -561,7 +561,7 @@
         { from: 'f1', to: 'api-login', rel: 'contains' },
         { from: 'f1', to: 'api-userinfo', rel: 'contains' },
         { from: 'f1', to: 'p-dashboard', rel: 'contains' },
-        { from: 'f1', to: 'f4', rel: 'contains' },           // Flow 包含子 Flow
+        { from: 'f1', to: 'f4', rel: 'contains' },           // 业务 包含子 业务
         { from: 'f4', to: 'a-sms-code', rel: 'contains' },
         { from: 'f4', to: 'api-sms', rel: 'contains' },
         { from: 'f2', to: 'p-order', rel: 'contains' },
@@ -587,12 +587,12 @@
         { from: 'api-orders', to: 'p-dashboard', rel: 'next' },
         { from: 'p-search', to: 'a-search-input', rel: 'next' },
         { from: 'a-search-input', to: 'api-search', rel: 'next' },
-        // triggers：Action 触发 Api
+        // triggers：动作 触发 请求
         { from: 'a-login-btn', to: 'api-login', rel: 'triggers' },
         { from: 'a-sms-code', to: 'api-sms', rel: 'triggers' },
         { from: 'a-checkout', to: 'api-orders', rel: 'triggers' },
         { from: 'a-search-input', to: 'api-search', rel: 'triggers' },
-        // hosts：Page 承载 Action
+        // hosts：页面 承载 动作
         { from: 'p-login', to: 'a-username', rel: 'hosts' },
         { from: 'p-login', to: 'a-password', rel: 'hosts' },
         { from: 'p-login', to: 'a-login-btn', rel: 'hosts' },
@@ -600,7 +600,7 @@
         { from: 'p-order', to: 'a-add-item', rel: 'hosts' },
         { from: 'p-order', to: 'a-checkout', rel: 'hosts' },
         { from: 'p-search', to: 'a-search-input', rel: 'hosts' },
-        // initiates：Page 初始化调用 Api
+        // initiates：页面 初始化调用 请求
         { from: 'p-dashboard', to: 'api-userinfo', rel: 'initiates' },
         { from: 'p-search', to: 'api-search', rel: 'initiates' },
         { from: 'p-order', to: 'api-orders', rel: 'initiates' }
@@ -759,7 +759,7 @@
 
     var hint = document.createElement('div');
     hint.className = 'graph-hint';
-    hint.textContent = '滚轮缩放 · 拖拽移动 · 点击节点查看详情 · 点击 Flow 进入流程步骤视图';
+    hint.textContent = '滚轮缩放 · 拖拽移动 · 点击节点查看详情 · 点击 业务 进入流程步骤视图';
     container.appendChild(hint);
 
     var empty = document.createElement('div');
@@ -1058,7 +1058,7 @@
     var childNodes = nodes.filter(function (n) { return childIds[n.id]; });
     if (!childNodes.length) return;
 
-    // 标记复合 Flow / 子 Flow
+    // 标记复合 业务 / 子 业务
     childNodes.forEach(function (n) {
       if (n.type === 'flow') { centerNode.composite = true; n.subflow = true; }
     });
@@ -1376,7 +1376,7 @@
       drawShape(n, style);
       ctx.globalAlpha = 1;
 
-      // 复合 Flow / 子 Flow 标记
+      // 复合 业务 / 子 业务 标记
       if (n.type === 'flow' && (n.composite || n.subflow)) {
         ctx.save();
         ctx.fillStyle = '#ffffff';
@@ -1394,7 +1394,7 @@
         ctx.restore();
       }
 
-      // 在 Flow 步骤视图中显示步骤序号
+      // 在 业务 步骤视图中显示步骤序号
       if (isFlowEgo && n.stepLevel) {
         ctx.save();
         ctx.fillStyle = '#ffffff';

@@ -98,10 +98,61 @@
   /* Detail View */
   .view { display: none; }
   .view.active { display: block; }
-  .detail-layout { display: flex; gap: 0; min-height: calc(100vh - var(--header-height)); }
-  .detail-main { flex: 1; overflow-y: auto; padding: 28px 32px; }
+  .detail-layout { display: flex; min-height: calc(100vh - var(--header-height)); }
+  .detail-left { width: 300px; border-right: 1px solid var(--border); background: var(--surface); overflow-y: auto; flex-shrink: 0; padding: 20px; }
+  .detail-center { flex: 1; overflow-y: auto; padding: 24px 28px; min-width: 0; }
   .detail-sidebar { width: 380px; border-left: 1px solid var(--border); background: var(--surface); overflow-y: auto; flex-shrink: 0; display: none; }
   .detail-sidebar.open { display: block; }
+
+  /* Left panel sections */
+  .left-section { margin-bottom: 24px; }
+  .left-section-title { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+  .vh-list { list-style: none; }
+  .vh-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; margin-bottom: 6px; background: var(--surface); }
+  .vh-item.current { border-color: var(--accent); background: var(--accent-soft); }
+  .vh-item.baseline { border-color: var(--blue); background: #eff6ff; }
+  .vh-ver { font-family: var(--font-mono); font-weight: 600; font-size: 12px; flex-shrink: 0; }
+  .vh-meta { flex: 1; min-width: 0; font-size: 12px; color: var(--muted); }
+  .vh-meta .vh-tag { font-size: 11px; padding: 1px 6px; border-radius: 4px; background: var(--bg); color: var(--muted); margin-right: 6px; }
+  .vh-item.current .vh-tag { background: var(--accent); color: #fff; }
+  .vh-item.baseline .vh-tag { background: var(--blue); color: #fff; }
+  .vh-item.baseline .vh-tag.baseline, .vh-item.current .vh-tag.baseline { background: var(--blue); color: #fff; }
+  .vh-diff-btn { font-size: 11px; padding: 3px 8px; border: 1px solid var(--border); border-radius: 4px; background: var(--surface); color: var(--fg); cursor: pointer; font-family: var(--font-body); flex-shrink: 0; }
+  .vh-diff-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .vh-hint { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .cs-mini-list { list-style: none; }
+  .cs-mini-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; margin-bottom: 6px; }
+  .cs-mini-name { flex: 1; min-width: 0; font-size: 13px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cs-mini-meta { font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .cs-mini-status { font-size: 11px; padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
+  .cs-mini-status.done { background: var(--success-soft); color: var(--success); }
+  .cs-mini-status.pending { background: var(--warn-soft); color: var(--warn); }
+
+  /* Flow meta bar */
+  .meta-bar { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-bottom: 20px; }
+  .meta-item { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+  .meta-label { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+  .meta-value { font-size: 13px; font-weight: 500; }
+  .meta-value.mono { font-family: var(--font-mono); font-size: 12px; }
+
+  /* Tree toolbar */
+  .tree-toolbar { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+  .tree-search { position: relative; flex: 1; max-width: 320px; }
+  .tree-search svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; color: var(--muted); }
+  .tree-search input { width: 100%; height: 32px; padding: 0 10px 0 32px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; font-family: var(--font-body); background: var(--surface); color: var(--fg); outline: none; transition: border-color 0.15s; }
+  .tree-search input:focus { border-color: var(--accent); }
+  .tree-toolbar .btn-sm { height: 32px; font-size: 12px; }
+  .tree-count { font-size: 12px; color: var(--muted); white-space: nowrap; }
+
+  /* Step number & shared badge */
+  .step-no { width: 22px; height: 22px; border-radius: 50%; background: var(--bg); color: var(--muted); font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .tree-node.selected .step-no { background: #fff; }
+  .shared-badge { font-size: 11px; padding: 1px 7px; border-radius: 10px; background: var(--purple-soft); color: var(--purple); flex-shrink: 0; }
+  .tree-node-icon.shared { box-shadow: 0 0 0 2px var(--purple-soft); }
+  .tree-node.collapsed .tree-children { display: none; }
+  .caret { width: 14px; height: 14px; flex-shrink: 0; color: var(--muted); transition: transform 0.15s; }
+  .tree-node.collapsed .caret { transform: rotate(-90deg); }
+  .tree-children { padding-left: 20px; border-left: 1px solid var(--border); margin-left: 26px; }
 
   /* Tree */
   .tree { font-size: 13px; }
@@ -116,7 +167,6 @@
   .tree-node-info { flex: 1; min-width: 0; }
   .tree-node-label { font-weight: 500; }
   .tree-node-path { color: var(--muted); font-family: var(--font-mono); font-size: 12px; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .tree-children { padding-left: 20px; border-left: 1px solid var(--border); margin-left: 26px; }
   .tree-section { margin-bottom: 16px; }
   .tree-section-title { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; padding: 0 12px; }
 
@@ -144,13 +194,7 @@
   .impact-dot.low { background: var(--success); }
   .detail-actions { display: flex; gap: 8px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
 
-  /* Version Compare */
-  .version-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
-  .version-bar-label { font-size: 12px; font-weight: 600; color: var(--muted); }
-  .version-bar select { height: 30px; padding: 0 28px 0 8px; border: 1px solid var(--border); border-radius: 4px; font-size: 12px; font-family: var(--font-mono); background: var(--surface); color: var(--fg); appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 6px center; }
-  .version-bar .vs { color: var(--muted); font-size: 12px; }
-
-  /* Diff Overlay */
+  /* Version Diff Overlay */
   .diff-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.3); z-index: 200; align-items: center; justify-content: center; }
   .diff-overlay.visible { display: flex; }
   .diff-panel { background: var(--surface); border-radius: 8px; width: 900px; max-height: 80vh; display: flex; flex-direction: column; box-shadow: 0 20px 60px rgba(0,0,0,0.15); }
@@ -257,6 +301,65 @@
   .preview-table th { font-size: 11px; font-weight: 600; color: var(--muted); text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); }
   .preview-table td { padding: 8px; border-bottom: 1px solid var(--border); }
   .preview-num { color: var(--muted); font-size: 12px; width: 32px; }
+
+  /* 实体库：分类树 + 四 tab */
+  .entity-layout { display: flex; gap: 20px; align-items: flex-start; }
+  .category-panel { width: 264px; flex-shrink: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px; position: sticky; top: calc(var(--header-height) + 28px); }
+  .category-panel-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .category-panel-title { font-size: 12px; font-weight: 600; color: var(--fg); }
+  .category-add { width: 26px; height: 26px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--fg); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: border-color .12s, color .12s; }
+  .category-add:hover { border-color: var(--accent); color: var(--accent); }
+  .category-add svg { width: 14px; height: 14px; }
+  .category-tree { max-height: 640px; overflow-y: auto; font-size: 13px; }
+  .cat-all { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; cursor: pointer; color: var(--muted); font-weight: 500; transition: background .12s, color .12s; }
+  .cat-all:hover { background: var(--bg); color: var(--fg); }
+  .cat-all.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .cat-section-label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; padding: 8px 8px 2px; }
+  .cat-node { display: flex; align-items: center; gap: 5px; padding: 5px 6px; border-radius: 6px; cursor: pointer; transition: background .12s; }
+  .cat-node:hover { background: var(--bg); }
+  .cat-node.active { background: var(--accent-soft); color: var(--accent); font-weight: 500; }
+  .cat-node.drop-before { box-shadow: 0 -2px 0 var(--accent); }
+  .cat-node.drop-after { box-shadow: 0 2px 0 var(--accent); }
+  .cat-node.drop-inside { box-shadow: inset 0 0 0 2px var(--accent); }
+  .cat-caret { width: 14px; height: 14px; color: var(--muted); flex-shrink: 0; transition: transform .15s; cursor: pointer; }
+  .cat-node.collapsed .cat-caret { transform: rotate(-90deg); }
+  .cat-node-icon { width: 18px; height: 18px; border-radius: 4px; background: var(--bg); color: var(--muted); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .cat-node-icon svg { width: 12px; height: 12px; }
+  .cat-node.active .cat-node-icon { background: var(--accent-soft); color: var(--accent); }
+  .cat-node-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cat-node-count { font-size: 11px; color: var(--muted); flex-shrink: 0; }
+  .cat-node-actions { display: none; gap: 2px; flex-shrink: 0; }
+  .cat-node:hover .cat-node-actions { display: flex; }
+  .cat-node-actions .icon-btn { width: 22px; height: 22px; }
+  .cat-node-actions .icon-btn svg { width: 12px; height: 12px; }
+  .cat-children { padding-left: 15px; }
+  .cat-empty { text-align: center; padding: 20px 8px; color: var(--muted); font-size: 12px; line-height: 1.8; }
+
+  .entity-main { flex: 1; min-width: 0; }
+  .entity-tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+  .entity-tab { padding: 9px 20px; font-size: 13px; font-weight: 500; color: var(--muted); background: none; border: none; border-bottom: 2px solid transparent; cursor: pointer; transition: color .12s, border-color .12s; }
+  .entity-tab:hover { color: var(--fg); }
+  .entity-tab.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+  .cat-filter-chip { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 6px 0 12px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 500; white-space: nowrap; }
+  .cat-filter-chip button { border: none; background: none; color: var(--accent); cursor: pointer; font-size: 14px; line-height: 1; padding: 0 4px; }
+  .cat-tag { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 10px; background: var(--bg); color: var(--muted); font-size: 11px; white-space: nowrap; }
+  .cat-tag svg { width: 11px; height: 11px; }
+
+  /* 实体详情 / 分类多选弹窗 */
+  .entity-detail-info { background: var(--bg); border-radius: 6px; padding: 12px 14px; margin-bottom: 16px; }
+  .picker-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .picker-bs-select { height: 32px; padding: 0 26px 0 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; font-family: var(--font-body); background: var(--surface); color: var(--fg); outline: none; cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 8px center; }
+  .picker-search { position: relative; flex: 1; }
+  .picker-search svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; color: var(--muted); }
+  .picker-search input { width: 100%; height: 32px; padding: 0 10px 0 30px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; font-family: var(--font-body); background: var(--surface); color: var(--fg); outline: none; transition: border-color .15s; }
+  .picker-search input:focus { border-color: var(--accent); }
+  .picker-tree { border: 1px solid var(--border); border-radius: 6px; padding: 10px; max-height: 280px; overflow-y: auto; }
+  .picker-node { padding: 4px 0; }
+  .picker-check { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; }
+  .picker-check input { width: 14px; height: 14px; accent-color: var(--accent); cursor: pointer; }
+  .picker-check:hover { color: var(--accent); }
+  .picker-empty { text-align: center; padding: 20px 8px; color: var(--muted); font-size: 12px; }
+  .picker-count { font-size: 12px; color: var(--muted); margin-top: 10px; }
 </style>
 </head>
 <body>
@@ -342,43 +445,57 @@
   <!-- ====== LIST VIEW ====== -->
   <div class="view active" id="listView">
     <div class="content">
-      <div class="toolbar">
-        <div class="search-box">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input type="text" placeholder="搜索 Flow 名称..." id="searchInput">
+      <div class="entity-layout">
+        <!-- 左栏：分类树导航 -->
+        <div class="category-panel">
+          <div class="category-panel-header">
+            <span class="category-panel-title">分类目录</span>
+            <button class="category-add" title="新建根节点" onclick="openCategoryInput(null)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </button>
+          </div>
+          <div class="category-tree" id="categoryTree"></div>
         </div>
-        <select class="filter-select" id="filterBusiness">
-          <option value="">业务系统</option>
-          <option value="基金交易系统">基金交易系统</option>
-          <option value="电商订单系统">电商订单系统</option>
-          <option value="客户关系管理系统">客户关系管理系统</option>
-          <option value="支付网关系统">支付网关系统</option>
-          <option value="用户权限中心">用户权限中心</option>
-          <option value="风控系统">风控系统</option>
-        </select>
-        <select class="filter-select" id="filterStatus">
-          <option value="">状态</option>
-          <option value="正常">正常</option>
-          <option value="待发布">待发布</option>
-        </select>
-      </div>
 
-      <div class="table-wrapper">
-        <table class="table">
-          <thead>
-            <tr>
-              <th style="width: 30%;">Flow 名称</th>
-              <th style="width: 14%;">业务</th>
-              <th style="width: 12%;">版本</th>
-              <th style="width: 12%;">基线</th>
-              <th style="width: 10%;">状态</th>
-              <th style="width: 12%;">节点数</th>
-              <th style="width: 10%;">操作</th>
-            </tr>
-          </thead>
-          <tbody id="flowTableBody">
-          </tbody>
-        </table>
+        <!-- 右栏：四 tab 实体列表 -->
+        <div class="entity-main">
+          <div class="entity-tabs">
+            <button class="entity-tab active" data-tab="flow" onclick="switchTab('flow')">业务</button>
+            <button class="entity-tab" data-tab="page" onclick="switchTab('page')">页面</button>
+            <button class="entity-tab" data-tab="action" onclick="switchTab('action')">动作</button>
+            <button class="entity-tab" data-tab="api" onclick="switchTab('api')">请求</button>
+          </div>
+
+          <div class="toolbar">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" placeholder="搜索..." id="searchInput">
+            </div>
+            <select class="filter-select" id="filterBusiness">
+              <option value="">业务系统</option>
+              <option value="基金交易系统">基金交易系统</option>
+              <option value="电商订单系统">电商订单系统</option>
+              <option value="客户关系管理系统">客户关系管理系统</option>
+              <option value="支付网关系统">支付网关系统</option>
+              <option value="用户权限中心">用户权限中心</option>
+              <option value="风控系统">风控系统</option>
+            </select>
+            <select class="filter-select" id="filterStatus" style="display:none;">
+              <option value="">状态</option>
+              <option value="正常">正常</option>
+              <option value="待发布">待发布</option>
+            </select>
+            <span class="cat-filter-chip" id="catFilterChip" style="display:none;"></span>
+          </div>
+
+          <div class="table-wrapper">
+            <table class="table">
+              <thead id="listHead"></thead>
+              <tbody id="listBody">
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -386,15 +503,24 @@
   <!-- ====== DETAIL VIEW ====== -->
   <div class="view" id="detailView">
     <div class="detail-layout">
-      <div class="detail-main">
-        <div class="version-bar">
-          <span class="version-bar-label">版本对比</span>
-          <select id="versionFrom"></select>
-          <span class="vs">vs</span>
-          <select id="versionTo"></select>
-          <button class="btn btn-sm" onclick="openDiff()">查看差异</button>
+      <!-- 左栏：版本历史 + 关联发布单 -->
+      <div class="detail-left">
+        <div class="left-section">
+          <div class="left-section-title">
+            版本历史
+            <span style="font-size:11px;color:var(--muted);">基线 vs 当前</span>
+          </div>
+          <div id="versionHistory"></div>
+          <div class="vh-hint" id="versionHint"></div>
         </div>
+        <div class="left-section">
+          <div class="left-section-title">关联发布单</div>
+          <div id="flowChangeSets"></div>
+        </div>
+      </div>
 
+      <!-- 中栏：业务元信息 + 树 -->
+      <div class="detail-center">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
           <h2 style="font-size:16px;font-weight:600;" id="detailFlowName"></h2>
           <div style="display:flex;gap:8px;">
@@ -409,9 +535,21 @@
           </div>
         </div>
 
+        <div class="meta-bar" id="flowMetaBar"></div>
+
+        <div class="tree-toolbar">
+          <div class="tree-search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" placeholder="搜索页面 / 动作 / 请求..." id="treeSearch" oninput="renderTree()">
+          </div>
+          <button class="btn btn-sm" onclick="toggleAllNodes()">全部展开 / 折叠</button>
+          <span class="tree-count" id="treeCount"></span>
+        </div>
+
         <div class="tree" id="detailTree"></div>
       </div>
 
+      <!-- 右栏：节点详情 -->
       <div class="detail-sidebar" id="nodeDetailPanel">
         <div class="node-detail" id="nodeDetailContent"></div>
       </div>
@@ -471,7 +609,7 @@
 <div class="modal-overlay" id="modifyCsOverlay">
   <div class="modal" style="width:520px;">
     <div class="modal-header">
-      <h3>修改 Flow · 选择发布单</h3>
+      <h3>修改 业务 · 选择发布单</h3>
       <button class="icon-btn" onclick="closeModifyCs()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
@@ -505,7 +643,7 @@
 <div class="modal-overlay" id="bindFlowOverlay">
   <div class="modal" style="width:600px;">
     <div class="modal-header">
-      <h3>绑定 Flow</h3>
+      <h3>绑定 业务</h3>
       <button class="icon-btn" onclick="closeBindFlow()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
@@ -601,101 +739,274 @@
   </div>
 </div>
 
+<!-- Entity Detail Modal: 实体详情 + 分类树形多选 -->
+<div class="modal-overlay" id="entityDetailOverlay">
+  <div class="modal" style="width:560px;">
+    <div class="modal-header">
+      <h3 id="entityDetailTitle">实体详情</h3>
+      <button class="icon-btn" onclick="closeEntityDetail()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="entityDetailBody"></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeEntityDetail()">取消</button>
+      <button class="btn btn-primary" onclick="saveEntityDetail()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- Category Input Modal: 新建根/子节点 或 重命名 -->
+<div class="modal-overlay" id="categoryInputOverlay">
+  <div class="modal" style="width:420px;">
+    <div class="modal-header">
+      <h3 id="categoryInputTitle">新建分类</h3>
+      <button class="icon-btn" onclick="closeCategoryInput()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">分类名称</label>
+        <input type="text" class="form-input" id="categoryInputName" placeholder="输入分类名称">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeCategoryInput()">取消</button>
+      <button class="btn btn-primary" onclick="confirmCategoryInput()">保存</button>
+    </div>
+  </div>
+</div>
+
 <script src="shared/flow-step-editor.js"></script>
 <script src="shared/arrange-editor.js"></script>
 <script>
 // ── Data ──
+// 共享计数：tree 中 path 相同的节点跨业务被复用（byPath 统计）
+function collectPaths() {
+  const map = {};
+  flowsData.forEach(f => {
+    (f.tree || []).forEach(page => {
+      map[page.path] = (map[page.path] || 0) + 1;
+      (page.children || []).forEach(c => { map[c.path] = (map[c.path] || 0) + 1; });
+    });
+  });
+  return map;
+}
+
 const flowsData = [
   {
     name: '用户登录', business: '基金交易系统', version: 'v1.2', baseline: 'v1.0', status: '正常',
+    updatedBy: '张明', updatedAt: '2026-07-30 14:23', remark: '新增验证码登录，重构认证接口调用',
     versions: ['v1.0','v1.1','v1.2'],
     tree: [
-      { type:'page', label:'Page', path:'/login', children:[
-        { type:'action', label:'Action', path:'click #login-btn' },
-        { type:'action', label:'Action', path:'input #username' },
-        { type:'action', label:'Action', path:'input #password' },
-        { type:'api', label:'Api', path:'POST /api/auth/login' }
+      { type:'page', label:'页面', path:'/login', children:[
+        { type:'action', label:'动作', path:'click #login-btn' },
+        { type:'action', label:'动作', path:'input #username' },
+        { type:'action', label:'动作', path:'input #password' },
+        { type:'api', label:'请求', path:'POST /api/auth/login' }
       ]},
-      { type:'page', label:'Page', path:'/dashboard', children:[] }
+      { type:'page', label:'页面', path:'/dashboard', children:[] }
     ],
     impacts: [
       { name:'订单创建', level:'medium', reason:'依赖登录态' },
       { name:'支付回调', level:'low', reason:'Token 刷新' },
       { name:'权限配置', level:'high', reason:'核心认证链路' }
-    ]
+    ],
+    changeSets: [
+      { name:'用户模块优化 v2', creator:'张明', time:'2026-07-28', status:'已发布' },
+      { name:'认证链路升级', creator:'李薇', time:'2026-07-22', status:'已发布' }
+    ],
+    diffSnapshots: {
+      'v1.0': { added: [], removed: [] },
+      'v1.1': { added: ['POST /api/auth/login'], removed: [] },
+      'v1.2': { added: ['input #password'], removed: [] }
+    }
   },
   {
     name: '订单创建', business: '电商订单系统', version: 'v1.2', baseline: 'v1.0', status: '正常',
+    updatedBy: '王强', updatedAt: '2026-07-29 09:10', remark: '商品行支持批量添加',
     versions: ['v1.0','v1.1','v1.2'],
     tree: [
-      { type:'page', label:'Page', path:'/order/create', children:[
-        { type:'action', label:'Action', path:'click #add-item' },
-        { type:'action', label:'Action', path:'input #quantity' },
-        { type:'api', label:'Api', path:'POST /api/orders' }
+      { type:'page', label:'页面', path:'/order/create', children:[
+        { type:'action', label:'动作', path:'click #add-item' },
+        { type:'action', label:'动作', path:'input #quantity' },
+        { type:'api', label:'请求', path:'POST /api/orders' }
       ]}
     ],
     impacts: [
       { name:'用户登录', level:'medium', reason:'前置流程' },
       { name:'支付回调', level:'high', reason:'订单状态联动' }
-    ]
+    ],
+    changeSets: [
+      { name:'订单批量优化', creator:'王强', time:'2026-07-27', status:'已发布' }
+    ],
+    diffSnapshots: {
+      'v1.0': { added: [], removed: [] },
+      'v1.1': { added: ['input #quantity'], removed: [] },
+      'v1.2': { added: ['click #add-item'], removed: [] }
+    }
   },
   {
     name: '商品搜索', business: '电商订单系统', version: 'v1.1', baseline: 'v1.0', status: '待发布',
+    updatedBy: '刘洋', updatedAt: '2026-07-31 16:45', remark: '搜索接口升级为带分页',
     versions: ['v1.0','v1.1'],
     tree: [
-      { type:'page', label:'Page', path:'/search', children:[
-        { type:'action', label:'Action', path:'input #search-input' },
-        { type:'action', label:'Action', path:'click #search-btn' },
-        { type:'api', label:'Api', path:'GET /api/products/search' }
+      { type:'page', label:'页面', path:'/search', children:[
+        { type:'action', label:'动作', path:'input #search-input' },
+        { type:'action', label:'动作', path:'click #search-btn' },
+        { type:'api', label:'请求', path:'GET /api/products/search' }
       ]}
     ],
     impacts: [
       { name:'数据导出', level:'low', reason:'搜索结果导出' }
-    ]
+    ],
+    changeSets: [
+      { name:'搜索分页改造', creator:'刘洋', time:'2026-07-31', status:'处理中' }
+    ],
+    diffSnapshots: {
+      'v1.0': { added: [], removed: [] },
+      'v1.1': { added: ['GET /api/products/search'], removed: [] }
+    }
   },
   {
     name: '数据导出', business: '客户关系管理系统', version: 'v1.2', baseline: 'v1.0', status: '正常',
+    updatedBy: '陈晨', updatedAt: '2026-07-25 11:02', remark: '',
     versions: ['v1.0','v1.1','v1.2'],
     tree: [
-      { type:'page', label:'Page', path:'/export', children:[
-        { type:'action', label:'Action', path:'click #export-btn' },
-        { type:'api', label:'Api', path:'GET /api/export' }
+      { type:'page', label:'页面', path:'/export', children:[
+        { type:'action', label:'动作', path:'click #export-btn' },
+        { type:'api', label:'请求', path:'GET /api/export' },
+        { type:'api', label:'请求', path:'GET /api/products/search', remark:'导出当前搜索结果' }
       ]}
     ],
     impacts: [
       { name:'商品搜索', level:'low', reason:'数据来源' }
-    ]
+    ],
+    changeSets: [],
+    diffSnapshots: {
+      'v1.0': { added: [], removed: [] },
+      'v1.1': { added: ['GET /api/export'], removed: [] },
+      'v1.2': { added: [], removed: ['GET /api/export'] }
+    }
   },
   {
     name: '权限配置', business: '用户权限中心', version: 'v1.2', baseline: 'v1.1', status: '正常',
+    updatedBy: '张明', updatedAt: '2026-07-24 17:30', remark: '权限开关粒度细化到操作级',
     versions: ['v1.0','v1.1','v1.2'],
     tree: [
-      { type:'page', label:'Page', path:'/settings/permissions', children:[
-        { type:'action', label:'Action', path:'click #role-select' },
-        { type:'action', label:'Action', path:'toggle #perm-switch' },
-        { type:'api', label:'Api', path:'PUT /api/permissions' }
+      { type:'page', label:'页面', path:'/settings/permissions', children:[
+        { type:'action', label:'动作', path:'click #role-select' },
+        { type:'action', label:'动作', path:'toggle #perm-switch' },
+        { type:'api', label:'请求', path:'PUT /api/permissions' }
       ]}
     ],
     impacts: [
       { name:'用户登录', level:'high', reason:'权限校验' },
       { name:'订单创建', level:'medium', reason:'操作权限' }
-    ]
+    ],
+    changeSets: [
+      { name:'权限粒度优化', creator:'张明', time:'2026-07-23', status:'已发布' }
+    ],
+    diffSnapshots: {
+      'v1.0': { added: [], removed: [] },
+      'v1.1': { added: ['toggle #perm-switch'], removed: [] },
+      'v1.2': { added: ['PUT /api/permissions'], removed: [] }
+    }
   },
   {
     name: '支付回调', business: '支付网关系统', version: 'v1.2', baseline: 'v1.0', status: '待发布',
+    updatedBy: '李薇', updatedAt: '2026-08-01 10:15', remark: '增加重试机制，回调接口拆分',
     versions: ['v1.0','v1.2'],
     tree: [
-      { type:'page', label:'Page', path:'/payment/callback', children:[
-        { type:'api', label:'Api', path:'POST /api/payment/notify' },
-        { type:'action', label:'Action', path:'click #confirm-btn' }
+      { type:'page', label:'页面', path:'/payment/callback', children:[
+        { type:'api', label:'请求', path:'POST /api/payment/notify' },
+        { type:'action', label:'动作', path:'click #confirm-btn' },
+        { type:'api', label:'请求', path:'POST /api/auth/login', remark:'支付后刷新 Token 复用登录接口' }
       ]}
     ],
     impacts: [
       { name:'订单创建', level:'high', reason:'订单状态更新' },
       { name:'用户登录', level:'low', reason:'支付后跳转' }
-    ]
+    ],
+    changeSets: [
+      { name:'支付流程重构', creator:'李薇', time:'2026-07-25', status:'处理中' },
+      { name:'回调拆分上线', creator:'李薇', time:'2026-08-01', status:'已发布' }
+    ],
+    diffSnapshots: {
+      'v1.0': { added: [], removed: [] },
+      'v1.2': { added: ['click #confirm-btn'], removed: [] }
+    }
   }
 ];
+
+let pathCount = collectPaths();
+const pagePathCount = {};
+
+// ── 分类目录（category_nodes + entity_category_links 内存模拟） ──
+// 按业务系统隔离：business 字段标识所属业务系统
+let categoryNodes = [
+  { id: 1, business: '基金交易系统', parentId: null, name: '用户体系', sortOrder: 0 },
+  { id: 2, business: '基金交易系统', parentId: 1, name: '登录认证', sortOrder: 0 },
+  { id: 3, business: '基金交易系统', parentId: 1, name: '账号管理', sortOrder: 1 },
+  { id: 4, business: '基金交易系统', parentId: 1, name: '权限配置', sortOrder: 2 },
+  { id: 5, business: '基金交易系统', parentId: null, name: '交易核心', sortOrder: 1 },
+  { id: 6, business: '电商订单系统', parentId: null, name: '商品域', sortOrder: 0 },
+  { id: 7, business: '电商订单系统', parentId: 6, name: '搜索下单', sortOrder: 0 },
+  { id: 8, business: '支付网关系统', parentId: null, name: '支付链路', sortOrder: 0 },
+  { id: 9, business: '支付网关系统', parentId: 8, name: '回调通知', sortOrder: 0 },
+  { id: 10, business: '客户关系管理系统', parentId: null, name: '报表导出', sortOrder: 0 }
+];
+let nextCategoryId = 11;
+
+// entity_category_links: { id, business, categoryId, entityType, entityKey }
+// entityKey 用于标识具体实体：flow → name；page/action/api → path
+let categoryLinks = [
+  { id: 1, business: '基金交易系统', categoryId: 2, entityType: 'flow', entityKey: '用户登录' },
+  { id: 2, business: '基金交易系统', categoryId: 2, entityType: 'page', entityKey: '/login' },
+  { id: 3, business: '基金交易系统', categoryId: 2, entityType: 'api', entityKey: 'POST /api/auth/login' },
+  { id: 4, business: '基金交易系统', categoryId: 4, entityType: 'flow', entityKey: '权限配置' },
+  { id: 5, business: '基金交易系统', categoryId: 4, entityType: 'page', entityKey: '/settings/permissions' },
+  { id: 6, business: '电商订单系统', categoryId: 7, entityType: 'flow', entityKey: '订单创建' },
+  { id: 7, business: '电商订单系统', categoryId: 7, entityType: 'flow', entityKey: '商品搜索' },
+  { id: 8, business: '电商订单系统', categoryId: 7, entityType: 'api', entityKey: 'GET /api/products/search' },
+  { id: 9, business: '支付网关系统', categoryId: 9, entityType: 'flow', entityKey: '支付回调' },
+  { id: 10, business: '支付网关系统', categoryId: 9, entityType: 'api', entityKey: 'POST /api/payment/notify' },
+  { id: 11, business: '客户关系管理系统', categoryId: 10, entityType: 'flow', entityKey: '数据导出' }
+];
+let nextLinkId = 12;
+
+// ── 四 tab 实体索引：从 flowsData 树中归并出 page/action/api 唯一实体 ──
+// 每个实体: { key: path 或 name, type, business, flows: [flow.name], locator? }
+function buildEntityIndex() {
+  const index = { flow: [], page: [], action: [], api: [] };
+  const seen = { flow: {}, page: {}, action: {}, api: {} };
+  flowsData.forEach(f => {
+    const fk = 'flow:' + f.name;
+    if (!seen.flow[fk]) { seen.flow[fk] = true; index.flow.push({ key: f.name, type: 'flow', business: f.business, flows: [f.name] }); }
+    (f.tree || []).forEach(page => {
+      const pk = 'page:' + page.path;
+      if (!seen.page[pk]) { seen.page[pk] = true; index.page.push({ key: page.path, type: 'page', business: f.business, flows: [] }); }
+      index.page.find(e => e.key === page.path).flows.push(f.name);
+      (page.children || []).forEach(child => {
+        const type = child.type === 'api' ? 'api' : 'action';
+        const ck = type + ':' + child.path;
+        if (!seen[type][ck]) { seen[type][ck] = true; index[type].push({ key: child.path, type, business: f.business, flows: [] }); }
+        index[type].find(e => e.key === child.path).flows.push(f.name);
+      });
+    });
+  });
+  return index;
+}
+const entityIndex = buildEntityIndex();
+
+let currentTab = 'flow';
+let selectedCategoryId = null;   // null = 全部
+let collapsedCategories = {};    // 分类树折叠状态
+let catDragNodeId = null;        // 拖拽源节点
+let entityDetailCurrent = null;  // 正在编辑分类的实体 { type, key }
+let categoryInputMode = null;    // { mode:'root'|'child'|'rename', parentId, nodeId }
+let pendingCategoryDelete = null; // 待删除分类节点
 
 let currentFlow = null;
 let selectedNode = null;
@@ -708,33 +1019,473 @@ const changeSetsData = [
   { name: '支付流程重构', creator: '李薇', time: '2026-07-25', entities: ['Api POST /api/payment/notify'], flows: ['支付回调'] }
 ];
 
-// ── Render List ──
+// ── Render List（四 tab：业务/页面/动作/请求，联动分类过滤） ──
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.entity-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  const statusSel = document.getElementById('filterStatus');
+  statusSel.style.display = tab === 'flow' ? '' : 'none';
+  if (tab !== 'flow') statusSel.value = '';
+  document.getElementById('searchInput').value = '';
+  renderList();
+}
+
+function currentTabLabel() {
+  return { flow: '业务', page: '页面', action: '动作', api: '请求' }[currentTab];
+}
+
+// 判断某实体是否处于当前选中分类（含子孙）；按分类所属业务系统隔离匹配
+function entityInCategory(entityType, entityKey, catId) {
+  if (catId === null) return true;
+  const node = categoryNodes.find(n => n.id === catId);
+  const descendants = getCategorySubtreeIds(catId);
+  return categoryLinks.some(l =>
+    l.categoryId !== null && descendants.has(l.categoryId) &&
+    l.entityType === entityType && l.entityKey === entityKey &&
+    l.business === (node ? node.business : l.business)
+  );
+}
+
+function currentBusinessFilter() {
+  return document.getElementById('filterBusiness').value || '';
+}
+
 function renderList() {
-  const tbody = document.getElementById('flowTableBody');
-  const search = document.getElementById('searchInput').value;
-  const biz = document.getElementById('filterBusiness').value;
+  const tbody = document.getElementById('listBody');
+  const thead = document.getElementById('listHead');
+  const search = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+  const biz = currentBusinessFilter();
   const status = document.getElementById('filterStatus').value;
   let html = '';
-  flowsData.forEach((f, i) => {
-    if (search && !f.name.includes(search)) return;
-    if (biz && f.business !== biz) return;
-    if (status && f.status !== status) return;
-    const nodeCount = f.tree.reduce((sum, n) => sum + 1 + (n.children ? n.children.length : 0), 0);
-    html += `<tr>
-      <td><span class="flow-name" onclick="showDetail(${i})">${f.name}</span></td>
-      <td><span class="badge badge-info">${f.business}</span></td>
-      <td><span class="version-tag">${f.version}</span></td>
-      <td><span class="version-tag baseline">${f.baseline}</span></td>
-      <td><span class="badge ${f.status==='待发布'?'badge-pending':'badge-success'}">${f.status}</span></td>
-      <td>${nodeCount}</td>
-      <td><div class="actions-cell">
-        <button class="icon-btn" title="详情" onclick="showDetail(${i})">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-        </button>
-      </div></td>
+
+  if (currentTab === 'flow') {
+    thead.innerHTML = `<tr>
+      <th style="width: 30%;">业务 名称</th>
+      <th style="width: 14%;">业务系统</th>
+      <th style="width: 12%;">版本</th>
+      <th style="width: 12%;">基线</th>
+      <th style="width: 10%;">状态</th>
+      <th style="width: 12%;">分类</th>
+      <th style="width: 10%;">操作</th>
     </tr>`;
-  });
+    flowsData.forEach((f, i) => {
+      if (search && !f.name.toLowerCase().includes(search)) return;
+      if (biz && f.business !== biz) return;
+      if (status && f.status !== status) return;
+      if (selectedCategoryId !== null && !entityInCategory('flow', f.name, selectedCategoryId)) return;
+      const nodeCount = f.tree.reduce((sum, n) => sum + 1 + (n.children ? n.children.length : 0), 0);
+      const tags = getEntityCategoryTags('flow', f.name, f.business);
+      html += `<tr>
+        <td><span class="flow-name" onclick="showDetail(${i})">${f.name}</span></td>
+        <td><span class="badge badge-info">${f.business}</span></td>
+        <td><span class="version-tag">${f.version}</span></td>
+        <td><span class="version-tag baseline">${f.baseline}</span></td>
+        <td><span class="badge ${f.status==='待发布'?'badge-pending':'badge-success'}">${f.status}</span></td>
+        <td>${tags}</td>
+        <td><div class="actions-cell">
+          <button class="icon-btn" title="详情" onclick="showDetail(${i})">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+          <button class="icon-btn" title="编辑分类" onclick="openEntityDetail('flow','${f.name}')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+          </button>
+        </div></td>
+      </tr>`;
+    });
+  } else {
+    const type = currentTab;
+    const labels = { page: ['路由模式', '34%'], action: ['定位器', '34%'], api: ['路径模式', '34%'] };
+    thead.innerHTML = `<tr>
+      <th style="width: 16%;">名称</th>
+      <th style="width: ${labels[type][1]};">${labels[type][0]}</th>
+      <th style="width: 14%;">业务系统</th>
+      <th style="width: 10%;">引用</th>
+      <th style="width: 12%;">分类</th>
+      <th style="width: 10%;">操作</th>
+    </tr>`;
+    const list = entityIndex[type];
+    list.forEach((e, i) => {
+      if (search && !e.key.toLowerCase().includes(search) && !e.flows.join(',').toLowerCase().includes(search)) return;
+      if (biz && e.business !== biz) return;
+      if (selectedCategoryId !== null && !entityInCategory(type, e.key, selectedCategoryId)) return;
+      const refCount = e.flows.length;
+      const iconClass = type;
+      const letter = type === 'page' ? '页面' : type === 'action' ? '动作' : '请求';
+      const svgIcon = type === 'page'
+        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/></svg>'
+        : type === 'api'
+        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>'
+        : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>';
+      const tags = getEntityCategoryTags(type, e.key, e.business);
+      html += `<tr>
+        <td><div class="tree-node-icon ${iconClass}" style="display:inline-flex;vertical-align:middle;margin-right:6px;">${svgIcon}</div><span class="flow-name" onclick="openEntityDetail('${type}','${e.key.replace(/'/g,"\\'")}')">${letter}</span></td>
+        <td><span style="font-family:var(--font-mono);font-size:12px;">${e.key}</span></td>
+        <td><span class="badge badge-info">${e.business}</span></td>
+        <td><span style="color:var(--muted);font-size:12px;">${refCount} 个业务</span></td>
+        <td>${tags}</td>
+        <td><div class="actions-cell">
+          <button class="icon-btn" title="编辑分类" onclick="openEntityDetail('${type}','${e.key.replace(/'/g,"\\'")}')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+          </button>
+        </div></td>
+      </tr>`;
+    });
+  }
   tbody.innerHTML = html;
+  renderCategoryChip();
+}
+
+// 实体已挂接分类的标签展示（按实体自身业务系统匹配，而非 UI 筛选）
+function getEntityCategoryTags(entityType, entityKey, entityBusiness) {
+  const names = categoryLinks
+    .filter(l => l.business === entityBusiness && l.entityType === entityType && l.entityKey === entityKey)
+    .map(l => categoryNodes.find(n => n.id === l.categoryId))
+    .filter(Boolean)
+    .map(n => n.name);
+  if (!names.length) return '<span style="color:var(--muted);font-size:12px;">未分类</span>';
+  return names.slice(0, 2).map(n => `<span class="cat-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>${n}</span>`).join('') + (names.length > 2 ? `<span class="cat-tag">+${names.length - 2}</span>` : '');
+}
+
+// ── 分类树：渲染 / 选择过滤 ──
+function getCategorySubtreeIds(catId) {
+  const set = new Set([catId]);
+  let changed = true;
+  while (changed) {
+    changed = false;
+    categoryNodes.forEach(n => {
+      if (set.has(n.parentId) && !set.has(n.id)) { set.add(n.id); changed = true; }
+    });
+  }
+  return set;
+}
+
+function getCategoryChildren(parentId, business) {
+  return categoryNodes.filter(n => n.parentId === parentId && n.business === business)
+    .sort((a, b) => a.sortOrder - b.sortOrder);
+}
+
+function renderCategoryTree() {
+  const container = document.getElementById('categoryTree');
+  const allBusinesses = [...new Set(categoryNodes.map(n => n.business))];
+  let html = '';
+  html += `<div class="cat-all${selectedCategoryId === null ? ' active' : ''}" onclick="selectCategory(null)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>全部</div>`;
+  allBusinesses.forEach(biz => {
+    const roots = getCategoryChildren(null, biz);
+    if (!roots.length) return;
+    html += `<div class="cat-section-label">${biz}</div>`;
+    roots.forEach(r => html += renderCategoryNode(r));
+  });
+  if (!categoryNodes.length) html += '<div class="cat-empty">暂无分类<br>点击右上角 + 新建根节点</div>';
+  container.innerHTML = html;
+}
+
+function renderCategoryNode(node) {
+  const children = getCategoryChildren(node.id, node.business);
+  const collapsed = !!collapsedCategories[node.id];
+  const selected = selectedCategoryId === node.id;
+  const count = categoryLinks.filter(l => l.categoryId === node.id).length;
+  const totalCount = count + (children.length ? children.reduce((s, c) => s + countCategoryEntities(c.id), 0) : 0);
+  const caret = children.length
+    ? `<svg class="cat-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" onclick="event.stopPropagation();toggleCategory(${node.id})"><polyline points="6 9 12 15 18 9"/></svg>`
+    : '<span style="width:14px;flex-shrink:0;"></span>';
+  const childrenHtml = (!collapsed && children.length)
+    ? `<div class="cat-children">${children.map(c => renderCategoryNode(c)).join('')}</div>` : '';
+  return `<div class="cat-node${selected ? ' active' : ''}${collapsed && children.length ? ' collapsed' : ''}"
+      draggable="true"
+      ondragstart="catDragStart(${node.id})"
+      ondragover="catDragOver(event)"
+      ondragleave="catDragLeave(event)"
+      ondrop="catDrop(event,${node.id})"
+      ondragend="catDragEnd()"
+      onclick="selectCategory(${node.id})">
+    ${caret}
+    <span class="cat-node-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg></span>
+    <span class="cat-node-name">${node.name}</span>
+    <span class="cat-node-count">${totalCount}</span>
+    <span class="cat-node-actions">
+      <button class="icon-btn" title="新建子节点" onclick="event.stopPropagation();openCategoryInput(${node.id},'child')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+      <button class="icon-btn" title="重命名" onclick="event.stopPropagation();openCategoryInput(${node.id},'rename')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+      <button class="icon-btn" title="删除" onclick="event.stopPropagation();requestDeleteCategory(${node.id})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg></button>
+    </span>
+  </div>${childrenHtml}`;
+}
+
+function countCategoryEntities(catId) {
+  return categoryLinks.filter(l => l.categoryId === catId).length;
+}
+
+function selectCategory(catId) {
+  selectedCategoryId = catId;
+  renderCategoryTree();
+  renderList();
+}
+
+function toggleCategory(nodeId) {
+  collapsedCategories[nodeId] = !collapsedCategories[nodeId];
+  renderCategoryTree();
+}
+
+function renderCategoryChip() {
+  const chip = document.getElementById('catFilterChip');
+  if (selectedCategoryId === null) { chip.style.display = 'none'; return; }
+  const node = categoryNodes.find(n => n.id === selectedCategoryId);
+  chip.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>分类: ${node ? node.name : ''}<button onclick="selectCategory(null)" title="清除">×</button>`;
+  chip.style.display = 'inline-flex';
+}
+
+// ── 分类树：建 / 改 / 删 ──
+function openCategoryInput(nodeId, mode) {
+  categoryInputMode = { mode: mode || 'root', nodeId: nodeId || null };
+  const title = document.getElementById('categoryInputTitle');
+  const input = document.getElementById('categoryInputName');
+  input.value = '';
+  if (mode === 'rename') {
+    const node = categoryNodes.find(n => n.id === nodeId);
+    title.textContent = '重命名分类';
+    input.value = node.name;
+    input.placeholder = '输入新名称';
+  } else if (mode === 'child') {
+    const parent = categoryNodes.find(n => n.id === nodeId);
+    title.textContent = '新建子分类';
+    input.placeholder = parent ? `在「${parent.name}」下新建子分类` : '输入分类名称';
+  } else {
+    title.textContent = '新建根节点';
+    input.placeholder = '输入分类名称';
+  }
+  document.getElementById('categoryInputOverlay').classList.add('visible');
+  input.focus();
+}
+
+function closeCategoryInput() {
+  document.getElementById('categoryInputOverlay').classList.remove('visible');
+  categoryInputMode = null;
+}
+
+function confirmCategoryInput() {
+  const name = document.getElementById('categoryInputName').value.trim();
+  if (!name) { document.getElementById('categoryInputName').focus(); return; }
+  const mode = categoryInputMode || { mode: 'root' };
+  if (mode.mode === 'rename') {
+    const node = categoryNodes.find(n => n.id === mode.nodeId);
+    if (node) node.name = name;
+  } else {
+    let business = currentBusinessFilter();
+    if (!business) {
+      // 无业务系统筛选时，取第一个已有分类的业务系统；仍无则用空（全局）
+      business = categoryNodes.length ? categoryNodes[0].business : '';
+    }
+    const parentNode = mode.nodeId ? categoryNodes.find(n => n.id === mode.nodeId) : null;
+    const b = parentNode ? parentNode.business : business;
+    const siblings = getCategoryChildren(mode.nodeId, b);
+    categoryNodes.push({ id: nextCategoryId++, business: b, parentId: mode.nodeId, name, sortOrder: siblings.length });
+  }
+  closeCategoryInput();
+  if (selectedCategoryId !== null && mode.mode === 'child') {
+    collapsedCategories[selectedCategoryId] = false;
+  }
+  renderCategoryTree();
+  renderList();
+}
+
+function requestDeleteCategory(nodeId) {
+  const node = categoryNodes.find(n => n.id === nodeId);
+  if (!node) return;
+  const subtree = getCategorySubtreeIds(nodeId);
+  const childCount = subtree.size - 1;
+  const linked = categoryLinks.filter(l => subtree.has(l.categoryId)).length;
+  pendingCategoryDelete = nodeId;
+  const msg = childCount > 0
+    ? `确定删除分类「${node.name}」？将同时删除 ${childCount} 个子分类及全部挂接关系。`
+    : linked > 0
+    ? `确定删除分类「${node.name}」？将同时删除 ${linked} 条实体挂接关系。`
+    : `确定删除分类「${node.name}」？`;
+  openConfirm(msg);
+}
+
+// ── 分类树：拖拽排序 / 改父级 ──
+function catDragStart(nodeId) {
+  catDragNodeId = nodeId;
+}
+
+function catDragOver(e) {
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'move';
+  const t = e.target;
+  const node = t && t.closest ? t.closest('.cat-node') : null;
+  if (node) node.classList.add('drag-hover');
+}
+
+function catDragLeave(e) {
+  const t = e.target;
+  const node = t && t.closest ? t.closest('.cat-node') : null;
+  if (node) node.classList.remove('drag-hover');
+}
+
+function catDragEnd() {
+  catDragNodeId = null;
+  document.querySelectorAll('.cat-node.drag-hover').forEach(n => n.classList.remove('drag-hover'));
+}
+
+function catDrop(e, targetId) {
+  e.preventDefault();
+  e.stopPropagation();
+  catDragLeave(e);
+  if (!catDragNodeId || catDragNodeId === targetId) { catDragEnd(); return; }
+  const src = categoryNodes.find(n => n.id === catDragNodeId);
+  const dst = categoryNodes.find(n => n.id === targetId);
+  if (!src || !dst) { catDragEnd(); return; }
+  // 禁止把父级拖入自己的子孙
+  if (getCategorySubtreeIds(src.id).has(targetId)) { catDragEnd(); return; }
+  // 同业务系统下：挂到目标节点下（作为其最后一个子节点）
+  if (src.business !== dst.business) { catDragEnd(); return; }
+  src.parentId = dst.id;
+  const siblings = getCategoryChildren(dst.id, dst.business);
+  src.sortOrder = siblings.length;
+  catDragEnd();
+  renderCategoryTree();
+  renderList();
+}
+
+// ── 通用确认框 ──
+let confirmCallback = null;
+function openConfirm(msg) {
+  document.getElementById('confirmMsg').textContent = msg;
+  document.getElementById('confirmOverlay').classList.add('visible');
+}
+
+// 覆盖 doConfirm：优先执行 pendingCategoryDelete 的级联删除，否则走原有逻辑
+function doConfirm() {
+  document.getElementById('confirmOverlay').classList.remove('visible');
+  if (pendingCategoryDelete !== null) {
+    const nodeId = pendingCategoryDelete;
+    pendingCategoryDelete = null;
+    const subtree = getCategorySubtreeIds(nodeId);
+    categoryNodes = categoryNodes.filter(n => !subtree.has(n.id));
+    categoryLinks = categoryLinks.filter(l => !subtree.has(l.categoryId));
+    if (selectedCategoryId !== null && subtree.has(selectedCategoryId)) selectedCategoryId = null;
+    delete collapsedCategories[nodeId];
+    renderCategoryTree();
+    renderList();
+    return;
+  }
+  if (confirmCallback) { const cb = confirmCallback; confirmCallback = null; cb(); return; }
+  closeSaveBiz();
+  showSaveFeedback('保存成功');
+}
+
+// 原 closeConfirm 兼容：保留原名，同时清空 pending
+function closeConfirm() {
+  document.getElementById('confirmOverlay').classList.remove('visible');
+  pendingCategoryDelete = null;
+  confirmCallback = null;
+}
+
+// ── 实体详情：分类树形多选 ──
+function openEntityDetail(entityType, entityKey) {
+  entityDetailCurrent = { type: entityType, key: entityKey };
+  const labels = { flow: '业务', page: '页面', action: '动作', api: '请求' };
+  const entity = entityType === 'flow'
+    ? flowsData.find(f => f.name === entityKey)
+    : entityIndex[entityType].find(e => e.key === entityKey);
+  document.getElementById('entityDetailTitle').textContent = `${labels[entityType]}详情`;
+  let biz = currentBusinessFilter() || (entity ? entity.business : '');
+  if (biz && !categoryNodes.some(n => n.business === biz)) biz = '';
+
+  const body = document.getElementById('entityDetailBody');
+  const displayName = entityKey.startsWith('/') ? entityKey : entityKey.split(' ').length > 1 ? entityKey : entityKey;
+  const info = entityType === 'flow'
+    ? `<div class="entity-detail-info">
+         <div style="font-size:13px;font-weight:600;">${entityKey}</div>
+         <div style="font-size:12px;color:var(--muted);margin-top:4px;">业务系统: ${entity ? entity.business : '-'} · 版本: ${entity ? entity.version : '-'}</div>
+       </div>`
+    : `<div class="entity-detail-info">
+         <div style="font-size:13px;font-weight:600;">${entityKey}</div>
+         <div style="font-size:12px;color:var(--muted);margin-top:4px;">${labels[entityType]} · 引用 ${entity ? entity.flows.length : 0} 个业务${entity && entity.business ? ' · ' + entity.business : ''}</div>
+       </div>`;
+  body.innerHTML = `
+    ${info}
+    <div class="form-group">
+      <label class="form-label">所属分类（可多选）</label>
+      <div class="picker-row">
+        <select class="picker-bs-select" id="pickerBusiness" onchange="renderCategoryPicker()">
+          ${allBusinessOptions().map(b => `<option value="${b}" ${b === biz ? 'selected' : ''}>${b}</option>`).join('')}
+        </select>
+        <div class="picker-search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" placeholder="搜索分类..." id="pickerSearch" oninput="renderCategoryPicker()">
+        </div>
+      </div>
+      <div class="picker-tree" id="pickerTree"></div>
+      <div class="picker-count" id="pickerCount"></div>
+    </div>`;
+  document.getElementById('entityDetailOverlay').classList.add('visible');
+  renderCategoryPicker();
+}
+
+function allBusinessOptions() {
+  const set = new Set(categoryNodes.map(n => n.business).filter(Boolean));
+  flowsData.forEach(f => set.add(f.business));
+  return [...set];
+}
+
+function renderCategoryPicker() {
+  const biz = document.getElementById('pickerBusiness').value;
+  const q = (document.getElementById('pickerSearch').value || '').trim().toLowerCase();
+  const selected = new Set(
+    categoryLinks.filter(l => l.business === biz && l.entityType === entityDetailCurrent.type && l.entityKey === entityDetailCurrent.key)
+      .map(l => l.categoryId)
+  );
+  const roots = getCategoryChildren(null, biz);
+  const html = roots.length
+    ? roots.map(r => renderPickerNode(r, 0, selected, q)).join('')
+    : '<div class="picker-empty">该业务系统下暂无分类，请先在左侧分类树创建</div>';
+  document.getElementById('pickerTree').innerHTML = html;
+  document.getElementById('pickerCount').textContent = `已选择 ${selected.size} 个分类 · 可在左侧分类树管理中继续新增`;
+}
+
+function renderPickerNode(node, depth, selected, q) {
+  const children = getCategoryChildren(node.id, node.business);
+  const self = `<div class="picker-node" style="padding-left:${depth * 18}px;">
+    <label class="picker-check">
+      <input type="checkbox" value="${node.id}" ${selected.has(node.id) ? 'checked' : ''} onchange="updatePickerCount()">
+      <span>${node.name}</span>
+    </label>
+  </div>`;
+  let kids = '';
+  if (children.length) {
+    kids = children.map(c => renderPickerNode(c, depth + 1, selected, q)).join('');
+  }
+  if (q) {
+    if (!node.name.toLowerCase().includes(q) && !kids) return '';
+    if (!node.name.toLowerCase().includes(q)) return kids;
+  }
+  return self + kids;
+}
+
+function updatePickerCount() {
+  const checked = document.querySelectorAll('#pickerTree input[type=checkbox]:checked').length;
+  document.getElementById('pickerCount').textContent = `已选择 ${checked} 个分类 · 可在左侧分类树管理中继续新增`;
+}
+
+function saveEntityDetail() {
+  if (!entityDetailCurrent) { closeEntityDetail(); return; }
+  const biz = document.getElementById('pickerBusiness').value;
+  const checked = [...document.querySelectorAll('#pickerTree input[type=checkbox]:checked')].map(cb => parseInt(cb.value, 10));
+  categoryLinks = categoryLinks.filter(l =>
+    !(l.business === biz && l.entityType === entityDetailCurrent.type && l.entityKey === entityDetailCurrent.key)
+  );
+  checked.forEach(catId => {
+    categoryLinks.push({ id: nextLinkId++, business: biz, categoryId: catId, entityType: entityDetailCurrent.type, entityKey: entityDetailCurrent.key });
+  });
+  closeEntityDetail();
+  renderCategoryTree();
+  renderList();
+  showFeedback('分类已保存');
+}
+
+function closeEntityDetail() {
+  document.getElementById('entityDetailOverlay').classList.remove('visible');
+  entityDetailCurrent = null;
 }
 
 // ── Show Detail ──
@@ -747,18 +1498,62 @@ function showDetail(idx) {
   document.getElementById('headerTitle').textContent = '业务资产 / ' + currentFlow.name;
   document.getElementById('detailFlowName').textContent = currentFlow.name;
   document.getElementById('nodeDetailPanel').classList.remove('open');
+  collapsedNodes = {};
+  document.getElementById('treeSearch').value = '';
 
-  // Populate version selects
-  const fromSel = document.getElementById('versionFrom');
-  const toSel = document.getElementById('versionTo');
-  fromSel.innerHTML = currentFlow.versions.map(v => `<option value="${v}">${v}</option>`).join('');
-  toSel.innerHTML = currentFlow.versions.map(v => `<option value="${v}">${v}</option>`).join('');
-  if (currentFlow.versions.length >= 2) {
-    fromSel.value = currentFlow.versions[currentFlow.versions.length - 2];
-    toSel.value = currentFlow.versions[currentFlow.versions.length - 1];
-  }
-
+  renderFlowMeta();
+  renderVersionHistory();
+  renderFlowChangeSets();
   renderTree();
+}
+
+function renderFlowMeta() {
+  const f = currentFlow;
+  const statusBadge = f.status === '待发布'
+    ? '<span class="badge badge-pending">待发布</span>'
+    : '<span class="badge badge-success">正常</span>';
+  document.getElementById('flowMetaBar').innerHTML = `
+    <div class="meta-item"><div class="meta-label">业务系统</div><div class="meta-value">${f.business}</div></div>
+    <div class="meta-item"><div class="meta-label">当前版本</div><div class="meta-value mono">${f.version}</div></div>
+    <div class="meta-item"><div class="meta-label">基线版本</div><div class="meta-value mono">${f.baseline}</div></div>
+    <div class="meta-item"><div class="meta-label">状态</div><div class="meta-value">${statusBadge}</div></div>
+    <div class="meta-item"><div class="meta-label">更新人</div><div class="meta-value">${f.updatedBy || '-'}</div></div>
+    <div class="meta-item"><div class="meta-label">更新时间</div><div class="meta-value">${f.updatedAt || '-'}</div></div>
+    <div class="meta-item" style="grid-column: span 2;"><div class="meta-label">备注</div><div class="meta-value" style="font-weight:400;color:var(--muted);">${f.remark || '无'}</div></div>`;
+}
+
+// ── 版本历史（基线 vs 当前 快捷对比） ──
+function renderVersionHistory() {
+  const f = currentFlow;
+  const html = f.versions.map((v, i) => {
+    const isCurrent = v === f.version;
+    const isBaseline = v === f.baseline;
+    const cls = isCurrent ? 'current' : isBaseline ? 'baseline' : '';
+    const tag = isCurrent ? '<span class="vh-tag">当前</span>' : isBaseline ? '<span class="vh-tag baseline">基线</span>' : '';
+    return `<div class="vh-item ${cls}">
+      <span class="vh-ver">${v}</span>
+      <div class="vh-meta">${tag}${isBaseline ? '执行与回归锚点' : isCurrent ? '最新版本' : '历史版本'}</div>
+      <button class="vh-diff-btn" onclick="openDiff('${v}','${f.version}')">对比</button>
+    </div>`;
+  }).join('');
+  document.getElementById('versionHistory').innerHTML = html;
+  document.getElementById('versionHint').innerHTML = `共 ${f.versions.length} 个版本 · 点击「对比」查看基线差异`;
+}
+
+// ── 关联发布单 ──
+function renderFlowChangeSets() {
+  const cs = currentFlow.changeSets || [];
+  const container = document.getElementById('flowChangeSets');
+  if (!cs.length) {
+    container.innerHTML = '<div class="cs-empty" style="padding:16px 8px;"><div style="font-size:12px;color:var(--muted);">暂无关联发布单</div></div>';
+    return;
+  }
+  container.innerHTML = cs.map(c => `
+    <div class="cs-mini-item">
+      <div class="cs-mini-name">${c.name}</div>
+      <span class="cs-mini-status ${c.status === '已发布' ? 'done' : 'pending'}">${c.status}</span>
+    </div>
+    <div style="font-size:11px;color:var(--muted);padding:0 10px 8px;">${c.creator} · ${c.time}</div>`).join('');
 }
 
 function showList() {
@@ -769,33 +1564,95 @@ function showList() {
   document.getElementById('nodeDetailPanel').classList.remove('open');
 }
 
-// ── Render Tree ──
+// ── Render Tree（搜索 / 展开折叠 / 步骤序号 / 共享复用角标） ──
+let collapsedNodes = {};
+
+function toggleAllNodes() {
+  const container = document.getElementById('detailTree');
+  const allCollapsed = !collapsedNodes._allCollapsed;
+  collapsedNodes = {};
+  if (allCollapsed) collapsedNodes._allCollapsed = true;
+  renderTree();
+}
+
+function nodeKey(pi, ci) { return ci === undefined ? 'p' + pi : 'p' + pi + 'c' + ci; }
+
+function isCollapsed(key) {
+  if (collapsedNodes._allCollapsed && !collapsedNodes[key]) return true;
+  return !!collapsedNodes[key];
+}
+
+function toggleNode(key, event) {
+  if (event) event.stopPropagation();
+  const wasCollapsed = isCollapsed(key);
+  delete collapsedNodes._allCollapsed;
+  collapsedNodes[key] = !wasCollapsed;
+  renderTree();
+}
+
+function sharedCount(path) {
+  return (pathCount[path] || 0) > 1 ? pathCount[path] : 0;
+}
+
 function renderTree() {
   const container = document.getElementById('detailTree');
+  const query = (document.getElementById('treeSearch').value || '').trim().toLowerCase();
   let html = '';
+  let shownNodes = 0;
+
+  const childMatches = (page) => {
+    if (!query) return true;
+    return (page.children || []).some(c => c.path.toLowerCase().includes(query));
+  };
+
   currentFlow.tree.forEach((page, pi) => {
+    const pkey = nodeKey(pi);
+    const children = page.children || [];
+    const pMatches = page.path.toLowerCase().includes(query);
+    const cMatches = childMatches(page);
+    if (query && !pMatches && !cMatches) return;
+    if (query) {
+      // 搜索模式下全展开
+      delete collapsedNodes[pkey];
+    }
+    const pc = sharedCount(page.path);
+    const caret = children.length ? `<svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" onclick="toggleNode('${pkey}',event)"><polyline points="6 9 12 15 18 9"/></svg>` : '<span style="width:14px;flex-shrink:0;"></span>';
+    const col = isCollapsed(pkey) ? ' collapsed' : '';
     html += `<div class="tree-section">
-      <div class="tree-node" onclick="selectNode('page',${pi},event)">
-        <div class="tree-node-icon page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/></svg></div>
+      <div class="tree-node${col}" onclick="selectNode('page',${pi},event)">
+        ${caret}
+        <span class="step-no">${pi + 1}</span>
+        <div class="tree-node-icon page${pc ? ' shared' : ''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/></svg></div>
         <div class="tree-node-info"><span class="tree-node-label">${page.label}</span><span class="tree-node-path">${page.path}</span></div>
+        ${pc ? `<span class="shared-badge">×${pc}</span>` : ''}
       </div>`;
-    if (page.children && page.children.length) {
+    shownNodes++;
+    if (children.length && !isCollapsed(pkey)) {
       html += '<div class="tree-children">';
-      page.children.forEach((child, ci) => {
+      children.forEach((child, ci) => {
+        if (query && !child.path.toLowerCase().includes(query)) return;
+        const ckey = nodeKey(pi, ci);
+        if (query) delete collapsedNodes[ckey];
         const iconClass = child.type === 'api' ? 'api' : 'action';
+        const cc = sharedCount(child.path);
         const svgIcon = child.type === 'api'
           ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>'
           : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>';
         html += `<div class="tree-node" onclick="selectNode('${child.type}',${pi},${ci},event)">
-          <div class="tree-node-icon ${iconClass}">${svgIcon}</div>
+          <span style="width:14px;flex-shrink:0;"></span>
+          <span class="step-no">${pi + 1}.${ci + 1}</span>
+          <div class="tree-node-icon ${iconClass}${cc ? ' shared' : ''}">${svgIcon}</div>
           <div class="tree-node-info"><span class="tree-node-label">${child.label}</span><span class="tree-node-path">${child.path}</span></div>
+          ${cc ? `<span class="shared-badge">×${cc}</span>` : ''}
         </div>`;
+        shownNodes++;
       });
       html += '</div>';
     }
     html += '</div>';
   });
   container.innerHTML = html;
+  document.getElementById('treeCount').textContent = `共 ${shownNodes} 个节点`;
 }
 
 // ── Select Node ──
@@ -818,12 +1675,59 @@ function selectNode(type, pi, ci, event) {
   panel.classList.add('open');
 
   const iconClass = type;
-  const typeLabel = type === 'page' ? 'Page' : type === 'action' ? 'Action' : 'Api';
+  const typeLabel = type === 'page' ? '页面' : type === 'action' ? '动作' : '请求';
   const svgIcon = type === 'page'
     ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/></svg>'
     : type === 'api'
     ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>'
     : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>';
+
+  // 类型专属字段
+  let extraFields = '';
+  if (type === 'action') {
+    extraFields = `
+      <div class="detail-field">
+        <div class="detail-field-label">定位器 (locator)</div>
+        <div class="detail-field-value">${node.path}</div>
+      </div>
+      <div class="detail-field">
+        <div class="detail-field-label">输入绑定 (binding)</div>
+        <div class="detail-field-value">${node.binding || '无（非输入类动作）'}</div>
+      </div>`;
+  } else if (type === 'api') {
+    const parts = node.path.split(' ');
+    const method = parts[0] || '-';
+    const pathPattern = parts.slice(1).join(' ') || node.path;
+    extraFields = `
+      <div class="detail-field">
+        <div class="detail-field-label">方法 (Method)</div>
+        <div class="detail-field-value">${method}</div>
+      </div>
+      <div class="detail-field">
+        <div class="detail-field-label">路径模式 (Path Pattern)</div>
+        <div class="detail-field-value">${pathPattern}</div>
+      </div>`;
+  } else {
+    extraFields = `
+      <div class="detail-field">
+        <div class="detail-field-label">路由模式 (Route Pattern)</div>
+        <div class="detail-field-value">${node.path}</div>
+      </div>`;
+  }
+
+  const sc = sharedCount(node.path);
+  const sharedHtml = sc > 1
+    ? `<div class="detail-field">
+        <div class="detail-field-label">跨业务复用</div>
+        <div class="detail-field-value" style="color:var(--purple);">该节点被 ${sc} 个业务共用（图谱共享节点）</div>
+      </div>`
+    : '';
+  const remarkHtml = node.remark
+    ? `<div class="detail-field">
+        <div class="detail-field-label">备注</div>
+        <div class="detail-field-value" style="color:var(--muted);font-family:var(--font-body);">${node.remark}</div>
+      </div>`
+    : '';
 
   let impactsHtml = '';
   if (currentFlow.impacts) {
@@ -839,18 +1743,13 @@ function selectNode(type, pi, ci, event) {
     </div>
     <div class="detail-section">
       <div class="detail-section-title">基本信息</div>
+      ${extraFields}
       <div class="detail-field">
-        <div class="detail-field-label">路径</div>
-        <div class="detail-field-value">${node.path}</div>
+        <div class="detail-field-label">所属 业务</div>
+        <div class="detail-field-value">${currentFlow.name} · ${currentFlow.version}</div>
       </div>
-      <div class="detail-field">
-        <div class="detail-field-label">所属 Flow</div>
-        <div class="detail-field-value">${currentFlow.name}</div>
-      </div>
-      <div class="detail-field">
-        <div class="detail-field-label">版本</div>
-        <div class="detail-field-value">${currentFlow.version}</div>
-      </div>
+      ${sharedHtml}
+      ${remarkHtml}
     </div>
     <div class="detail-section">
       <div class="detail-section-title">影响面</div>
@@ -862,26 +1761,57 @@ function selectNode(type, pi, ci, event) {
     </div>`;
 }
 
-// ── Version Diff ──
-function openDiff() {
-  const from = document.getElementById('versionFrom').value;
-  const to = document.getElementById('versionTo').value;
+// ── Version Diff（确定性：基于各版本快照 diffSnapshots，非随机） ──
+function openDiff(from, to) {
+  const f = currentFlow;
   document.getElementById('diffTitle').textContent = `版本对比: ${from} vs ${to}`;
-  document.getElementById('diffLeftTitle').textContent = from + (from === currentFlow.baseline ? ' (基线)' : '');
-  document.getElementById('diffRightTitle').textContent = to + (to === currentFlow.version ? ' (当前)' : '');
+  document.getElementById('diffLeftTitle').textContent = from + (from === f.baseline ? ' (基线)' : '');
+  document.getElementById('diffRightTitle').textContent = to + (to === f.version ? ' (当前)' : '');
+
+  // 汇总 from → to 之间每个版本的增量（added/removed）
+  const addedSet = new Set(), removedSet = new Set();
+  const fIdx = f.versions.indexOf(from);
+  const tIdx = f.versions.indexOf(to);
+  const start = Math.min(fIdx, tIdx), end = Math.max(fIdx, tIdx);
+  for (let i = start + 1; i <= end; i++) {
+    const snap = f.diffSnapshots && f.diffSnapshots[f.versions[i]];
+    if (!snap) continue;
+    snap.added.forEach(p => addedSet.add(p));
+    snap.removed.forEach(p => removedSet.add(p));
+  }
+  const forward = fIdx < tIdx;
 
   let leftHtml = '', rightHtml = '';
-  currentFlow.tree.forEach(page => {
-    leftHtml += `<div class="diff-line normal">${page.label} ${page.path}</div>`;
-    rightHtml += `<div class="diff-line normal">${page.label} ${page.path}</div>`;
+  f.tree.forEach(page => {
+    const pageAdded = addedSet.has(page.path), pageRemoved = removedSet.has(page.path);
+    leftHtml += `<div class="diff-line ${pageRemoved ? 'removed' : 'normal'}">${page.label} ${page.path}</div>`;
+    rightHtml += `<div class="diff-line ${pageAdded ? 'added' : 'normal'}">${page.label} ${page.path}</div>`;
     if (page.children) {
       page.children.forEach(c => {
-        const cls = Math.random() > 0.8 ? (Math.random() > 0.5 ? 'added' : 'removed') : 'normal';
-        leftHtml += `<div class="diff-line ${cls === 'removed' ? 'removed' : 'normal'}">  ${c.label} ${c.path}</div>`;
-        rightHtml += `<div class="diff-line ${cls === 'added' ? 'added' : 'normal'}">  ${c.label} ${c.path}</div>`;
+        const isAdded = addedSet.has(c.path), isRemoved = removedSet.has(c.path);
+        const leftCls = isRemoved ? 'removed' : 'normal';
+        const rightCls = isAdded ? 'added' : 'normal';
+        leftHtml += `<div class="diff-line ${leftCls}">  ${c.label} ${c.path}</div>`;
+        rightHtml += `<div class="diff-line ${rightCls}">  ${c.label} ${c.path}</div>`;
       });
     }
   });
+  // 显示被整体移除的节点（存在于 from 但不在当前树）
+  const treePaths = new Set();
+  f.tree.forEach(page => { treePaths.add(page.path); (page.children || []).forEach(c => treePaths.add(c.path)); });
+  removedSet.forEach(p => {
+    if (!treePaths.has(p)) {
+      leftHtml += `<div class="diff-line removed">  已移除 ${p}</div>`;
+      rightHtml += `<div class="diff-line normal" style="color:var(--muted);">（不存在）</div>`;
+    }
+  });
+  addedSet.forEach(p => {
+    if (!treePaths.has(p)) {
+      leftHtml += `<div class="diff-line normal" style="color:var(--muted);">（不存在）</div>`;
+      rightHtml += `<div class="diff-line added">  新增 ${p}</div>`;
+    }
+  });
+
   document.getElementById('diffLeftContent').innerHTML = leftHtml;
   document.getElementById('diffRightContent').innerHTML = rightHtml;
   document.getElementById('diffOverlay').classList.add('visible');
@@ -906,7 +1836,7 @@ function openModifyDialogLegacy() {
     nodes.forEach(n => {
       const iconClass = n.type === 'api' ? 'api' : n.type === 'action' ? 'action' : 'page';
       const letter = n.type === 'api' ? 'R' : n.type === 'action' ? 'A' : 'P';
-      const typeLabel = n.type === 'page' ? 'Page' : n.type === 'action' ? 'Action' : 'Api';
+      const typeLabel = n.type === 'page' ? '页面' : n.type === 'action' ? '动作' : '请求';
       listHtml += `<li class="select-item">
         <label class="select-check">
           <input type="checkbox" checked data-type="${n.type}" data-name="${n.path}">
@@ -947,7 +1877,7 @@ function showSavePreview() {
   nodes.forEach((n, i) => {
     const iconClass = n.type === 'api' ? 'api' : n.type === 'action' ? 'action' : 'page';
     const letter = n.type === 'api' ? 'R' : n.type === 'action' ? 'A' : 'P';
-    const typeLabel = n.type === 'api' ? 'Api' : n.type === 'action' ? 'Action' : 'Page';
+    const typeLabel = n.type === 'api' ? '请求' : n.type === 'action' ? '动作' : '页面';
     html += `<tr><td class="preview-num">${i + 1}</td><td><span class="select-icon ${iconClass}" style="display:inline-flex;">${letter}</span> ${typeLabel}</td><td>${n.name}</td></tr>`;
   });
   html += '</tbody></table>';
@@ -968,7 +1898,6 @@ function showSavePreview() {
 function closeSaveBiz() { document.getElementById('saveBizOverlay').classList.remove('visible'); }
 function closeNewBiz() { document.getElementById('newBizOverlay').classList.remove('visible'); }
 function closeOverrideBiz() { document.getElementById('overrideBizOverlay').classList.remove('visible'); }
-function closeConfirmDialog() { document.getElementById('confirmOverlay').classList.remove('visible'); }
 
 function confirmNewBiz() {
   const name = document.getElementById('newBizName').value.trim();
@@ -985,12 +1914,6 @@ function confirmOverrideBiz() {
   document.getElementById('overrideBizOverlay').classList.remove('visible');
   document.getElementById('confirmMsg').textContent = `确认覆盖业务「${name}」？此操作不可撤销。`;
   document.getElementById('confirmOverlay').classList.add('visible');
-}
-
-function doConfirm() {
-  document.getElementById('confirmOverlay').classList.remove('visible');
-  closeSaveBiz();
-  showSaveFeedback('保存成功');
 }
 
 function showSaveFeedback(msg) {
@@ -1016,14 +1939,14 @@ function openCreateChange(target) {
   // Build preview of what will be added
   let previewHtml = '';
   if (target) {
-    const typeLabel = target.type === 'page' ? 'Page' : target.type === 'action' ? 'Action' : 'Api';
+    const typeLabel = target.type === 'page' ? '页面' : target.type === 'action' ? '动作' : '请求';
     previewHtml = `<div class="cs-preview">
       <div class="cs-preview-title">将添加到实体变更</div>
       <div class="cs-preview-item"><span class="cs-preview-dot entity"></span>${typeLabel} ${target.data.path}</div>
     </div>`;
   } else {
     previewHtml = `<div class="cs-preview">
-      <div class="cs-preview-title">将添加到绑定 Flow</div>
+      <div class="cs-preview-title">将添加到绑定 业务</div>
       <div class="cs-preview-item"><span class="cs-preview-dot flow"></span>${currentFlow.name}</div>
     </div>`;
   }
@@ -1088,7 +2011,7 @@ function confirmCreateChange() {
   const cs = changeSetsData[selectedCsIdx];
   if (createChangeTarget) {
     const t = createChangeTarget;
-    const typeLabel = t.type === 'page' ? 'Page' : t.type === 'action' ? 'Action' : 'Api';
+    const typeLabel = t.type === 'page' ? '页面' : t.type === 'action' ? '动作' : '请求';
     const entry = typeLabel + ' ' + t.data.path;
     if (!cs.entities.includes(entry)) cs.entities.push(entry);
   } else {
@@ -1107,8 +2030,8 @@ function openBindFlowStep() {
     name: f.name, business: f.business, version: f.version, baseline: f.baseline, versions: f.versions
   }));
 
-  let html = '<div class="bf-warn" id="bfWarn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>目标版本与基线版本相同，请修改 Flow 或重录</span></div>';
-  html += '<p style="font-size:13px;color:var(--muted);margin-bottom:12px;">选择需要绑定的 Flow 并设置目标版本：</p>';
+  let html = '<div class="bf-warn" id="bfWarn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>目标版本与基线版本相同，请修改 业务 或重录</span></div>';
+  html += '<p style="font-size:13px;color:var(--muted);margin-bottom:12px;">选择需要绑定的 业务 并设置目标版本：</p>';
   html += '<ul class="bf-flow-list">';
   allFlows.forEach((f, i) => {
     const options = f.versions.map(v => `<option value="${v}" ${v === f.version ? 'selected' : ''}>${v}</option>`).join('');
@@ -1144,14 +2067,14 @@ function checkBfVersion(sel, baseline) {
 function confirmBindFlows() {
   const warn = document.getElementById('bfWarn');
   if (warn && warn.classList.contains('show')) {
-    alert('目标版本与基线版本相同，无法绑定。请修改 Flow 版本或重录。');
+    alert('目标版本与基线版本相同，无法绑定。请修改 业务 版本或重录。');
     return;
   }
   closeBindFlow();
   // Show success feedback
   const btn = createChangeTarget
     ? document.querySelector('.detail-actions .btn-primary')
-    : document.querySelector('.detail-main .btn-sm');
+    : document.querySelector('.detail-center .btn-sm');
   if (btn) {
     const orig = btn.innerHTML;
     btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><polyline points="20 6 9 17 4 12"/></svg> 已添加';
@@ -1171,7 +2094,7 @@ function closeCreateChange() {
 }
 
 // ── Modify Flow：必须先关联发布单（强口径，见 schema §5.4） ──
-// ── 查看影响面：跳转影响面分析页并自动选中该 Flow ──
+// ── 查看影响面：跳转影响面分析页并自动选中该 业务 ──
 function openImpactAnalysis() {
   if (!currentFlow) return;
   window.location.href = 'impact-analysis.html?type=flow&name=' + encodeURIComponent(currentFlow.name);
@@ -1189,14 +2112,14 @@ function openModifyFlowDialog() {
   if (!currentFlow) return;
   // Step 1：选择发布单
   const body = document.getElementById('modifyCsBody');
-  let listHtml = '<p style="font-size:13px;color:var(--muted);margin-bottom:12px;">修改 Flow 前必须先关联一个发布单：新版本将在该发布单上下文中创建，发布时晋升为基线。</p>';
+  let listHtml = '<p style="font-size:13px;color:var(--muted);margin-bottom:12px;">修改 业务 前必须先关联一个发布单：新版本将在该发布单上下文中创建，发布时晋升为基线。</p>';
   if (changeSetsData.length > 0) {
     listHtml += '<ul class="cs-list">';
     changeSetsData.forEach((cs, i) => {
       listHtml += `<li class="cs-item" onclick="selectModifyCs(${i})" id="mcs-item-${i}">
         <div class="cs-item-info">
           <div class="cs-item-name">${cs.name}</div>
-          <div class="cs-item-meta">${cs.creator} · ${cs.time} · Flow:${cs.flows.length} 实体:${cs.entities.length}</div>
+          <div class="cs-item-meta">${cs.creator} · ${cs.time} · 业务:${cs.flows.length} 实体:${cs.entities.length}</div>
         </div>
       </li>`;
     });
@@ -1224,7 +2147,7 @@ function confirmModifyCs() {
   if (selectedModifyCsIdx < 0) return;
   closeModifyCs();
   // Step 2：打开左右编排（与录制管理「覆盖已有业务」一致）——
-  // 左侧=该 Flow 关联录制实例的「录制流水」（可拖拽），右侧=当前业务节点（可增删）
+  // 左侧=该 业务 关联录制实例的「录制流水」（可拖拽），右侧=当前业务节点（可增删）
   const nodes = [];
   (currentFlow.tree || []).forEach((page, pi) => {
     nodes.push({ type: 'Page', name: page.label + ' ' + page.path });
@@ -1235,16 +2158,36 @@ function confirmModifyCs() {
       });
     }
   });
-  // 录制流水 mock：当前 Flow 的关联录制实例节点（含新录制的步骤，与当前业务节点存在差异）
-  const recordSteps = nodes.slice();
-  recordSteps.push({ type: 'Action', name: 'input #sms-code' });   // 模拟本次新录制步骤
-  recordSteps.push({ type: 'Api', name: 'POST /api/auth/verify-sms' });
+  // 录制流水 mock：多个录制实例（事件流）——第一项模拟「本次重新录制完成」的最新事件流
+  const recCode = 'REC-20260805-' + String((currentFlow.id || 1) % 100).padStart(3, '0');
+  const recordInstances = [
+    {
+      label: recCode + ' · 本次重新录制（含验证码步骤）',
+      steps: nodes.slice().concat(
+        { type: 'Action', name: 'input #sms-code' },
+        { type: 'Api', name: 'POST /api/auth/verify-sms' }
+      )
+    },
+    { label: 'REC-20260730-014 · 历史录制（当前版本来源）', steps: nodes.slice() },
+    {
+      label: 'REC-20260722-007 · 历史录制（登录+权限）',
+      steps: [
+        { type: 'Page', name: '页面 /login' },
+        { type: 'Action', name: 'input #username' },
+        { type: 'Action', name: 'input #password' },
+        { type: 'Action', name: 'click #login-btn' },
+        { type: 'Api', name: 'POST /api/auth/login' },
+        { type: 'Page', name: '页面 /dashboard' }
+      ]
+    }
+  ];
   openArrangeEditor({
-    title: '修改 Flow',
+    title: '修改 业务',
     flowName: currentFlow.name,
     changeSetName: changeSetsData[selectedModifyCsIdx].name,
-    recordSteps: recordSteps,
-    recordLabel: '录制实例 REC-20260805-' + String((currentFlow.id || 1) % 100).padStart(3, '0') + ' · 按录制顺序',
+    recordSteps: recordInstances[0].steps,
+    recordInstances: recordInstances,
+    recordLabel: '来自录制实例，按录制顺序排列',
     steps: nodes,
     onSave: function (steps) {
       showFeedback('已保存（发布单：' + changeSetsData[selectedModifyCsIdx].name + '）');
@@ -1345,7 +2288,7 @@ function closeModifyDialog() {
 }
 
 function showFeedback(msg) {
-  const btn = document.querySelector('.detail-main .btn-sm');
+  const btn = document.querySelector('.detail-center .btn-sm');
   if (btn) {
     const orig = btn.innerHTML;
     btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><polyline points="20 6 9 17 4 12"/></svg> 已保存';
@@ -1358,8 +2301,9 @@ function showFeedback(msg) {
 
 // ── Init ──
 document.getElementById('searchInput').addEventListener('input', renderList);
-document.getElementById('filterBusiness').addEventListener('change', renderList);
+document.getElementById('filterBusiness').addEventListener('change', function() { renderList(); renderCategoryTree(); });
 document.getElementById('filterStatus').addEventListener('change', renderList);
+document.getElementById('treeSearch').addEventListener('input', renderTree);
 document.getElementById('diffOverlay').addEventListener('click', function(e) { if (e.target === this) closeDiff(); });
 document.getElementById('modifyOverlay').addEventListener('click', function(e) { if (e.target === this) closeModifyDialog(); });
 document.getElementById('modifyCsOverlay').addEventListener('click', function(e) { if (e.target === this) closeModifyCs(); });
@@ -1368,7 +2312,11 @@ document.getElementById('bindFlowOverlay').addEventListener('click', function(e)
 document.getElementById('saveBizOverlay').addEventListener('click', function(e) { if (e.target === this) closeSaveBiz(); });
 document.getElementById('newBizOverlay').addEventListener('click', function(e) { if (e.target === this) closeNewBiz(); });
 document.getElementById('overrideBizOverlay').addEventListener('click', function(e) { if (e.target === this) closeOverrideBiz(); });
+document.getElementById('entityDetailOverlay').addEventListener('click', function(e) { if (e.target === this) closeEntityDetail(); });
+document.getElementById('categoryInputOverlay').addEventListener('click', function(e) { if (e.target === this) closeCategoryInput(); });
+document.getElementById('categoryInputName').addEventListener('keydown', function(e) { if (e.key === 'Enter') confirmCategoryInput(); });
 
+renderCategoryTree();
 renderList();
 </script>
 </body>

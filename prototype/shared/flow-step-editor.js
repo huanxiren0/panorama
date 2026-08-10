@@ -1,8 +1,8 @@
 /* ============================================================
- * Flow 步骤编辑器（共享组件）
- * 供「录制管理·保存业务」「业务资产·Flow 修改」「发布单·Flow 修改」
- * 三处入口统一调用：编辑 Flow 步骤序列，可添加/移除/排序
- * Page、Action、Api、子 Flow（Composite Flow 复合步骤）。
+ * 业务 步骤编辑器（共享组件）
+ * 供「录制管理·保存业务」「业务资产·业务 修改」「发布单·业务 修改」
+ * 三处入口统一调用：编辑 业务 步骤序列，可添加/移除/排序
+ * Page、Action、Api、子 业务（Composite 业务 复合步骤）。
  *
  * 用法：
  *   openFlowStepEditor({
@@ -163,7 +163,7 @@
         html += '<li class="fse-inner" data-inner="' + i + '">' + fmtFlowInner(libFlow) + '</li>';
       }
     });
-    list.innerHTML = html || '<div class="fse-empty">尚未添加步骤 — 点击「+ 添加步骤」从业务资产或子 Flow 中选择</div>';
+    list.innerHTML = html || '<div class="fse-empty">尚未添加步骤 — 点击「+ 添加步骤」从业务资产或子 业务 中选择</div>';
     var head = document.getElementById('fse-steps-head');
     if (head) head.textContent = '步骤序列（' + STATE.steps.length + ' 步）';
   }
@@ -183,7 +183,7 @@
       var off = isSelf || already;
       var checked = STATE.picked.indexOf(it.id) >= 0;
       var meta = tab === 'Flow' ? ('基线 ' + it.version + ' · ' + it.steps.length + ' 步') : (it.id ? '' : '');
-      var tip = isSelf ? '（当前编辑中的 Flow，不可选）' : already ? '（已添加，不可重复）' : '';
+      var tip = isSelf ? '（当前编辑中的 业务，不可选）' : already ? '（已添加，不可重复）' : '';
       html += '<li class="fse-pick-item' + (off ? ' off' : '') + '" data-id="' + it.id + '">';
       html += '<input type="checkbox" data-id="' + it.id + '"' + (checked ? ' checked' : '') + (off ? ' disabled' : '') + '>';
       html += '<span class="nm">' + ESC(label) + tip + '</span>';
@@ -291,23 +291,23 @@
     ov.id = 'fse-overlay';
     ov.innerHTML =
       '<div class="fse-panel">' +
-        '<div class="fse-header"><h3>' + ESC(opts.title || 'Flow 步骤编辑') +
+        '<div class="fse-header"><h3>' + ESC(opts.title || '业务 步骤编辑') +
           '<span class="fse-header-sub">' + (opts.flowName ? ESC(opts.flowName) : '') + '</span></h3>' +
           '<button class="fse-close" onclick="window.__fseClose()">&times;</button></div>' +
         '<div class="fse-body">' +
           '<div class="fse-steps-head" id="fse-steps-head">步骤序列（0 步）</div>' +
-          '<div class="fse-steps-hint">可添加、移除、排序 Page / Action / Api / 子 Flow 步骤；子 Flow 以复合步骤插入并固定其版本。</div>' +
+          '<div class="fse-steps-hint">可添加、移除、排序 页面 / 动作 / 请求 / 子 业务 步骤；子 业务 以复合步骤插入并固定其版本。</div>' +
           '<ul class="fse-list" id="fse-list"></ul>' +
           '<div class="fse-toolbar">' +
             '<button class="fse-btn" onclick="window.__fseToggleAdd()">+ 添加步骤</button>' +
-            '<span class="fse-toolbar-hint">从业务资产选择现有 Page / Action / Api，或从 Flow 库选择子 Flow</span>' +
+            '<span class="fse-toolbar-hint">从业务资产选择现有 页面 / 动作 / 请求，或从 业务 库选择子 业务</span>' +
           '</div>' +
           '<div class="fse-add-panel" id="fse-add-panel" style="display:none">' +
             '<div class="fse-tabs">' +
-              '<button class="fse-tab active" data-tab="Page" onclick="window.__fseTab(\'Page\')">Page</button>' +
-              '<button class="fse-tab" data-tab="Action" onclick="window.__fseTab(\'Action\')">Action</button>' +
-              '<button class="fse-tab" data-tab="Api" onclick="window.__fseTab(\'Api\')">Api</button>' +
-              '<button class="fse-tab" data-tab="Flow" onclick="window.__fseTab(\'Flow\')">子 Flow</button>' +
+              '<button class="fse-tab active" data-tab="Page" onclick="window.__fseTab(\'Page\')">页面</button>' +
+              '<button class="fse-tab" data-tab="Action" onclick="window.__fseTab(\'Action\')">动作</button>' +
+              '<button class="fse-tab" data-tab="Api" onclick="window.__fseTab(\'Api\')">请求</button>' +
+              '<button class="fse-tab" data-tab="Flow" onclick="window.__fseTab(\'Flow\')">子 业务</button>' +
             '</div>' +
             '<input class="fse-search" id="fse-search" placeholder="搜索名称..." oninput="window.__fseSearch(this.value)">' +
             '<ul class="fse-pick-list" id="fse-pick-list"></ul>' +

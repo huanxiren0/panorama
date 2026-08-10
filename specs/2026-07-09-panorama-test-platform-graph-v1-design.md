@@ -399,7 +399,6 @@ V1 的 `Page` 采用 entry-oriented 模型，优先回答“怎么进入这个�
 - `page_id`
 - `target_locator`
 - `target_name`
-- `input_binding`
 - `status`
 
 约束：
@@ -442,11 +441,7 @@ V1 的 `Page` 采用 entry-oriented 模型，优先回答“怎么进入这个�
 
 `target_locator` 是 UI 自动化可执行基础，建议至少支持一个主 locator 和少量 fallback locator。
 
-`input_binding` 只用于 `input/select`，用于表达动作要绑定哪个业务输入槽位，例如：
-
-- `username`
-- `password`
-- `asset_code`
+V1 不做输入槽位绑定（无 `input_binding` 字段）：测试数据绑定交由 Robot Framework 用例层自行声明，图谱只保证动作可定位、语义稳定。
 
 ## 8.6 Api 纳入与去噪原则
 

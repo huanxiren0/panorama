@@ -471,15 +471,15 @@
         <div class="save-step-label">选择需要保留的事件节点</div>
         <div class="save-hint">勾选后点击「预览已选节点」查看保存结果</div>
         <ul class="select-list" id="save-select-list">
-          <li class="select-item"><label class="select-check"><input type="checkbox" checked data-type="Page" data-name="登录页"><span class="select-icon page">P</span><span class="select-name">登录页</span><span class="select-type">Page</span></label></li>
-          <li class="select-item"><label class="select-check"><input type="checkbox" checked data-type="Action" data-name="输入用户名"><span class="select-icon action">A</span><span class="select-name">输入用户名</span><span class="select-type">Action</span></label></li>
-          <li class="select-item"><label class="select-check"><input type="checkbox" checked data-type="Action" data-name="输入密码"><span class="select-icon action">A</span><span class="select-name">输入密码</span><span class="select-type">Action</span></label></li>
-          <li class="select-item"><label class="select-check"><input type="checkbox" checked data-type="Action" data-name="点击登录按钮"><span class="select-icon action">A</span><span class="select-name">点击登录按钮</span><span class="select-type">Action</span></label></li>
-          <li class="select-item"><label class="select-check"><input type="checkbox" checked data-type="Api" data-name="POST /api/auth/login"><span class="select-icon api">R</span><span class="select-name">POST /api/auth/login</span><span class="select-type">Api</span></label></li>
-          <li class="select-item"><label class="select-check"><input type="checkbox" checked data-type="Api" data-name="GET /api/user/info"><span class="select-icon api">R</span><span class="select-name">GET /api/user/info</span><span class="select-type">Api</span></label></li>
-          <li class="select-item"><label class="select-check"><input type="checkbox" checked data-type="Page" data-name="工作台首页"><span class="select-icon page">P</span><span class="select-name">工作台首页</span><span class="select-type">Page</span></label></li>
-          <li class="select-item noise"><label class="select-check"><input type="checkbox" data-type="Action" data-name="广告弹窗关闭"><span class="select-icon action">A</span><span class="select-name">广告弹窗关闭</span><span class="select-type">Action</span></label></li>
-          <li class="select-item noise"><label class="select-check"><input type="checkbox" data-type="Action" data-name="Cookie 同意弹窗"><span class="select-icon action">A</span><span class="select-name">Cookie 同意弹窗</span><span class="select-type">Action</span></label></li>
+          <li class="select-item"><label class="select-check"><input type="checkbox" checked data-type="Page" data-name="登录页"><span class="select-icon page">P</span><span class="select-name">登录页</span><span class="select-type">页面</span></label></li>
+          <li class="select-item"><label class="select-check"><input type="checkbox" checked data-type="Action" data-name="输入用户名"><span class="select-icon action">A</span><span class="select-name">输入用户名</span><span class="select-type">动作</span></label></li>
+          <li class="select-item"><label class="select-check"><input type="checkbox" checked data-type="Action" data-name="输入密码"><span class="select-icon action">A</span><span class="select-name">输入密码</span><span class="select-type">动作</span></label></li>
+          <li class="select-item"><label class="select-check"><input type="checkbox" checked data-type="Action" data-name="点击登录按钮"><span class="select-icon action">A</span><span class="select-name">点击登录按钮</span><span class="select-type">动作</span></label></li>
+          <li class="select-item"><label class="select-check"><input type="checkbox" checked data-type="Api" data-name="POST /api/auth/login"><span class="select-icon api">R</span><span class="select-name">POST /api/auth/login</span><span class="select-type">请求</span></label></li>
+          <li class="select-item"><label class="select-check"><input type="checkbox" checked data-type="Api" data-name="GET /api/user/info"><span class="select-icon api">R</span><span class="select-name">GET /api/user/info</span><span class="select-type">请求</span></label></li>
+          <li class="select-item"><label class="select-check"><input type="checkbox" checked data-type="Page" data-name="工作台首页"><span class="select-icon page">P</span><span class="select-name">工作台首页</span><span class="select-type">页面</span></label></li>
+          <li class="select-item noise"><label class="select-check"><input type="checkbox" data-type="Action" data-name="广告弹窗关闭"><span class="select-icon action">A</span><span class="select-name">广告弹窗关闭</span><span class="select-type">动作</span></label></li>
+          <li class="select-item noise"><label class="select-check"><input type="checkbox" data-type="Action" data-name="Cookie 同意弹窗"><span class="select-icon action">A</span><span class="select-name">Cookie 同意弹窗</span><span class="select-type">动作</span></label></li>
         </ul>
         <div class="save-step-actions">
           <button class="btn-save-primary" onclick="showPreview()">
@@ -526,7 +526,7 @@
       </button>
     </div>
     <div class="modal-body">
-      <p style="font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.6;">未选择已有业务，本次录制将<b>新建业务</b>（新 Flow 首个版本，无需关联发布单）：</p>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.6;">未选择已有业务，本次录制将<b>新建业务</b>（新 业务 首个版本，无需关联发布单）：</p>
       <div class="form-group">
         <label class="form-label" for="new-biz-name">业务名称 <span style="color:var(--danger);">*</span></label>
         <input class="form-input" type="text" id="new-biz-name" placeholder="请输入业务名称">
@@ -553,10 +553,10 @@
     </div>
     <div class="modal-body">
       <div style="display:flex;gap:6px;margin-bottom:10px;">
-        <button class="entity-pick-tab active" data-tab="Page" onclick="switchEntityTab('Page')">Page</button>
-        <button class="entity-pick-tab" data-tab="Action" onclick="switchEntityTab('Action')">Action</button>
-        <button class="entity-pick-tab" data-tab="Api" onclick="switchEntityTab('Api')">Api</button>
-        <button class="entity-pick-tab" data-tab="Flow" onclick="switchEntityTab('Flow')">Flow</button>
+        <button class="entity-pick-tab active" data-tab="Page" onclick="switchEntityTab('Page')">页面</button>
+        <button class="entity-pick-tab" data-tab="Action" onclick="switchEntityTab('Action')">动作</button>
+        <button class="entity-pick-tab" data-tab="Api" onclick="switchEntityTab('Api')">请求</button>
+        <button class="entity-pick-tab" data-tab="Flow" onclick="switchEntityTab('Flow')">业务</button>
       </div>
       <input class="form-input" type="text" id="entity-pick-search" placeholder="搜索名称…" oninput="renderEntityPicks()" style="margin-bottom:10px;">
       <ul class="entity-list" id="entity-pick-list" style="max-height:280px;overflow-y:auto;"></ul>
@@ -608,7 +608,10 @@
 
       <div class="arrange-grid" id="override-arrange">
         <div class="arrange-col">
-          <div class="arrange-col-title">录制流水（可拖拽到右侧）</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+            <div class="arrange-col-title" style="margin-bottom:0;">录制流水（可拖拽到右侧）</div>
+            <button class="btn-save-secondary" onclick="importAllRecordSteps()">全部导入</button>
+          </div>
           <ul class="flow-list" id="record-flow-list"></ul>
         </div>
         <div class="arrange-col">
@@ -620,7 +623,7 @@
           </div>
         </div>
       </div>
-      <div class="arrange-hint">从左侧录制流水拖拽节点到右侧业务流水；右侧节点可上移 / 下移 / 删除。未选择业务时将新建业务（需输入业务名称并关联发布单）。</div>
+      <div class="arrange-hint">从左侧录制流水拖拽节点到右侧业务流水；右侧节点可上移 / 下移 / 删除。未选择业务时将新建业务（需输入业务名称，无需关联发布单）。</div>
     </div>
     <div class="modal-footer" style="display:flex;justify-content:flex-end;gap:8px;padding:12px 20px;border-top:1px solid var(--border);">
       <button class="btn-save-secondary" onclick="closeModal('override-modal')">取消</button>
@@ -696,7 +699,7 @@
     <div class="modal-body">
       <div class="confirm-msg" id="delete-msg">确定要删除此录制实例？此操作将软删除该记录，可在数据恢复前保留历史。</div>
       <div class="save-step-actions">
-        <button class="btn-save-secondary" onclick="closeModal('delete-modal')">取消</button>
+        <button class="btn-save-secondary" onclick="closeModal('delete-modal');window.__pendingBizStepDelete=null">取消</button>
         <button class="btn-save-primary" style="background:var(--danger);border-color:var(--danger);color:#fff" onclick="confirmDelete()">确认删除</button>
       </div>
     </div>
@@ -713,7 +716,7 @@ function togglePanel(header) {
 function openViewModal(e, id) {
   e.preventDefault();
   document.getElementById('view-modal-id').textContent = id;
-  document.getElementById('view-modal').classList.add('open');
+  openModal('view-modal');
 }
 
 // ── 保存业务：先选择「新建业务 / 覆盖已有业务」 ──
@@ -795,6 +798,16 @@ function onRecordDragStart(e) {
   e.target.classList.add('dragging');
 }
 
+// 一键将录制流水全部导入右侧业务流水
+function importAllRecordSteps() {
+  var steps = arrangeSteps(arrangeCtx);
+  recordNodes.forEach(function(n) {
+    steps.push({ type: n.type, name: n.name });
+  });
+  renderBizFlow();
+  showToast('已将 ' + recordNodes.length + ' 个录制节点全部导入业务流水');
+}
+
 function onBizDrop(e) {
   e.preventDefault();
   var ids = arrangeIds(arrangeCtx);
@@ -818,7 +831,15 @@ function moveBizStep(i, dir) {
 }
 
 function removeBizStep(i) {
-  arrangeSteps(arrangeCtx).splice(i, 1);
+  var steps = arrangeSteps(arrangeCtx);
+  var n = steps[i];
+  if (n.type === 'Page') {
+    window.__pendingBizStepDelete = i;
+    document.getElementById('delete-msg').textContent = '确定要删除页面「' + n.name + '」？删除该页面将删除当前页面中的所有动作。';
+    openModal('delete-modal');
+    return;
+  }
+  steps.splice(i, 1);
   renderBizFlow();
 }
 
@@ -843,7 +864,7 @@ function openEntityPicker() {
   document.getElementById('entity-pick-search').value = '';
   document.querySelectorAll('.entity-pick-tab').forEach(function(t){ t.classList.toggle('active', t.getAttribute('data-tab') === 'Page'); });
   renderEntityPicks();
-  document.getElementById('entity-picker-modal').classList.add('open');
+  openModal('entity-picker-modal');
 }
 
 function switchEntityTab(tab) {
@@ -899,6 +920,20 @@ function renderOverrideArrange() {
   bizFlowSteps = sel.value && defaults[sel.value] ? defaults[sel.value].map(function(x){ return { type: x.type, name: x.name }; }) : [];
   renderRecordFlow();
   renderBizFlow();
+}
+
+// 通用打开弹框：自动置顶（z-index = 当前所有已打开弹框最大值 + 1），
+// 避免嵌套弹框（如「保存业务 → 添加节点」）被 DOM 顺序靠后的底层弹框覆盖
+function openModal(modalId) {
+  var el = document.getElementById(modalId);
+  if (!el) return;
+  var maxZ = 100;
+  document.querySelectorAll('.modal-overlay.open').forEach(function(o) {
+    var z = parseInt(o.style.zIndex, 10) || 100;
+    if (z > maxZ) maxZ = z;
+  });
+  el.style.zIndex = maxZ + 1;
+  el.classList.add('open');
 }
 
 function closeModal(modalId) {
@@ -962,7 +997,7 @@ function openNewBusinessModal() {
   document.getElementById('new-biz-name').value = currentRecName;
   document.getElementById('new-biz-modal-id').textContent = recId;
   closeModal('override-modal');
-  document.getElementById('new-biz-modal').classList.add('open');
+  openModal('new-biz-modal');
 }
 
 // 覆盖已有业务：必须先关联发布单（强口径，见 schema §0 / §5.4）
@@ -974,6 +1009,7 @@ var selectedOverrideCs = null;
 
 function openOverrideModal() {
   arrangeCtx = 'override';
+  window.__pendingBizStepDelete = null;
   document.getElementById('override-biz-select').value = '';
   selectedOverrideCs = null;
   // 未选业务 = 新建：发布单区隐藏，右侧业务流水清空
@@ -994,7 +1030,7 @@ function openOverrideModal() {
   bizList.ondragover = function(e) { e.preventDefault(); bizList.classList.add('drop-target'); };
   bizList.ondragleave = function() { bizList.classList.remove('drop-target'); };
   bizList.ondrop = onBizDrop;
-  document.getElementById('override-modal').classList.add('open');
+  openModal('override-modal');
 }
 
 // 业务选择变化：选中业务 → 显示关联发布单区 + 预填该业务当前流水（覆盖）；未选 → 隐藏发布单区 + 清空流水（新建）
@@ -1027,7 +1063,7 @@ function renderOverrideCsHint() {
 
 function openNewCsFromOverride() {
   document.getElementById('new-cs-remark').value = '';
-  document.getElementById('new-cs-modal').classList.add('open');
+  openModal('new-cs-modal');
 }
 
 function confirmNewCs() {
@@ -1056,7 +1092,7 @@ function confirmNewBusiness() {
   window.__newJustConfirmed = true;
   window.__overrideJustConfirmed = false;
   closeModal('new-biz-modal');
-  document.getElementById('confirm-modal').classList.add('open');
+  openModal('confirm-modal');
 }
 
 function confirmOverride() {
@@ -1080,7 +1116,7 @@ function confirmOverride() {
   document.getElementById('confirm-msg').textContent = '确认在发布单「' + csName + '」中覆盖业务「' + name + '」？覆盖生成新版本（' + bizFlowSteps.length + ' 步编排），需在该发布单内提交并发布后生效（此操作影响当前基线）。';
   window.__overrideJustConfirmed = true;
   closeModal('override-modal');
-  document.getElementById('confirm-modal').classList.add('open');
+  openModal('confirm-modal');
 }
 
 function showInlineTip(id, msg) {
@@ -1173,10 +1209,18 @@ function openDeleteModal(id) {
   deleteTargetId = id;
   const rec = recordingData.find(r => r.id === id);
   document.getElementById('delete-msg').textContent = '确定要删除录制实例「' + (rec ? rec.id : '') + '」？此操作将软删除该记录，可在数据恢复前保留历史。';
-  document.getElementById('delete-modal').classList.add('open');
+  openModal('delete-modal');
 }
 
 function confirmDelete() {
+  if (window.__pendingBizStepDelete != null) {
+    var idx = window.__pendingBizStepDelete;
+    window.__pendingBizStepDelete = null;
+    arrangeSteps(arrangeCtx).splice(idx, 1);
+    closeModal('delete-modal');
+    renderBizFlow();
+    return;
+  }
   if (!deleteTargetId) return;
   const rec = recordingData.find(r => r.id === deleteTargetId);
   if (rec) {

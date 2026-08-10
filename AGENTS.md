@@ -177,7 +177,7 @@ PanoTestPlatform/
 | 边界 | 属于录制/图谱侧 | 属于 Robot Framework 侧 |
 |------|---------------|----------------------|
 | 原始事件 (含 HTML、selector、请求体) | ✅ 存于 records 表 | ❌ 不直接消费 |
-| 标准 Action (name, action_type, target_locator, input_binding) | ✅ 图谱 actions 表 | ✅ 作为 UI 操作步骤 |
+| 标准 Action (name, action_type, target_locator, target_name) | ✅ 图谱 actions 表 | ✅ 作为 UI 操作步骤 |
 | 标准 Page (route_pattern, title) | ✅ 图谱 pages 表 | ✅ "去某个页面"的目标 |
 | 标准 Flow (step 序列) | ✅ 图谱 flows 表 | ✅ 测试用例编排模板 |
 | 标准 Api (method, path_pattern) | ✅ 图谱 apis 表 | ✅ API 自动化调用目标 |

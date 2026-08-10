@@ -714,7 +714,7 @@
                     <tr>
                         <th>发布单ID</th>
                         <th>备注</th>
-                        <th>绑定Flow数</th>
+                        <th>绑定业务数</th>
                         <th>状态</th>
                         <th>创建人</th>
                         <th>创建时间</th>
@@ -755,9 +755,9 @@
                                 <tr data-od-id="change-entry-1">
                                     <td>
                                         <select class="form-select">
-                                            <option value="page">Page</option>
-                                            <option value="action">Action</option>
-                                            <option value="api">Api</option>
+                                            <option value="page">页面</option>
+                                            <option value="action">动作</option>
+                                            <option value="api">请求</option>
                                         </select>
                                     </td>
                                     <td>
@@ -784,8 +784,8 @@
         <!-- Bind Flow Panel -->
         <div class="panel hidden" id="panel-bind-flow" data-od-id="panel-bind-flow">
             <div class="panel-header">
-                <h2 class="panel-title">绑定 Flow</h2>
-                <button class="btn btn-primary btn-sm" id="btn-auto-bind" data-od-id="btn-auto-bind">一键绑定受影响 Flow</button>
+                <h2 class="panel-title">绑定 业务</h2>
+                <button class="btn btn-primary btn-sm" id="btn-auto-bind" data-od-id="btn-auto-bind">一键绑定受影响 业务</button>
             </div>
             <div class="panel-body">
                 <div class="flow-list" data-od-id="flow-list">
@@ -842,7 +842,7 @@
             </div>
             <div class="panel-body">
                 <div class="preview-summary" data-od-id="preview-summary">
-                    <div class="preview-stat"><strong>3</strong> 个 Flow 将更新</div>
+                    <div class="preview-stat"><strong>3</strong> 个 业务 将更新</div>
                     <div class="preview-stat">涉及 <strong>12</strong> 个实体变更</div>
                 </div>
 
@@ -850,7 +850,7 @@
                     <table>
                         <thead>
                             <tr>
-                                <th>Flow</th>
+                                <th>业务</th>
                                 <th>变更类型</th>
                                 <th>实体</th>
                                 <th>变更说明</th>
@@ -946,14 +946,14 @@
                 <!-- 已绑定 Flow -->
                 <div class="modal-section">
                     <div class="modal-section-title">
-                        <span>已绑定 Flow（<span id="detail-flow-count">0</span>）</span>
-                        <button class="btn btn-sm" onclick="openAffectedFlowsFromDetail()">识别受影响 Flow</button>
+                        <span>已绑定 业务（<span id="detail-flow-count">0</span>）</span>
+                        <button class="btn btn-sm" onclick="openAffectedFlowsFromDetail()">识别受影响 业务</button>
                     </div>
                     <div class="table-container">
                         <table>
                             <thead>
                                 <tr>
-                                    <th>Flow 名称</th>
+                                    <th>业务 名称</th>
                                     <th>业务</th>
                                     <th>当前版本</th>
                                     <th style="width:40px;"></th>
@@ -978,17 +978,17 @@
     <div class="modal-overlay" id="modal-affected-flows">
         <div class="modal" style="width: 640px;">
             <div class="modal-header">
-                <h3>受影响 Flow</h3>
+                <h3>受影响 业务</h3>
                 <button class="btn-close" onclick="closeModal('modal-affected-flows')" style="background:none;border:none;cursor:pointer;color:var(--muted);font-size:18px;line-height:1;">&times;</button>
             </div>
             <div class="modal-body">
-                <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">根据实体级变更，系统自动识别以下受影响的 Flow，请确认绑定：</p>
+                <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">根据实体级变更，系统自动识别以下受影响的 业务，请确认绑定：</p>
                 <div class="table-container">
                     <table>
                         <thead>
                             <tr>
                                 <th style="width:40px;"><input type="checkbox" id="af-check-all" checked></th>
-                                <th>Flow 名称</th>
+                                <th>业务 名称</th>
                                 <th>业务</th>
                                 <th>当前版本</th>
                                 <th>目标版本</th>
@@ -1037,7 +1037,7 @@
             <div class="modal-body">
                 <div style="display:flex;gap:16px;margin-bottom:16px;">
                     <div style="flex:1;padding:12px 16px;background:var(--bg);border-radius:6px;">
-                        <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">绑定 Flow 数</div>
+                        <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">绑定 业务 数</div>
                         <div style="font-size:20px;font-weight:600;" id="pub-flow-count">3</div>
                     </div>
                     <div style="flex:1;padding:12px 16px;background:var(--bg);border-radius:6px;">
@@ -1047,13 +1047,13 @@
                 </div>
                 <div id="pub-conflict-banner" style="display:none;align-items:center;gap:10px;padding:10px 14px;background:var(--danger-soft);border:1px solid #fecaca;color:var(--danger);border-radius:6px;margin-bottom:14px;font-size:13px;">
                     <span style="font-size:16px;">⚠️</span>
-                    <span>检测到 <b id="pub-conflict-count">0</b> 个 Flow 的基线已被他人改动，请在对应行点击「解决冲突」处理。</span>
+                    <span>检测到 <b id="pub-conflict-count">0</b> 个 业务 的基线已被他人改动，请在对应行点击「解决冲突」处理。</span>
                 </div>
                 <div class="table-container">
                     <table>
                         <thead>
                             <tr>
-                                <th>Flow 名称</th>
+                                <th>业务 名称</th>
                                 <th>业务</th>
                                 <th>当前版本</th>
                                 <th style="width:40px;"></th>
@@ -1217,7 +1217,7 @@
             <div class="modal-body">
                 <p style="font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.6;">
                     你选定的版本基于旧基线 <b id="conflict-old-base">--</b>，但 <b id="conflict-by">其他用户</b> 已抢先发布，当前基线变为 <b id="conflict-new-base">--</b>。
-                    基于旧基线的版本无法直接发布（避免静默覆盖他人成果），请为每个 Flow 重新选择基于当前基线的版本，或基于最新基线重建（仅 Flow 步骤版本需处理，<b>实体内部改动始终保留</b>）。
+                    基于旧基线的版本无法直接发布（避免静默覆盖他人成果），请为每个 业务 重新选择基于当前基线的版本，或基于最新基线重建（仅 业务 步骤版本需处理，<b>实体内部改动始终保留</b>）。
                 </p>
                 <div id="conflict-flows"></div>
             </div>
@@ -1335,7 +1335,7 @@
                 html += '<tr data-cs-idx="'+i+'">';
                 html += '<td style="font-family:var(--font-mono);font-size:13px;">'+cs.id+'</td>';
                 html += '<td>'+cs.remark+'</td>';
-                html += '<td>'+cs.boundFlows.filter(function(f){ return !f.ignored; }).length+'个Flow</td>';
+                html += '<td>'+cs.boundFlows.filter(function(f){ return !f.ignored; }).length+'个业务</td>';
                 html += '<td><span class="status-badge '+statusMap[cs.status]+'">'+statusLabel[cs.status]+'</span></td>';
                 html += '<td>'+cs.creator+'</td>';
                 html += '<td>'+cs.time+'</td>';
@@ -1365,7 +1365,7 @@
 
         function buildChangeEntryRow(e, isEmpty) {
             var tr = document.createElement('tr');
-            tr.innerHTML = '<td><select class="form-select ce-etype"><option value="page">Page</option><option value="action">Action</option><option value="api">Api</option></select></td>'+
+            tr.innerHTML = '<td><select class="form-select ce-etype"><option value="page">页面</option><option value="action">动作</option><option value="api">请求</option></select></td>'+
                 '<td><select class="form-select ce-ctype"><option value="add">新增</option><option value="modify">修改</option><option value="delete">删除</option></select></td>'+
                 '<td><input type="text" class="form-input ce-summary" placeholder="变更摘要"></td>'+
                 '<td><button class="btn-remove" title="删除">&times;</button></td>';
@@ -1396,7 +1396,7 @@
             var tbody = document.getElementById('detail-flows-tbody');
             document.getElementById('detail-flow-count').textContent = flows.filter(function(f){ return !f.ignored; }).length;
             if (flows.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--muted);">暂无绑定 Flow，可点击右上「识别受影响 Flow」</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--muted);">暂无绑定 业务，可点击右上「识别受影响 业务」</td></tr>';
                 return;
             }
             var idx = detailCsIdx;
@@ -1455,10 +1455,10 @@
             cell.style.fontWeight = hasChanges ? '500' : 'normal';
         }
 
-        // 忽略 Flow：先弹确认，提示忽略后不会参与提交/发布（可恢复）
+        // 忽略 业务：先弹确认，提示忽略后不会参与提交/发布（可恢复）
         function openIgnoreConfirm(csIdx, fi) {
             var f = changesets[csIdx].boundFlows[fi];
-            showConfirm('确定要忽略「' + f.name + '」吗？\n忽略后该 Flow 将移出本发布单，不会被提交与发布（可随时恢复）。', function () {
+            showConfirm('确定要忽略「' + f.name + '」吗？\n忽略后该 业务 将移出本发布单，不会被提交与发布（可随时恢复）。', function () {
                 toggleIgnoreFlow(csIdx, fi);
             });
         }
@@ -1475,7 +1475,7 @@
         }
 
         function openAffectedFlowsFromDetail() {
-            if (detailCsIdx < 0) { showToast('请先保存发布单再绑定 Flow', 'warn'); return; }
+            if (detailCsIdx < 0) { showToast('请先保存发布单再绑定 业务', 'warn'); return; }
             openModal('modal-affected-flows');
         }
 
@@ -1505,7 +1505,7 @@
                 });
                 detailCsIdx = 0;
                 openCsDetail(0);
-                showToast('发布单已创建，可继续绑定 Flow');
+                showToast('发布单已创建，可继续绑定 业务');
             }
         }
 
@@ -1534,7 +1534,7 @@
             var tbody = document.getElementById('pub-tbody');
             tbody.innerHTML = '';
             if (flows.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--muted);">暂无绑定 Flow</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--muted);">暂无绑定 业务</td></tr>';
             } else {
                 cs.boundFlows.forEach(function(f, fi) {
                     if (f.ignored) return;
@@ -1568,7 +1568,7 @@
 
         function confirmPublish() {
             if (editingCsIdx >= 0 && csHasConflict(editingCsIdx)) {
-                showToast('请先在对应 Flow 行内点击「解决冲突」后再发布');
+                showToast('请先在对应 业务 行内点击「解决冲突」后再发布');
                 return;
             }
             if (editingCsIdx >= 0) {
@@ -1602,7 +1602,7 @@
             target.flows = target.boundFlows.filter(function(f){ return !f.ignored; }).length;
             closeModal('modal-affected-flows');
             renderDetailFlows(target.boundFlows);
-            showToast('已绑定 ' + selected.length + ' 个 Flow');
+            showToast('已绑定 ' + selected.length + ' 个 业务');
         }
 
         // ── Filter ──
@@ -1631,7 +1631,7 @@
             currentSaveFlow = { csIdx: csIdx, fi: fi, flow: cs.boundFlows[fi] };
             var f = cs.boundFlows[fi];
             openArrangeEditor({
-                title: '修改 Flow',
+                title: '修改 业务',
                 flowName: f.name,
                 changeSetName: cs.remark,
                 steps: [
@@ -1874,7 +1874,7 @@
             openModal('modal-publish-conflict');
         }
 
-        // 复用 Flow 对比弹框，展示期望基线 X 与当前基线 Y 的差异
+        // 复用 业务 对比弹框，展示期望基线 X 与当前基线 Y 的差异
         function openBaselineDiff(csIdx, fi) {
             var cs = changesets[csIdx];
             var f = cs.boundFlows[fi];
@@ -1931,7 +1931,7 @@
                 var acts = document.getElementById('cc-actions-'+csIdx+'-'+fi);
                 if (acts) acts.innerHTML = '<span style="font-size:12px;color:var(--success);">✓ '+label+'</span>';
             }
-            // 若编辑弹框打开中，同步刷新已绑定 Flow 表格（冲突解决状态与发布一致）
+            // 若编辑弹框打开中，同步刷新已绑定 业务 表格（冲突解决状态与发布一致）
             var detailOverlay = document.getElementById('modal-cs-detail');
             if (detailOverlay && detailOverlay.classList.contains('visible') && detailCsIdx >= 0 && changesets[detailCsIdx]) {
                 renderDetailFlows(changesets[detailCsIdx].boundFlows);
@@ -1947,7 +1947,7 @@
         function resolveAdopt(csIdx, fi) {
             var f = changesets[csIdx].boundFlows[fi];
             f.curVer = f.newBaseline;       // 采用他人已发布基线 Y
-            f.targetVer = f.newBaseline;     // 仅保留实体内部改动，Flow 步骤不动
+            f.targetVer = f.newBaseline;     // 仅保留实体内部改动，业务 步骤不动
             markResolved(csIdx, fi, '采用基线 Y');
             showToast('已采用基线 Y，仅保留实体内部改动');
         }
@@ -1960,7 +1960,7 @@
             pickCtx = { csIdx: csIdx, fi: fi };
             document.getElementById('pick-flow-name').textContent = f.name;
             document.getElementById('pick-current-baseline').textContent = f.newBaseline || f.curVer || '-';
-            // 模拟该 Flow 的版本列表：每个版本标注 based_on（分叉基线）
+            // 模拟该 业务 的版本列表：每个版本标注 based_on（分叉基线）
             var versions = [
                 { ver: f.newBaseline || 'v2.3.0', basedOn: f.newBaseline || 'v2.3.0', note: '当前基线 · 可用' },
                 { ver: f.expectedBaseline || 'v2.1.0', basedOn: f.expectedBaseline || 'v2.1.0', note: '基于旧基线 · 不可直接发布' },
@@ -2023,7 +2023,7 @@
             var cs = changesets[conflictCsIdx];
             var remaining = cs.boundFlows.filter(function(f){ return f.conflict; }).length;
             if (remaining > 0) {
-                showToast('仍有 ' + remaining + ' 个 Flow 冲突未解决');
+                showToast('仍有 ' + remaining + ' 个 业务 冲突未解决');
                 return;
             }
             cs.status = 'published';

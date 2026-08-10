@@ -235,7 +235,7 @@
     <div class="header-title">审计日志</div>
     <div class="header-search">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      搜索实体、Flow、录制…
+      搜索实体、业务、录制…
       <kbd>Ctrl+K</kbd>
     </div>
     <div class="header-actions">
@@ -320,8 +320,8 @@
             <td class="td-operator">张明</td>
             <td><span class="badge badge-create">create</span></td>
             <td class="obj-type">实体</td>
-            <td class="td-id">Flow-001</td>
-            <td class="td-note">创建用户登录 Flow</td>
+            <td class="td-id">业务-001</td>
+            <td class="td-note">创建用户登录 业务</td>
             <td><a class="td-action" href="javascript:void(0)" onclick="openDetailModal(0)">详情</a></td>
           </tr>
           <tr>
@@ -329,7 +329,7 @@
             <td class="td-operator">李薇</td>
             <td><span class="badge badge-update">update</span></td>
             <td class="obj-type">实体</td>
-            <td class="td-id">Flow-001</td>
+            <td class="td-id">业务-001</td>
             <td class="td-note">修改登录步骤顺序</td>
             <td><a class="td-action" href="javascript:void(0)" onclick="openDetailModal(1)">详情</a></td>
           </tr>
@@ -338,7 +338,7 @@
             <td class="td-operator">张明</td>
             <td><span class="badge badge-version_change">version_change</span></td>
             <td class="obj-type">实体</td>
-            <td class="td-id">Flow-001</td>
+            <td class="td-id">业务-001</td>
             <td class="td-note">v1.1 → v1.2 新增验证码步骤</td>
             <td><a class="td-action" href="javascript:void(0)" onclick="openDetailModal(2)">详情</a></td>
           </tr>
@@ -347,7 +347,7 @@
             <td class="td-operator">陈静</td>
             <td><span class="badge badge-baseline_set">baseline_set</span></td>
             <td class="obj-type">实体</td>
-            <td class="td-id">Flow-001</td>
+            <td class="td-id">业务-001</td>
             <td class="td-note">设为基线 v1.0</td>
             <td><a class="td-action" href="javascript:void(0)" onclick="openDetailModal(3)">详情</a></td>
           </tr>
@@ -365,7 +365,7 @@
             <td class="td-operator">李薇</td>
             <td><span class="badge badge-rollback">rollback</span></td>
             <td class="obj-type">实体</td>
-            <td class="td-id">Flow-002</td>
+            <td class="td-id">业务-002</td>
             <td class="td-note">回滚至 v1.0</td>
             <td><a class="td-action" href="javascript:void(0)" onclick="openDetailModal(5)">详情</a></td>
           </tr>
@@ -392,7 +392,7 @@
             <td class="td-operator">王浩</td>
             <td><span class="badge badge-update">update</span></td>
             <td class="obj-type">版本</td>
-            <td class="td-id">Flow-003</td>
+            <td class="td-id">业务-003</td>
             <td class="td-note">v2.0 → v2.1 修复支付回调参数</td>
             <td><a class="td-action" href="javascript:void(0)" onclick="openDetailModal(8)">详情</a></td>
           </tr>
@@ -460,7 +460,7 @@
 <script>
 // ── Audit Log Data ──
 const auditData = [
-  { time:'2026-07-29 15:42:18', operator:'张明', opType:'create', objType:'实体', objId:'Flow-001', summary:'创建用户登录 Flow', badge:'badge-create',
+  { time:'2026-07-29 15:42:18', operator:'张明', opType:'create', objType:'实体', objId:'Flow-001', summary:'创建用户登录 业务', badge:'badge-create',
     diffs:[{field:'步骤列表', old:'—', new:'[4步] 登录页→输入用户名→输入密码→登录'},{field:'版本', old:'—', new:'v1.0'}] },
   { time:'2026-07-29 15:38:05', operator:'李薇', opType:'update', objType:'实体', objId:'Flow-001', summary:'修改登录步骤顺序', badge:'badge-update',
     diffs:[{field:'步骤列表', old:'输入密码→输入用户名', new:'输入用户名→输入密码'}] },
@@ -475,11 +475,11 @@ const auditData = [
   { time:'2026-07-29 11:30:05', operator:'张明', opType:'create', objType:'录制实例', objId:'REC-003', summary:'新建AI录制实例', badge:'badge-create',
     diffs:[{field:'录制名称', old:'—', new:'用户登录流程 - 回归'},{field:'录制模式', old:'—', new:'AI 自动'}] },
   { time:'2026-07-29 11:25:33', operator:'陈静', opType:'normalize', objType:'录制实例', objId:'REC-003', summary:'触发归一化清洗', badge:'badge-normalize',
-    diffs:[{field:'归一化状态', old:'未处理', new:'已清洗'},{field:'生成 Action 数', old:'0', new:'3'}] },
+    diffs:[{field:'归一化状态', old:'未处理', new:'已清洗'},{field:'生成 动作 数', old:'0', new:'3'}] },
   { time:'2026-07-29 10:48:12', operator:'王浩', opType:'update', objType:'版本', objId:'Flow-003', summary:'v2.0 → v2.1 修复支付回调参数', badge:'badge-update',
     diffs:[{field:'步骤详情', old:'回调地址: /old-callback', new:'回调地址: /new-callback'},{field:'版本', old:'v2.0', new:'v2.1'}] },
   { time:'2026-07-29 09:14:40', operator:'李薇', opType:'create', objType:'发布单', objId:'CS-002', summary:'新建支付优化发布单', badge:'badge-create',
-    diffs:[{field:'发布单名称', old:'—', new:'支付优化发布单'},{field:'关联 Flow', old:'—', new:'支付回调流程'}] }
+    diffs:[{field:'发布单名称', old:'—', new:'支付优化发布单'},{field:'关联 业务', old:'—', new:'支付回调流程'}] }
 ];
 
 // ── Multi-select Dropdown ──
