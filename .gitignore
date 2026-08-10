@@ -32,3 +32,8 @@ Desktop.ini
 .codebuddy/
 .workbuddy/
 .zcode/
+
+# Binary archives
+*.rar
+*.zip
+*.7z
